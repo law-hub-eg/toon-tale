@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بَصْمَة | دعوات رقمية تفاعلية</title>
+  <title>بَصْمَة | دعوات رقمية وقوالب فيديو</title>
   <script>
     !function (w, d, t) {
       w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
@@ -28,62 +28,192 @@
     }(window, document, 'ttq');
   </script>
   <style>
-    :root { --bg:#F8F4EE; --card:#FFFDF9; --ink:#2B2118; --muted:#6B5B4B; --gold:#C9A25E; --rose:#E6C7C2; --line:#E5D9C5; }
-    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
-    body{background:var(--bg);color:var(--ink);line-height:1.7}
-    header{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px}
-    .seal{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center}
-    nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .btn,a.btn{text-decoration:none;border:1px solid var(--gold);color:var(--ink);background:transparent;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
-    .btn.gold{background:var(--gold);color:#fff}
-    .container{max-width:1140px;margin:0 auto;padding:24px 18px 64px}
-    .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:22px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-    .tpl-card.active{outline:2px solid var(--gold)}
-    .price-tag{display:inline-block;background:#F3E8D5;color:#7A581E;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;margin-bottom:6px}
-    .builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:22px;align-items:start}
-    .phone{position:relative;overflow:hidden;max-width:360px;width:100%;margin:0 auto;min-height:580px;border-radius:32px;border:8px solid var(--ink);background:linear-gradient(170deg,#241B15,#473326);color:#FFFDF9;padding:24px 20px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;box-shadow:0 22px 50px rgba(43,33,24,.18)}
-    .flap{position:absolute;inset:0;background:linear-gradient(160deg,#3A2A1E,#1E1510);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .6s ease;z-index:5}
-    .phone.open .flap{transform:translateY(-102%);opacity:0;pointer-events:none}
-    .wax{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#E5C585,#9E742D);display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff;box-shadow:0 10px 25px rgba(0,0,0,.35)}
-    .invite-inner{opacity:0;transform:translateY(16px) scale(.97);transition:opacity .7s ease .2s,transform .7s ease .2s}
-    .phone.open .invite-inner{opacity:1;transform:none}
-    .rsvp-box{background:rgba(255,255,255,.12);border-radius:16px;padding:12px;margin-top:14px}
-    label{display:block;font-size:13px;font-weight:700;margin-top:10px}
-    input,select,textarea{width:100%;padding:9px 12px;border-radius:10px;border:1px solid #D5C3A8;background:#fff;margin-top:4px}
-    .link-box{margin-top:14px;background:#F8F4EE;border:1px dashed var(--gold);border-radius:14px;padding:12px}
-    .hidden{display:none}
-    footer{background:#FFFDF9;border-top:1px solid var(--line);padding:20px;text-align:center;font-size:13px;color:var(--muted)}
-    footer a{color:#8A672A;text-decoration:none;margin:0 8px;font-weight:700}
+    :root {
+      --sky-light: #E6F6FF;
+      --sky-mid: #CBEBFF;
+      --rose-soft: #FCE8EC;
+      --gold-warm: #C79A4B;
+      --ink: #243242;
+      --muted: #586B7E;
+      --card: rgba(255, 255, 255, 0.84);
+      --line: rgba(74, 144, 196, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, var(--sky-light), var(--rose-soft), var(--sky-mid), #FFF8EB);
+      background-size: 320% 320%;
+      animation: skyFlow 16s ease-in-out infinite;
+    }
+    @keyframes skyFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(58px); opacity: 0.55;
+      animation: orbDrift 12s ease-in-out infinite;
+    }
+    .orb.a { width: 340px; height: 340px; top: -60px; right: -60px; background: radial-gradient(circle, #8ED4FF, transparent 70%); }
+    .orb.b { width: 360px; height: 360px; bottom: -80px; left: -60px; background: radial-gradient(circle, #F7B8C8, transparent 70%); animation-delay: -5s; }
+    @keyframes orbDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(20px, -24px) scale(1.08); }
+    }
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 18px;
+      opacity: 0;
+      filter: drop-shadow(0 4px 10px rgba(74, 144, 196, 0.25));
+      animation: riseHeart 9s linear infinite;
+    }
+    @keyframes riseHeart {
+      0% { transform: translateY(0) translateX(0) scale(0.7) rotate(-8deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      50% { transform: translateY(-52vh) translateX(18px) scale(1.05) rotate(10deg); opacity: 0.7; }
+      100% { transform: translateY(-108vh) translateX(-16px) scale(0.9) rotate(-6deg); opacity: 0; }
+    }
+    header, main, footer { position: relative; z-index: 2; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 19px; }
+    .seal {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, #5BB8F0, var(--gold-warm));
+      color: #fff; display: grid; place-items: center;
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(91, 184, 240, 0.45); }
+      50% { transform: scale(1.07); box-shadow: 0 0 0 10px rgba(91, 184, 240, 0); }
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, a.btn {
+      text-decoration: none; border: 1px solid rgba(58, 138, 196, 0.45); color: var(--ink);
+      background: rgba(255, 255, 255, 0.82); padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: .22s ease;
+    }
+    .btn:hover, a.btn:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 8px 18px rgba(58, 138, 196, 0.18); }
+    .btn.sky { background: linear-gradient(135deg, #3FA7E8, #E39CB0); color: #fff; border-color: transparent; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 24px 18px 64px; }
+    .banner {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(213, 241, 255, 0.86));
+      border: 1px solid var(--line); border-radius: 26px; padding: 22px; margin-bottom: 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .section-title { font-size: 19px; font-weight: 900; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .card {
+      background: var(--card); backdrop-filter: blur(10px); border: 1px solid var(--line);
+      border-radius: 20px; padding: 16px; box-shadow: 0 14px 30px rgba(46, 107, 153, 0.08);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(63, 167, 232, 0.2); }
+    .tpl-card.active { outline: 2px solid #3FA7E8; background: rgba(240, 250, 255, 0.96); }
+    .price-pill {
+      display: inline-block; background: linear-gradient(135deg, #D9F2FF, #FCE1E8);
+      color: #1B4965; font-weight: 800; font-size: 12px; padding: 3px 11px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .video-thumb {
+      width: 100%; height: 128px; border-radius: 14px; margin-bottom: 10px;
+      background: linear-gradient(135deg, #B9E5FF, #F9D6DF 65%, #FFF2D6);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #1E3A52; font-weight: 800; font-size: 13px; border: 1px solid rgba(255,255,255,0.8);
+    }
+    .builder { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; align-items: start; }
+    .phone {
+      position: relative; overflow: hidden; max-width: 365px; width: 100%; margin: 0 auto; min-height: 610px;
+      border-radius: 34px; border: 8px solid #2C435A;
+      background: linear-gradient(165deg, #EFF9FF, #FDECEF 55%, #FFF6E5);
+      color: var(--ink); padding: 22px 18px; display: flex; flex-direction: column; justify-content: space-between;
+      text-align: center; box-shadow: 0 24px 55px rgba(42, 106, 156, 0.22); animation: floatPhone 5.5s ease-in-out infinite;
+    }
+    @keyframes floatPhone { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+    .flap {
+      position: absolute; inset: 0; background: linear-gradient(160deg, #D9F1FF, #FADCE3);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px;
+      transition: transform .8s cubic-bezier(.22,1,.36,1), opacity .6s ease; z-index: 5;
+    }
+    .phone.open .flap { transform: translateY(-104%); opacity: 0; pointer-events: none; }
+    .wax {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7CC8F8, #D98A9C);
+      display: grid; place-items: center; font-size: 30px; font-weight: 900; color: #fff;
+      box-shadow: 0 12px 26px rgba(63, 167, 232, 0.35);
+    }
+    .invite-inner { opacity: 0; transform: translateY(18px); transition: .7s ease .2s; }
+    .phone.open .invite-inner { opacity: 1; transform: none; }
+    .mini-video {
+      width: 100%; max-height: 150px; border-radius: 14px; margin-top: 10px;
+      background: #1D2D3D; object-fit: cover;
+    }
+    .rsvp-box { background: rgba(255, 255, 255, 0.78); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin-top: 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(58, 138, 196, 0.35);
+      background: rgba(255, 255, 255, 0.94); margin-top: 4px; color: var(--ink);
+    }
+    .link-box { margin-top: 14px; background: rgba(235, 248, 255, 0.92); border: 1px dashed #3FA7E8; border-radius: 14px; padding: 12px; }
+    .hidden { display: none; }
+    footer {
+      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line); padding: 20px; text-align: center; font-size: 13px; color: var(--muted);
+    }
+    footer a { color: #1E6091; text-decoration: none; margin: 0 8px; font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) {
+      body, .orb, .heart, .seal, .card, .phone { animation: none !important; }
+    }
   </style>
 </head>
 <body>
+  <div class="fx-layer" id="fxLayer" aria-hidden="true">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+  </div>
+
   <header>
-    <div class="brand"><div class="seal">ب</div><span>بَصْمَة · TOON TALG</span></div>
+    <div class="brand"><div class="seal">🩵</div><span>بَصْمَة · TOON TALG</span></div>
     <nav>
       <a class="btn" href="./index.html">الرئيسية</a>
       <a class="btn" href="./packages.html">باقات الأنيميشن</a>
       <a class="btn" href="./gallery.html">معرض الأعمال</a>
       <button class="btn" id="adminToggle" type="button">لوحة الأدمن (روابط)</button>
-      <a class="btn gold" href="https://wa.me/201114572182" target="_blank" rel="noopener">واتساب 01114572182</a>
+      <a class="btn sky" href="https://wa.me/201114572182" target="_blank" rel="noopener">واتساب 01114572182</a>
     </nav>
   </header>
 
   <main class="container">
-    <section class="grid-4" id="templatesGrid"></section>
+    <section class="banner">
+      <div>
+        <div style="font-size:12px;font-weight:800;color:#1E6091">سماوي فاتح · قلوب متحركة · قوالب فيديو جاهزة</div>
+        <h1 style="font-size:clamp(22px,3vw,30px);margin-top:2px">اختاري قالب الفيديو المناسب لدعوتك وابعثي اللينك فوراً</h1>
+      </div>
+      <a class="btn sky" href="#videoTemplatesGrid">اختاري القالب الآن</a>
+    </section>
+
+    <div class="section-title">🎬 قوالب الفيديو والدعوات (الأسعار من 350 إلى 950 ج.م)</div>
+    <section class="grid-4" id="videoTemplatesGrid"></section>
 
     <section class="builder">
       <div class="card">
-        <h2 style="margin-bottom:6px">تخصيص الدعوة وإنشاء الرابط</h2>
-        <p style="font-size:13px;color:var(--muted)">عدّلي البيانات، واضغطي «توليد لينك الدعوة» عشان يظهر رابط المعاينة/المشاركة فوراً.</p>
+        <h2 style="margin-bottom:6px">تخصيص الدعوة وتوليد اللينك</h2>
+        <p style="font-size:13px;color:var(--muted)">أي قالب فيديو تختاريه بيتحدث في المعاينة واللينك ورسالة الواتساب تلقائياً.</p>
 
         <label for="occasionSelect">المناسبة</label>
         <select id="occasionSelect">
           <option value="زفاف">فرح / زفاف</option>
           <option value="خطوبة">خطوبة</option>
           <option value="كتب كتاب">كتب كتاب</option>
-          <option value="سبوع / عيد ميلاد">سبوع / مناسبة خاصة</option>
+          <option value="مناسبة خاصة">سبوع / عيد ميلاد</option>
         </select>
 
         <label for="namesInput">أسماء العروسين</label>
@@ -96,12 +226,12 @@
         <input id="venueInput" value="قاعة اللؤلؤة — الجيزة" />
 
         <label for="wishInput">كلمة ترحيب أو تهنئة</label>
-        <textarea id="wishInput" rows="2">نورتونا في ليلة العمر</textarea>
+        <textarea id="wishInput" rows="2">نورتونا في ليلة العمر 🩵</textarea>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-          <button class="btn gold" id="createInviteBtn" type="button">توليد لينك الدعوة</button>
+          <button class="btn sky" id="createInviteBtn" type="button">توليد لينك الدعوة</button>
           <a class="btn" id="orderBtn" target="_blank" rel="noopener">احجز على واتساب</a>
-          <a class="btn" href="./packages.html">أنيميشن للقصة</a>
+          <a class="btn" href="./gallery.html">معرض الفيديوهات</a>
         </div>
 
         <div class="link-box hidden" id="inviteLinkBox">
@@ -109,16 +239,16 @@
           <input id="inviteUrlInput" readonly />
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
             <button class="btn" id="copyInviteBtn" type="button">نسخ اللينك</button>
-            <a class="btn gold" id="openInviteBtn" target="_blank" rel="noopener">فتح الدعوة</a>
+            <a class="btn sky" id="openInviteBtn" target="_blank" rel="noopener">فتح الدعوة</a>
           </div>
         </div>
 
-        <div id="adminLock" class="card hidden" style="margin-top:16px;background:#F8F4EE">
+        <div id="adminLock" class="card hidden" style="margin-top:16px">
           <h3>دخول الأدمن (توليد رابط رسمي للعميل)</h3>
           <input id="pinInput" type="password" placeholder="أدخل PIN" />
-          <button class="btn gold" id="unlockBtn" type="button" style="margin-top:8px">فتح لوحة الروابط</button>
+          <button class="btn sky" id="unlockBtn" type="button" style="margin-top:8px">فتح لوحة الروابط</button>
         </div>
-        <div id="adminPanel" class="card hidden" style="margin-top:16px;background:#F8F4EE">
+        <div id="adminPanel" class="card hidden" style="margin-top:16px">
           <h3>رسالة تسليم العميل</h3>
           <textarea id="adminOutput" rows="4" readonly></textarea>
         </div>
@@ -127,27 +257,28 @@
       <div>
         <div class="phone" id="phonePreview">
           <div class="flap" id="flapOverlay">
-            <div class="wax">ب</div>
-            <div style="font-size:18px;font-weight:800">دعوة خاصة من بَصْمَة</div>
-            <button class="btn gold" id="openSealBtn" type="button">فتح الدعوة بالختم الذهبي</button>
+            <div class="wax">🩵</div>
+            <div style="font-size:18px;font-weight:900">دعوة فيديو من بَصْمَة</div>
+            <button class="btn sky" id="openSealBtn" type="button">فتح الدعوة بالختم</button>
           </div>
 
           <div class="invite-inner">
-            <small id="pOccasion" style="color:var(--rose);font-weight:700">دعوة زفاف</small>
-            <div id="pTemplate" style="font-size:13px;opacity:.85">الممر الملكي · 350 ج.م</div>
-            <div id="pNames" style="font-size:28px;font-weight:900;margin-top:14px">أحمد &amp; منى</div>
-            <div id="pDate" style="font-size:14px;margin-top:6px">الخميس، ١٩ نوفمبر · ٨ مساءً</div>
-            <div id="pVenue" style="font-size:13px;opacity:.9">قاعة اللؤلؤة — الجيزة</div>
-            <p id="pWish" style="font-size:13px;margin-top:12px;font-style:italic">نورتونا في ليلة العمر</p>
+            <small id="pOccasion" style="color:#1E6091;font-weight:800">دعوة زفاف</small>
+            <div id="pTemplate" style="font-size:13px;color:var(--muted)">الممر الملكي · 350 ج.م</div>
+            <div id="pNames" style="font-size:27px;font-weight:900;margin-top:10px">أحمد &amp; منى</div>
+            <div id="pDate" style="font-size:13px;margin-top:4px">الخميس، ١٩ نوفمبر · ٨ مساءً</div>
+            <div id="pVenue" style="font-size:12px;color:var(--muted)">قاعة اللؤلؤة — الجيزة</div>
+            <video class="mini-video" id="previewVideo" src="./work1.mp4" controls playsinline loop muted></video>
+            <p id="pWish" style="font-size:13px;margin-top:10px;font-style:italic">نورتونا في ليلة العمر 🩵</p>
 
             <div class="rsvp-box">
-              <div style="font-size:12px;margin-bottom:6px">تأكيد الحضور (RSVP)</div>
-              <button class="btn gold" id="rsvpBtn" type="button" style="padding:7px 14px;font-size:12px">أكّد حضورك بدوسة</button>
+              <div style="font-size:12px;margin-bottom:6px;font-weight:700">تأكيد الحضور (RSVP)</div>
+              <button class="btn sky" id="rsvpBtn" type="button" style="padding:7px 14px;font-size:12px">أكّد حضورك بدوسة</button>
               <div id="rsvpStatus" style="font-size:12px;margin-top:6px">المؤكدون: 124 ضيف</div>
             </div>
           </div>
 
-          <button class="btn" id="replaySealBtn" type="button" style="position:relative;z-index:6;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)">إعادة غلق الختم</button>
+          <button class="btn" id="replaySealBtn" type="button" style="position:relative;z-index:6">إعادة غلق الختم</button>
         </div>
       </div>
     </section>
@@ -163,16 +294,32 @@
   </footer>
 
   <script>
+    // قلوب متحركة بلون سماوي ووردي وذهبي
+    const fxLayer = document.getElementById("fxLayer");
+    const heartGlyphs = ["🩵", "🤍", "💗", "✨"];
+    for (let i = 0; i < 16; i++) {
+      const h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = heartGlyphs[i % heartGlyphs.length];
+      h.style.left = `${(i * 6.4) % 97}%`;
+      h.style.animationDelay = `${(i * 0.75) % 9}s`;
+      h.style.animationDuration = `${7.5 + (i % 4) * 1.4}s`;
+      fxLayer.appendChild(h);
+    }
+
     const ADMIN_PIN = "2026";
-    const templates = [
-      { id: "royal_aisle", name: "الممر الملكي", tier: "Silver", price: "350 ج.م", desc: "دخول كلاسيكي بلمسة ذهبية هادئة" },
-      { id: "lace_seal", name: "الدانتيل والختم الذهبي", tier: "Gold", price: "550 ج.م", desc: "ظرف شمعي مع تفاصيل نباتية" },
-      { id: "golden_gates", name: "البوابة الذهبية", tier: "VIP", price: "750 ج.م", desc: "بوابة مضيئة مع RSVP وألبوم ذكريات" },
-      { id: "toon_story", name: "دعوة كرتون TOON TALG", tier: "Special", price: "950 ج.م", desc: "دمج قصة أنيميشن قصيرة مع الدعوة" }
+    // تقدري تبدلي videoSrc لأي ملف فيديو إضافي ترفعيه في نفس المسار
+    const videoTemplates = [
+      { id: "royal_aisle", name: "الممر الملكي", tier: "Silver", price: "350 ج.م", videoSrc: "./work1.mp4", label: "قالب فيديو 1 · كلاسيك سماوي", desc: "دخول أنيق مع حركة ناعمة وبيانات الدعوة" },
+      { id: "lace_seal", name: "الدانتيل والختم الذهبي", tier: "Gold", price: "550 ج.م", videoSrc: "./work1.mp4", label: "قالب فيديو 2 · ظرف وختم", desc: "فتح ظرف تفاعلي بلمسة وردي وذهبي" },
+      { id: "golden_gates", name: "البوابة الذهبية", tier: "VIP", price: "750 ج.م", videoSrc: "./work1.mp4", label: "قالب فيديو 3 · بوابة VIP", desc: "إضاءة احتفالية مع RSVP ومشاركة فورية" },
+      { id: "toon_story", name: "دعوة كرتون TOON TALG", tier: "Special", price: "950 ج.م", videoSrc: "./work1.mp4", label: "قالب فيديو 4 · قصة أنيميشن", desc: "دمج مشهد كرتوني من استوديو TOON TALG" }
     ];
-    let selected = templates[0], confirmedCount = 124;
-    const grid = document.getElementById("templatesGrid");
+
+    let selected = videoTemplates[0], confirmedCount = 124;
+    const grid = document.getElementById("videoTemplatesGrid");
     const phone = document.getElementById("phonePreview");
+    const previewVideo = document.getElementById("previewVideo");
 
     function getState() {
       return {
@@ -193,19 +340,27 @@
       document.getElementById("pDate").textContent = s.date;
       document.getElementById("pVenue").textContent = s.venue;
       document.getElementById("pWish").textContent = s.wish;
-      const msg = `مرحباً بَصْمَة، أريد حجز دعوة ${s.occ} بقالب (${selected.name} - ${selected.price}) لـ ${s.names} - ${s.date}`;
+      previewVideo.src = selected.videoSrc;
+      const msg = `مرحباً بَصْمَة، أريد حجز دعوة ${s.occ} بقالب فيديو (${selected.name} - ${selected.price}) لـ ${s.names} - ${s.date}`;
       document.getElementById("orderBtn").href = "https://wa.me/201114572182?text=" + encodeURIComponent(msg);
     }
 
-    templates.forEach((t, idx) => {
+    videoTemplates.forEach((t, idx) => {
       const card = document.createElement("div");
       card.className = "card tpl-card" + (idx === 0 ? " active" : "");
-      card.innerHTML = `<span class="price-tag">${t.tier} · ${t.price}</span><h3 style="margin:4px 0">${t.name}</h3><p style="font-size:13px;color:var(--muted);margin-bottom:10px">${t.desc}</p><button class="btn" type="button">اختيار القالب</button>`;
+      card.innerHTML = `
+        <div class="video-thumb">▶ ${t.label}</div>
+        <span class="price-pill">${t.tier} · ${t.price}</span>
+        <h3 style="margin:2px 0">${t.name}</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">${t.desc}</p>
+        <button class="btn" type="button">اختيار القالب</button>
+      `;
       card.querySelector("button").onclick = () => {
         selected = t;
         document.querySelectorAll(".tpl-card").forEach(c => c.classList.remove("active"));
         card.classList.add("active");
         syncPreview();
+        previewVideo.play().catch(() => {});
       };
       grid.appendChild(card);
     });
@@ -230,6 +385,7 @@
       document.getElementById("inviteLinkBox").classList.remove("hidden");
       document.getElementById("openInviteBtn").href = url;
       phone.classList.add("open");
+      previewVideo.play().catch(() => {});
       if (document.getElementById("adminOutput")) {
         document.getElementById("adminOutput").value = `دعوة ${getState().names} (${selected.name} - ${selected.price})\n${url}`;
       }
@@ -239,8 +395,14 @@
       navigator.clipboard?.writeText(document.getElementById("inviteUrlInput").value);
     };
 
-    document.getElementById("openSealBtn").onclick = () => phone.classList.add("open");
-    document.getElementById("replaySealBtn").onclick = () => phone.classList.remove("open");
+    document.getElementById("openSealBtn").onclick = () => {
+      phone.classList.add("open");
+      previewVideo.play().catch(() => {});
+    };
+    document.getElementById("replaySealBtn").onclick = () => {
+      phone.classList.remove("open");
+      previewVideo.pause();
+    };
 
     ["occasionSelect","namesInput","dateInput","venueInput","wishInput"].forEach(id => {
       document.getElementById(id).addEventListener("input", syncPreview);
@@ -268,7 +430,7 @@
       if (q.get("date")) document.getElementById("dateInput").value = q.get("date");
       if (q.get("venue")) document.getElementById("venueInput").value = q.get("venue");
       if (q.get("wish")) document.getElementById("wishInput").value = q.get("wish");
-      const found = templates.find(t => t.id === q.get("tpl"));
+      const found = videoTemplates.find(t => t.id === q.get("tpl"));
       if (found) selected = found;
       phone.classList.add("open");
     }
