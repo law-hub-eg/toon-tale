@@ -35,8 +35,8 @@
       --gold-warm: #C79A4B;
       --ink: #243242;
       --muted: #586B7E;
-      --card: rgba(255, 255, 255, 0.86);
-      --line: rgba(74, 144, 196, 0.25);
+      --card: rgba(255, 255, 255, 0.9);
+      --line: rgba(74, 144, 196, 0.28);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
@@ -78,7 +78,7 @@
     header, main, footer { position: relative; z-index: 2; }
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
       padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
@@ -96,14 +96,14 @@
     nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn, a.btn {
       text-decoration: none; border: 1px solid rgba(58, 138, 196, 0.45); color: var(--ink);
-      background: rgba(255, 255, 255, 0.84); padding: 8px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9); padding: 8px 14px; border-radius: 999px;
       font-size: 13px; font-weight: 700; cursor: pointer; transition: .22s ease;
     }
     .btn:hover, a.btn:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 8px 18px rgba(58, 138, 196, 0.18); }
     .btn.sky { background: linear-gradient(135deg, #3FA7E8, #E39CB0); color: #fff; border-color: transparent; }
     .container { max-width: 1160px; margin: 0 auto; padding: 24px 18px 64px; }
     .banner {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(213, 241, 255, 0.88));
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(213, 241, 255, 0.9));
       border: 1px solid var(--line); border-radius: 26px; padding: 22px; margin-bottom: 22px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
@@ -115,7 +115,7 @@
       transition: transform .25s ease, box-shadow .25s ease;
     }
     .card:hover { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(63, 167, 232, 0.2); }
-    .tpl-card.active { outline: 2px solid #3FA7E8; background: rgba(240, 250, 255, 0.98); }
+    .tpl-card.active { outline: 2px solid #3FA7E8; background: rgba(240, 250, 255, 0.99); }
     .price-pill {
       display: inline-block; background: linear-gradient(135deg, #D9F2FF, #FCE1E8);
       color: #1B4965; font-weight: 800; font-size: 12px; padding: 3px 11px; border-radius: 999px; margin-bottom: 6px;
@@ -129,7 +129,7 @@
     .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .video-thumb span {
       position: absolute; bottom: 8px; right: 8px;
-      background: rgba(255,255,255,0.9); color: #1E3A52; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+      background: rgba(255,255,255,0.92); color: #1E3A52; padding: 2px 9px; border-radius: 999px; font-size: 11px;
     }
     .builder { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; align-items: start; }
     .phone {
@@ -161,16 +161,16 @@
     .media-stage video, .media-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .mode-switch { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
     .mode-switch button { padding: 4px 10px; font-size: 11px; }
-    .rsvp-box { background: rgba(255, 255, 255, 0.8); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin-top: 12px; }
+    .rsvp-box { background: rgba(255, 255, 255, 0.85); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin-top: 12px; }
     label { display: block; font-size: 13px; font-weight: 700; margin-top: 10px; }
     input, select, textarea {
       width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(58, 138, 196, 0.35);
-      background: rgba(255, 255, 255, 0.95); margin-top: 4px; color: var(--ink);
+      background: rgba(255, 255, 255, 0.96); margin-top: 4px; color: var(--ink);
     }
     .link-box { margin-top: 14px; background: rgba(235, 248, 255, 0.94); border: 1px dashed #3FA7E8; border-radius: 14px; padding: 12px; }
     .hidden { display: none; }
     footer {
-      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px);
       border-top: 1px solid var(--line); padding: 20px; text-align: center; font-size: 13px; color: var(--muted);
     }
     footer a { color: #1E6091; text-decoration: none; margin: 0 8px; font-weight: 700; }
@@ -199,19 +199,19 @@
   <main class="container">
     <section class="banner">
       <div>
-        <div style="font-size:12px;font-weight:800;color:#1E6091">سماوي فاتح · قلوب متحركة · templates.json خفيف</div>
+        <div style="font-size:12px;font-weight:800;color:#1E6091">سماوي فاتح · قلوب متحركة · قوالب جاهزة</div>
         <h1 style="font-size:clamp(22px,3vw,30px);margin-top:2px">اختاري قالب الدعوة وابعثي اللينك فوراً</h1>
       </div>
       <a class="btn sky" href="#videoTemplatesGrid">اختاري القالب الآن</a>
     </section>
 
-    <div class="section-title">🎬 قوالب الدعوات والأنيميشن (الأسعار من 350 إلى 1500 ج.م)</div>
+    <div class="section-title">🎬 قوالب الدعوات والأنيميشن (الأسعار من 350 إلى 950 ج.م)</div>
     <section class="grid-4" id="videoTemplatesGrid"></section>
 
     <section class="builder">
       <div class="card">
         <h2 style="margin-bottom:6px">تخصيص الدعوة وتوليد اللينك</h2>
-        <p style="font-size:13px;color:var(--muted)">البيانات والأسعار بتتحدث تلقائياً من <strong>templates.json</strong> مع إمكانية التبديل بين الفيديو والفريمات المتحركة.</p>
+        <p style="font-size:13px;color:var(--muted)">القوالب تعمل فوراً مع إمكانية التحديث من <strong>templates.json</strong> والتبديل بين الفريمات والفيديو.</p>
 
         <label for="occasionSelect">المناسبة</label>
         <select id="occasionSelect">
@@ -308,7 +308,6 @@
   </footer>
 
   <script>
-    // قلوب متحركة في الخلفية
     const fxLayer = document.getElementById("fxLayer");
     const heartGlyphs = ["🩵", "🤍", "💗", "✨"];
     for (let i = 0; i < 16; i++) {
@@ -322,13 +321,14 @@
     }
 
     const ADMIN_PIN = "2026";
-    let videoTemplates = [
+    const FALLBACK_TEMPLATES = [
       { id: "royal_aisle", name: "الممر الملكي", tier: "Silver", price: "350 ج.م", badge: "سلايدشو خفيف", videoUrl: "./work1.mp4", frames: ["./videoframe_1137.png", "./videoframe_1174.png", "./videoframe_1306.png"], desc: "دخول كلاسيكي سماوي وذهبي مع حركة ناعمة" },
       { id: "lace_seal", name: "الدانتيل والختم الذهبي", tier: "Gold", price: "550 ج.م", badge: "ظرف تفاعلي", videoUrl: "./work1.mp4", frames: ["./videoframe_1685.png", "./videoframe_1953.png", "./videoframe_3405.png"], desc: "ختم متحرك بلمسة وردي وقلوب عائمة" },
       { id: "golden_gates", name: "البوابة الذهبية", tier: "VIP", price: "750 ج.م", badge: "RSVP + مشاركة", videoUrl: "./work1.mp4", frames: ["./videoframe_3406.png", "./videoframe_3759.png", "./videoframe_4855.png"], desc: "إضاءة احتفالية مع تأكيد حضور فوري" },
       { id: "toon_story", name: "دعوة كرتون TOON TALG", tier: "Special", price: "950 ج.م", badge: "أنيميشن مدمج", videoUrl: "./work1.mp4", frames: ["./videoframe_4866.png", "./videoframe_5748.png", "./videoframe_5816.png", "./videoframe_6211.png"], desc: "دمج مشهد كرتوني من استوديو TOON TALG" }
     ];
 
+    let videoTemplates = FALLBACK_TEMPLATES.slice();
     let selected = videoTemplates[0], confirmedCount = 124, frameTimer = null, frameIndex = 0, mediaMode = "frames";
     const grid = document.getElementById("videoTemplatesGrid");
     const phone = document.getElementById("phonePreview");
@@ -394,7 +394,7 @@
         card.className = "card tpl-card" + (t.id === selected.id ? " active" : "");
         card.innerHTML = `
           <div class="video-thumb">
-            <img src="${cover}" alt="${t.name}" onerror="this.style.display='none'" />
+            <img src="${cover}" alt="${t.name}" onerror="this.remove()" />
             <span>${t.badge || "قالب"}</span>
           </div>
           <span class="price-pill">${t.tier} · ${t.price}</span>
@@ -411,19 +411,23 @@
       });
     }
 
+    // إظهار القوالب فوراً بدون انتظار الشبكة
+    renderTemplates();
+    syncPreview();
+
     async function loadTemplates() {
       try {
         const res = await fetch("./templates.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("no json");
+        if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data) && data.length) {
           videoTemplates = data;
           const qTpl = new URLSearchParams(location.search).get("tpl");
           selected = videoTemplates.find(t => t.id === qTpl) || videoTemplates[0];
+          renderTemplates();
+          syncPreview();
         }
       } catch (_) {}
-      renderTemplates();
-      syncPreview();
     }
 
     function buildInviteUrl() {
