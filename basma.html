@@ -205,7 +205,7 @@
       <a class="btn sky" href="#videoTemplatesGrid">اختاري القالب الآن</a>
     </section>
 
-    <div class="section-title">🎬 قوالب الدعوات والأنيميشن (الأسعار من 350 إلى 1600 ج.م)</div>
+    <div class="section-title">🎬 قوالب الدعوات والأنيميشن (الأسعار من 350 إلى 1500 ج.م)</div>
     <section class="grid-4" id="videoTemplatesGrid"></section>
 
     <section class="builder">
@@ -227,4 +227,269 @@
         <label for="dateInput">التاريخ والوقت</label>
         <input id="dateInput" value="الخميس، ١٩ نوفمبر · ٨ مساءً" />
 
-        <label for="venueInput">المكان / القاعة</label
+        <label for="venueInput">المكان / القاعة</label>
+        <input id="venueInput" value="قاعة اللؤلؤة — الجيزة" />
+
+        <label for="wishInput">كلمة ترحيب أو تهنئة</label>
+        <textarea id="wishInput" rows="2">نورتونا في ليلة العمر 🩵</textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn sky" id="createInviteBtn" type="button">توليد لينك الدعوة</button>
+          <a class="btn" id="orderBtn" target="_blank" rel="noopener">احجز على واتساب</a>
+          <a class="btn" href="./gallery.html">معرض الفيديوهات</a>
+        </div>
+
+        <div class="link-box hidden" id="inviteLinkBox">
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px">لينك الدعوة الجاهز:</div>
+          <input id="inviteUrlInput" readonly />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="btn" id="copyInviteBtn" type="button">نسخ اللينك</button>
+            <a class="btn sky" id="openInviteBtn" target="_blank" rel="noopener">فتح الدعوة</a>
+          </div>
+        </div>
+
+        <div id="adminLock" class="card hidden" style="margin-top:16px">
+          <h3>دخول الأدمن (توليد رابط رسمي للعميل)</h3>
+          <input id="pinInput" type="password" placeholder="أدخل PIN" />
+          <button class="btn sky" id="unlockBtn" type="button" style="margin-top:8px">فتح لوحة الروابط</button>
+        </div>
+        <div id="adminPanel" class="card hidden" style="margin-top:16px">
+          <h3>رسالة تسليم العميل</h3>
+          <textarea id="adminOutput" rows="4" readonly></textarea>
+        </div>
+      </div>
+
+      <div>
+        <div class="phone" id="phonePreview">
+          <div class="flap" id="flapOverlay">
+            <div class="wax">🩵</div>
+            <div style="font-size:18px;font-weight:900">دعوة خاصة من بَصْمَة</div>
+            <button class="btn sky" id="openSealBtn" type="button">فتح الدعوة بالختم</button>
+          </div>
+
+          <div class="invite-inner">
+            <small id="pOccasion" style="color:#1E6091;font-weight:800">دعوة زفاف</small>
+            <div id="pTemplate" style="font-size:13px;color:var(--muted)">الممر الملكي · 350 ج.م</div>
+            <div id="pNames" style="font-size:27px;font-weight:900;margin-top:8px">أحمد &amp; منى</div>
+            <div id="pDate" style="font-size:13px;margin-top:2px">الخميس، ١٩ نوفمبر · ٨ مساءً</div>
+            <div id="pVenue" style="font-size:12px;color:var(--muted)">قاعة اللؤلؤة — الجيزة</div>
+
+            <div class="media-stage">
+              <video id="previewVideo" src="./work1.mp4" controls playsinline loop muted style="display:none"></video>
+              <img id="previewFrame" alt="معاينة فريمات القالب" />
+            </div>
+            <div class="mode-switch">
+              <button class="btn" id="showFramesBtn" type="button">سلايدشو الفريمات</button>
+              <button class="btn" id="showVideoBtn" type="button">فيديو MP4</button>
+            </div>
+
+            <p id="pWish" style="font-size:13px;margin-top:10px;font-style:italic">نورتونا في ليلة العمر 🩵</p>
+
+            <div class="rsvp-box">
+              <div style="font-size:12px;margin-bottom:6px;font-weight:700">تأكيد الحضور (RSVP)</div>
+              <button class="btn sky" id="rsvpBtn" type="button" style="padding:7px 14px;font-size:12px">أكّد حضورك بدوسة</button>
+              <div id="rsvpStatus" style="font-size:12px;margin-top:6px">المؤكدون: 124 ضيف</div>
+            </div>
+          </div>
+
+          <button class="btn" id="replaySealBtn" type="button" style="position:relative;z-index:6">إعادة غلق الختم</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>بَصْمَة · TOON TALG</div>
+    <div style="margin-top:6px">
+      <a href="https://wa.me/201114572182" target="_blank" rel="noopener">واتساب: 01114572182</a>
+      <a href="https://www.facebook.com/profile.php?id=61553636090266" target="_blank" rel="noopener">فيسبوك</a>
+      <a href="https://www.tiktok.com/@tooo17n?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener">تيك توك (@tooo17n)</a>
+    </div>
+  </footer>
+
+  <script>
+    // قلوب متحركة في الخلفية
+    const fxLayer = document.getElementById("fxLayer");
+    const heartGlyphs = ["🩵", "🤍", "💗", "✨"];
+    for (let i = 0; i < 16; i++) {
+      const h = document.createElement("span");
+      h.className = "heart";
+      h.textContent = heartGlyphs[i % heartGlyphs.length];
+      h.style.left = `${(i * 6.4) % 97}%`;
+      h.style.animationDelay = `${(i * 0.75) % 9}s`;
+      h.style.animationDuration = `${7.5 + (i % 4) * 1.4}s`;
+      fxLayer.appendChild(h);
+    }
+
+    const ADMIN_PIN = "2026";
+    let videoTemplates = [
+      { id: "royal_aisle", name: "الممر الملكي", tier: "Silver", price: "350 ج.م", badge: "سلايدشو خفيف", videoUrl: "./work1.mp4", frames: ["./videoframe_1137.png", "./videoframe_1174.png", "./videoframe_1306.png"], desc: "دخول كلاسيكي سماوي وذهبي مع حركة ناعمة" },
+      { id: "lace_seal", name: "الدانتيل والختم الذهبي", tier: "Gold", price: "550 ج.م", badge: "ظرف تفاعلي", videoUrl: "./work1.mp4", frames: ["./videoframe_1685.png", "./videoframe_1953.png", "./videoframe_3405.png"], desc: "ختم متحرك بلمسة وردي وقلوب عائمة" },
+      { id: "golden_gates", name: "البوابة الذهبية", tier: "VIP", price: "750 ج.م", badge: "RSVP + مشاركة", videoUrl: "./work1.mp4", frames: ["./videoframe_3406.png", "./videoframe_3759.png", "./videoframe_4855.png"], desc: "إضاءة احتفالية مع تأكيد حضور فوري" },
+      { id: "toon_story", name: "دعوة كرتون TOON TALG", tier: "Special", price: "950 ج.م", badge: "أنيميشن مدمج", videoUrl: "./work1.mp4", frames: ["./videoframe_4866.png", "./videoframe_5748.png", "./videoframe_5816.png", "./videoframe_6211.png"], desc: "دمج مشهد كرتوني من استوديو TOON TALG" }
+    ];
+
+    let selected = videoTemplates[0], confirmedCount = 124, frameTimer = null, frameIndex = 0, mediaMode = "frames";
+    const grid = document.getElementById("videoTemplatesGrid");
+    const phone = document.getElementById("phonePreview");
+    const previewVideo = document.getElementById("previewVideo");
+    const previewFrame = document.getElementById("previewFrame");
+
+    function getState() {
+      return {
+        occ: document.getElementById("occasionSelect").value,
+        names: document.getElementById("namesInput").value || "العروسين",
+        date: document.getElementById("dateInput").value || "الموعد",
+        venue: document.getElementById("venueInput").value || "المكان",
+        wish: document.getElementById("wishInput").value || "",
+        tpl: selected.id
+      };
+    }
+
+    function startFrameSlideshow() {
+      clearInterval(frameTimer);
+      frameIndex = 0;
+      const frames = Array.isArray(selected.frames) && selected.frames.length ? selected.frames : ["./videoframe_1306.png"];
+      previewFrame.src = frames[0];
+      if (frames.length > 1) {
+        frameTimer = setInterval(() => {
+          frameIndex = (frameIndex + 1) % frames.length;
+          previewFrame.src = frames[frameIndex];
+        }, 1200);
+      }
+    }
+
+    function applyMediaMode() {
+      if (mediaMode === "video" && selected.videoUrl) {
+        clearInterval(frameTimer);
+        previewFrame.style.display = "none";
+        previewVideo.style.display = "block";
+        previewVideo.src = selected.videoUrl;
+      } else {
+        previewVideo.pause();
+        previewVideo.style.display = "none";
+        previewFrame.style.display = "block";
+        startFrameSlideshow();
+      }
+    }
+
+    function syncPreview() {
+      const s = getState();
+      document.getElementById("pOccasion").textContent = "دعوة " + s.occ;
+      document.getElementById("pTemplate").textContent = `${selected.name} · ${selected.price}`;
+      document.getElementById("pNames").textContent = s.names;
+      document.getElementById("pDate").textContent = s.date;
+      document.getElementById("pVenue").textContent = s.venue;
+      document.getElementById("pWish").textContent = s.wish;
+      const msg = `مرحباً بَصْمَة، أريد حجز دعوة ${s.occ} بقالب (${selected.name} - ${selected.price}) لـ ${s.names} - ${s.date}`;
+      document.getElementById("orderBtn").href = "https://wa.me/201114572182?text=" + encodeURIComponent(msg);
+      applyMediaMode();
+    }
+
+    function renderTemplates() {
+      grid.innerHTML = "";
+      videoTemplates.forEach((t) => {
+        const cover = (Array.isArray(t.frames) && t.frames[0]) || "./videoframe_1306.png";
+        const card = document.createElement("div");
+        card.className = "card tpl-card" + (t.id === selected.id ? " active" : "");
+        card.innerHTML = `
+          <div class="video-thumb">
+            <img src="${cover}" alt="${t.name}" onerror="this.style.display='none'" />
+            <span>${t.badge || "قالب"}</span>
+          </div>
+          <span class="price-pill">${t.tier} · ${t.price}</span>
+          <h3 style="margin:2px 0">${t.name}</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">${t.desc}</p>
+          <button class="btn" type="button">اختيار القالب</button>
+        `;
+        card.querySelector("button").onclick = () => {
+          selected = t;
+          renderTemplates();
+          syncPreview();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadTemplates() {
+      try {
+        const res = await fetch("./templates.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("no json");
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          videoTemplates = data;
+          const qTpl = new URLSearchParams(location.search).get("tpl");
+          selected = videoTemplates.find(t => t.id === qTpl) || videoTemplates[0];
+        }
+      } catch (_) {}
+      renderTemplates();
+      syncPreview();
+    }
+
+    function buildInviteUrl() {
+      const s = getState();
+      const params = new URLSearchParams({
+        invite: Math.random().toString(36).slice(2, 7),
+        tpl: s.tpl,
+        occ: s.occ,
+        names: s.names,
+        date: s.date,
+        venue: s.venue,
+        wish: s.wish
+      });
+      return `${location.origin}${location.pathname}?${params.toString()}`;
+    }
+
+    document.getElementById("showFramesBtn").onclick = () => { mediaMode = "frames"; applyMediaMode(); };
+    document.getElementById("showVideoBtn").onclick = () => { mediaMode = "video"; applyMediaMode(); previewVideo.play().catch(() => {}); };
+
+    document.getElementById("createInviteBtn").onclick = () => {
+      const url = buildInviteUrl();
+      document.getElementById("inviteUrlInput").value = url;
+      document.getElementById("inviteLinkBox").classList.remove("hidden");
+      document.getElementById("openInviteBtn").href = url;
+      phone.classList.add("open");
+      if (document.getElementById("adminOutput")) {
+        document.getElementById("adminOutput").value = `دعوة ${getState().names} (${selected.name} - ${selected.price})\n${url}`;
+      }
+    };
+
+    document.getElementById("copyInviteBtn").onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById("inviteUrlInput").value);
+    };
+
+    document.getElementById("openSealBtn").onclick = () => phone.classList.add("open");
+    document.getElementById("replaySealBtn").onclick = () => { phone.classList.remove("open"); previewVideo.pause(); };
+
+    ["occasionSelect","namesInput","dateInput","venueInput","wishInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncPreview);
+      document.getElementById(id).addEventListener("change", syncPreview);
+    });
+
+    document.getElementById("rsvpBtn").onclick = () => {
+      confirmedCount += 1;
+      document.getElementById("rsvpStatus").textContent = `تم تأكيد حضورك · المؤكدون: ${confirmedCount}`;
+    };
+
+    document.getElementById("adminToggle").onclick = () => document.getElementById("adminLock").classList.toggle("hidden");
+    document.getElementById("unlockBtn").onclick = () => {
+      if (document.getElementById("pinInput").value === ADMIN_PIN) {
+        document.getElementById("adminLock").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("adminOutput").value = `دعوة ${getState().names} (${selected.name} - ${selected.price})\n${buildInviteUrl()}`;
+      } else alert("PIN غير صحيح");
+    };
+
+    const q = new URLSearchParams(location.search);
+    if (q.get("names")) {
+      document.getElementById("namesInput").value = q.get("names");
+      if (q.get("occ")) document.getElementById("occasionSelect").value = q.get("occ");
+      if (q.get("date")) document.getElementById("dateInput").value = q.get("date");
+      if (q.get("venue")) document.getElementById("venueInput").value = q.get("venue");
+      if (q.get("wish")) document.getElementById("wishInput").value = q.get("wish");
+      phone.classList.add("open");
+    }
+    loadTemplates();
+  </script>
+</body>
+</html>
