@@ -1,0 +1,59 @@
+[
+  {
+    "id": "royal_aisle",
+    "name": "الممر الملكي",
+    "tier": "Silver",
+    "price": "350 ج.م",
+    "badge": "سلايدشو خفيف",
+    "videoUrl": "./work1.mp4",
+    "frames": [
+      "./videoframe_1137.png",
+      "./videoframe_1174.png",
+      "./videoframe_1306.png"
+    ],
+    "desc": "دخول كلاسيكي سماوي وذهبي مع حركة ناعمة"
+  },
+  {
+    "id": "lace_seal",
+    "name": "الدانتيل والختم الذهبي",
+    "tier": "Gold",
+    "price": "550 ج.م",
+    "badge": "ظرف تفاعلي",
+    "videoUrl": "./work1.mp4",
+    "frames": [
+      "./videoframe_1685.png",
+      "./videoframe_1953.png",
+      "./videoframe_3405.png"
+    ],
+    "desc": "ختم متحرك بلمسة وردي وقلوب عائمة"
+  },
+  {
+    "id": "golden_gates",
+    "name": "البوابة الذهبية",
+    "tier": "VIP",
+    "price": "750 ج.م",
+    "badge": "RSVP + مشاركة",
+    "videoUrl": "./work1.mp4",
+    "frames": [
+      "./videoframe_3406.png",
+      "./videoframe_3759.png",
+      "./videoframe_4855.png"
+    ],
+    "desc": "إضاءة احتفالية مع تأكيد حضور فوري"
+  },
+  {
+    "id": "toon_story",
+    "name": "دعوة كرتون TOON TALG",
+    "tier": "Special",
+    "price": "950 ج.م",
+    "badge": "أنيميشن مدمج",
+    "videoUrl": "./work1.mp4",
+    "frames": [
+      "./videoframe_4866.png",
+      "./videoframe_5748.png",
+      "./videoframe_5816.png",
+      "./videoframe_6211.png"
+    ],
+    "desc": "دمج مشهد كرتوني من استوديو TOON TALG"
+  }
+]
