@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بَصْمَة | دعوات رقمية وتفاعلية</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #F8F4EE; color: #2B2118; min-height: 100vh; padding: 20px; }
+    header {
+      max-width: 1120px; margin: 0 auto 28px; padding: 14px 22px;
+      background: #FFFDF9; border: 1px solid #E5D9C5; border-radius: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; }
+    .seal { width: 38px; height: 38px; border-radius: 50%; background: #C9A25E; color: #fff; display: grid; place-items: center; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, a.btn {
+      text-decoration: none; border: 1px solid #C9A25E; color: #2B2118; background: transparent;
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn.gold { background: #C9A25E; color: #FFFDF9; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .card {
+      background: #FFFDF9; border: 1px solid #E5D9C5; border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 210px; object-fit: cover; background: #EFE5D8; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .stage {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px;
+      background: #FFFDF9; border: 1px solid #E5D9C5; border-radius: 22px; padding: 24px; align-items: start;
+    }
+    .phone {
+      width: 100%; max-width: 340px; aspect-ratio: 9 / 16; margin: 0 auto;
+      border-radius: 28px; border: 7px solid #2B2118; overflow: hidden; position: relative;
+      background: #1d1815; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 24px 18px; text-align: center;
+    }
+    .phone img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: 0.4s; }
+    .phone.opened img.bg { opacity: 0.9; transform: scale(1.04); }
+    .phone > *:not(.bg) { position: relative; z-index: 2; }
+    .box { background: #F8F4EE; border: 1px solid #E5D9C5; border-radius: 16px; padding: 18px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-top: 10px; }
+    input, textarea { width: 100%; padding: 9px 12px; margin-top: 4px; border-radius: 10px; border: 1px solid #D8C7AE; background: #fff; }
+    .hidden { display: none; }
+    footer { max-width: 1120px; margin: 32px auto 0; text-align: center; font-size: 13px; color: #6B5B4B; }
+    footer a { color: #8A672A; text-decoration: none; margin: 0 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="seal">ب</div><span>بَصْمَة · Basma</span></div>
+    <nav>
+      <a class="btn" href="./index.html">البوابة</a>
+      <a class="btn" href="./animation.html">الأنيميشن</a>
+      <button class="btn" id="adminBtn" type="button">دخول الأدمن</button>
+      <a class="btn gold" href="https://wa.me/201114572182" target="_blank" rel="noopener">احجز عبر واتساب</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <h1 style="font-size:30px; margin-bottom:6px;">قوالب بَصْمَة التفاعلية</h1>
+    <p style="color:#6B5B4B; margin-bottom:18px;">معاينة مجانية للزوار — توليد الروابط الخاصة بالعروسين متاح للأدمن فقط.</p>
+
+    <section class="grid" id="tplGrid"></section>
+
+    <section class="stage">
+      <div class="phone" id="phone">
+        <img class="bg" id="bgImg" alt="معاينة القالب" />
+        <div>
+          <small id="tierText" style="color:#E6C7C2; font-weight:700;">SILVER</small>
+          <h2 id="tplName" style="margin-top:4px;">الممر الملكي</h2>
+        </div>
+        <div>
+          <div id="coupleDisplay" style="font-size:24px; font-weight:900;">أحمد &amp; منى</div>
+          <div id="dateDisplay" style="font-size:13px; opacity:0.92; margin-top:4px;">معاينة تجريبية</div>
+        </div>
+        <button class="btn gold" id="openBtn" type="button">فتح الختم الذهبي</button>
+      </div>
+
+      <div>
+        <div class="box">
+          <h3>عاوز الدعوة دي بأساميكم؟</h3>
+          <p style="font-size:14px; color:#6B5B4B; margin:8px 0 14px;">
+            المعاينة للعرض فقط؛ بعد تأكيد الحجز مع الإدارة بنبعت لكم رابط الدعوة الخاص.
+          </p>
+          <a class="btn gold" id="orderWaBtn" target="_blank" rel="noopener">اطلب القالب على واتساب</a>
+        </div>
+
+        <div class="box hidden" id="lockBox" style="margin-top:16px;">
+          <h3>دخول الأدمن (PIN)</h3>
+          <label for="pinInput">الرمز السري</label>
+          <input id="pinInput" type="password" placeholder="أدخل PIN" />
+          <button class="btn gold" id="unlockBtn" type="button" style="margin-top:10px;">فتح لوحة الروابط</button>
+        </div>
+
+        <div class="box hidden" id="adminBox" style="margin-top:16px;">
+          <h3>لوحة الأدمن — إنشاء رابط خاص</h3>
+          <label for="coupleInput">أسماء العروسين</label>
+          <input id="coupleInput" placeholder="مثال: كريم &amp; سلمى" />
+          <label for="dateInput">التاريخ والمكان</label>
+          <input id="dateInput" placeholder="مثال: 15 أكتوبر — القاعة" />
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+            <button class="btn gold" id="genLinkBtn" type="button">توليد رابط خاص</button>
+            <button class="btn" id="exportJsonBtn" type="button">تصدير Config</button>
+          </div>
+          <textarea id="outBox" rows="4" readonly style="margin-top:12px;" placeholder="الرابط أو رسالة الواتساب ستظهر هنا..."></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://wa.me/201114572182" target="_blank" rel="noopener">واتساب: 01114572182</a> |
+    <a href="https://www.facebook.com/profile.php?id=61553636090266" target="_blank" rel="noopener">فيسبوك</a> |
+    <a href="https://www.tiktok.com/@tooo17n?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener">تيك توك (@tooo17n)</a>
+  </footer>
+
+  <script src="./templates.config.js"></script>
+  <script>
+    const ADMIN_PIN = "2026";
+    const list = window.TEMPLATES_CONFIG || [];
+    const params = new URLSearchParams(location.search);
+    let current = list.find(t => t.id === params.get("tpl")) || list[0] || { id: "default", name_ar: "الممر الملكي", tier: "silver", image: "./image_a43344.jpg", vibe: "كلاسيك" };
+
+    const grid = document.getElementById("tplGrid");
+    const bgImg = document.getElementById("bgImg");
+    const tplName = document.getElementById("tplName");
+    const tierText = document.getElementById("tierText");
+    const orderWaBtn = document.getElementById("orderWaBtn");
+
+    function renderSelected() {
+      bgImg.src = current.image || "";
+      tplName.textContent = current.name_ar;
+      tierText.textContent = (current.tier || "silver").toUpperCase();
+      orderWaBtn.href = "https://wa.me/201114572182?text=" + encodeURIComponent(`مرحباً بَصْمَة، أرغب في طلب قالب: ${current.name_ar}`);
+    }
+
+    list.forEach((tpl) => {
+      const el = document.createElement("article");
+      el.className = "card";
+      el.innerHTML = `
+        <img src="${tpl.image}" alt="${tpl.name_ar}" onerror="this.style.opacity='0.25'">
+        <div class="card-body">
+          <strong>${tpl.name_ar}</strong>
+          <span style="font-size:12px; color:#6B5B4B;">${tpl.vibe || ""}</span>
+          <button class="btn" type="button">معاينة</button>
+        </div>
+      `;
+      el.querySelector("button").addEventListener("click", () => { current = tpl; renderSelected(); });
+      grid.appendChild(el);
+    });
+
+    if (params.get("couple")) document.getElementById("coupleDisplay").textContent = params.get("couple");
+    if (params.get("date")) document.getElementById("dateDisplay").textContent = params.get("date");
+    renderSelected();
+
+    document.getElementById("openBtn").addEventListener("click", () => {
+      document.getElementById("phone").classList.toggle("opened");
+    });
+
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      document.getElementById("lockBox").classList.toggle("hidden");
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      if (document.getElementById("pinInput").value === ADMIN_PIN) {
+        document.getElementById("lockBox").classList.add("hidden");
+        document.getElementById("adminBox").classList.remove("hidden");
+      } else {
+        alert("رمز PIN غير صحيح");
+      }
+    });
+
+    document.getElementById("genLinkBtn").addEventListener("click", () => {
+      const couple = document.getElementById("coupleInput").value.trim() || "العروسين";
+      const date = document.getElementById("dateInput").value.trim() || "الموعد المحدد";
+      const code = Math.random().toString(36).slice(2, 7);
+      const url = `${location.origin}${location.pathname}?invite=${code}&tpl=${encodeURIComponent(current.id)}&couple=${encodeURIComponent(couple)}&date=${encodeURIComponent(date)}`;
+      document.getElementById("outBox").value = `دعوة ${couple} (${current.name_ar})\n${date}\n${url}`;
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      document.getElementById("outBox").value = JSON.stringify(list, null, 2);
+    });
+  </script>
+</body>
+</html>
