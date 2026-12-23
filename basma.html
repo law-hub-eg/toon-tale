@@ -93,11 +93,11 @@
     .tab-btn.active { background: linear-gradient(135deg, #3FA7E8, #E39CB0); color: #fff; border-color: transparent; }
     .spotlight-card {
       max-width: 720px; margin: 0 auto 28px; background: var(--card); border: 1px solid var(--line);
-      border-radius: 26px; padding: 20px; box-shadow: 0 18px 40px rgba(46,107,153,0.12);
+      border-radius: 26px; padding: 20px; box-shadow: 0 18px 40px rgba(46,107,153,0.12); overflow: visible;
     }
     .spotlight-stage {
-      position: relative; width: 100%; height: 320px; border-radius: 20px; overflow: hidden;
-      background: #1D2D3D; margin: 12px 0;
+      position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 360px;
+      border-radius: 20px; overflow: hidden; background: #1D2D3D; margin: 12px 0;
     }
     .spotlight-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .price-pill {
@@ -129,7 +129,7 @@
     }
     .invite-inner { opacity: 0; transform: translateY(18px); transition: .7s ease .2s; }
     .phone.open .invite-inner { opacity: 1; transform: none; }
-    .media-stage { position: relative; width: 100%; height: 175px; border-radius: 16px; overflow: hidden; margin-top: 10px; background: #1D2D3D; }
+    .media-stage { position: relative; width: 100%; height: 185px; border-radius: 16px; overflow: hidden; margin-top: 10px; background: #1D2D3D; }
     .media-stage video, .media-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .mode-switch { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
     .mode-switch button { padding: 4px 10px; font-size: 11px; }
@@ -255,7 +255,7 @@
             <div id="pVenue" style="font-size:12px;color:var(--muted)">قاعة اللؤلؤة — الجيزة</div>
 
             <div class="media-stage">
-              <video id="previewVideo" src="./work1.mp4" controls playsinline loop muted style="display:none"></video>
+              <video id="previewVideo" controls playsinline loop muted style="display:none"></video>
               <img id="previewFrame" alt="معاينة فريمات القالب" />
             </div>
             <div class="mode-switch">
@@ -368,7 +368,9 @@
         clearInterval(frameTimer);
         previewFrame.style.display = "none";
         previewVideo.style.display = "block";
-        previewVideo.src = selected.videoUrl;
+        if (previewVideo.getAttribute("src") !== selected.videoUrl) {
+          previewVideo.src = selected.videoUrl;
+        }
       } else {
         previewVideo.pause();
         previewVideo.style.display = "none";
@@ -429,6 +431,7 @@
         tab.onclick = () => {
           selected = t;
           spotlightIdx = 0;
+          mediaMode = "frames";
           renderTemplates();
           syncPreview();
         };
@@ -472,6 +475,7 @@
         const cur = videoTemplates.findIndex(x => x.id === selected.id);
         selected = videoTemplates[(cur - 1 + videoTemplates.length) % videoTemplates.length];
         spotlightIdx = 0;
+        mediaMode = "frames";
         renderTemplates();
         syncPreview();
       };
@@ -479,6 +483,7 @@
         const cur = videoTemplates.findIndex(x => x.id === selected.id);
         selected = videoTemplates[(cur + 1) % videoTemplates.length];
         spotlightIdx = 0;
+        mediaMode = "frames";
         renderTemplates();
         syncPreview();
       };
