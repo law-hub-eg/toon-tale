@@ -85,37 +85,28 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
     .section-title { font-size: 19px; font-weight: 900; margin-bottom: 12px; }
-    .grid-4 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px; margin-bottom: 28px; align-items: stretch;
+    .template-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid var(--line); background: rgba(255,255,255,0.9); color: var(--ink);
+      padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-    .card {
-      background: var(--card); backdrop-filter: blur(10px); border: 1px solid var(--line);
-      border-radius: 22px; padding: 16px; box-shadow: 0 14px 30px rgba(46,107,153,0.09);
-      display: flex; flex-direction: column; justify-content: space-between;
+    .tab-btn.active { background: linear-gradient(135deg, #3FA7E8, #E39CB0); color: #fff; border-color: transparent; }
+    .spotlight-card {
+      max-width: 720px; margin: 0 auto 28px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 26px; padding: 20px; box-shadow: 0 18px 40px rgba(46,107,153,0.12);
     }
-    .tpl-card.active { outline: 2.5px solid #3FA7E8; background: rgba(240,250,255,0.99); }
+    .spotlight-stage {
+      position: relative; width: 100%; height: 320px; border-radius: 20px; overflow: hidden;
+      background: #1D2D3D; margin: 12px 0;
+    }
+    .spotlight-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .price-pill {
       display: inline-block; background: linear-gradient(135deg, #D9F2FF, #FCE1E8);
       color: #1B4965; font-weight: 800; font-size: 12px; padding: 3px 11px; border-radius: 999px; margin-bottom: 6px;
     }
-    .video-thumb {
-      position: relative; overflow: hidden; width: 100%; height: 175px; border-radius: 16px; margin-bottom: 10px;
-      background: linear-gradient(135deg, #B9E5FF, #F9D6DF 65%, #FFF2D6);
-    }
-    .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .video-thumb span {
-      position: absolute; bottom: 8px; right: 8px; background: rgba(255,255,255,0.93);
-      color: #1E3A52; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    }
-    .frame-nav {
-      position: absolute; inset-inline: 8px; top: 50%; transform: translateY(-50%);
-      display: flex; justify-content: space-between; pointer-events: none;
-    }
-    .frame-nav button {
-      pointer-events: auto; width: 30px; height: 30px; border-radius: 50%; border: none;
-      background: rgba(255,255,255,0.92); color: var(--ink); font-weight: 900; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    .card {
+      background: var(--card); backdrop-filter: blur(10px); border: 1px solid var(--line);
+      border-radius: 22px; padding: 16px; box-shadow: 0 14px 30px rgba(46,107,153,0.09);
     }
     .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .builder { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; align-items: start; }
@@ -187,19 +178,20 @@
   <main class="container">
     <section class="banner">
       <div>
-        <div style="font-size:12px;font-weight:800;color:#1E6091">سماوي فاتح · قلوب متحركة · معاينة قبل الاختيار</div>
+        <div style="font-size:12px;font-weight:800;color:#1E6091">سماوي فاتح · قلوب متحركة · عرض دعوة واحدة بوضوح</div>
         <h1 style="font-size:clamp(22px,3vw,30px);margin-top:2px">اتفرجي على الدعوة الأول وبعدين اختاري القالب</h1>
       </div>
-      <a class="btn sky" href="#videoTemplatesGrid">استعراض القوالب</a>
+      <a class="btn sky" href="#spotlightCard">استعراض الدعوات</a>
     </section>
 
-    <div class="section-title">🎬 قوالب الدعوات والأنيميشن (الأسعار من 350 إلى 1500 ج.م)</div>
-    <section class="grid-4" id="videoTemplatesGrid"></section>
+    <div class="section-title">🎬 اختاري دعوة واحدة للعرض (الأسعار من 350 إلى 1500 ج.م)</div>
+    <div class="template-tabs" id="templateTabs"></div>
+    <section class="spotlight-card" id="spotlightCard"></section>
 
     <section class="builder">
       <div class="card">
         <h2 style="margin-bottom:6px">تخصيص الدعوة وتوليد اللينك</h2>
-        <p style="font-size:13px;color:var(--muted)">اختاري القالب أو افتحي «معاينة كاملة» من أي كارت قبل الحجز.</p>
+        <p style="font-size:13px;color:var(--muted)">اختاري القالب أو افتحي «معاينة كاملة» قبل الحجز.</p>
 
         <label for="occasionSelect">المناسبة</label>
         <select id="occasionSelect">
@@ -336,10 +328,11 @@
 
     let videoTemplates = FALLBACK_TEMPLATES.slice();
     let selected = videoTemplates[0], modalTarget = videoTemplates[0], modalFrames = [], modalIdx = 0;
-    let confirmedCount = 124, frameTimer = null, modalTimer = null, frameIndex = 0, mediaMode = "frames";
+    let confirmedCount = 124, frameTimer = null, modalTimer = null, frameIndex = 0, mediaMode = "frames", spotlightIdx = 0;
     const cardTimers = new Map();
 
-    const grid = document.getElementById("videoTemplatesGrid");
+    const tabsEl = document.getElementById("templateTabs");
+    const spotlightEl = document.getElementById("spotlightCard");
     const phone = document.getElementById("phonePreview");
     const previewVideo = document.getElementById("previewVideo");
     const previewFrame = document.getElementById("previewFrame");
@@ -426,56 +419,78 @@
     function renderTemplates() {
       cardTimers.forEach(id => clearInterval(id));
       cardTimers.clear();
-      grid.innerHTML = "";
+      tabsEl.innerHTML = "";
 
       videoTemplates.forEach((t) => {
-        const frames = Array.isArray(t.frames) && t.frames.length ? t.frames : ["./videoframe_1306.png"];
-        let idx = 0;
-
-        const card = document.createElement("div");
-        card.className = "card tpl-card" + (t.id === selected.id ? " active" : "");
-        card.innerHTML = `
-          <div>
-            <div class="video-thumb">
-              <img src="${frames[0]}" alt="${t.name}" onerror="this.style.opacity='0.25'" />
-              <div class="frame-nav">
-                <button type="button" data-prev aria-label="السابق">›</button>
-                <button type="button" data-next aria-label="التالي">‹</button>
-              </div>
-              <span>${t.badge || "قالب"} · ${frames.length} فريم</span>
-            </div>
-            <span class="price-pill">${t.tier} · ${t.price}</span>
-            <h3 style="margin:2px 0">${t.name}</h3>
-            <p style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${t.desc || ""}</p>
-          </div>
-          <div class="card-actions">
-            <button class="btn" type="button" data-preview>معاينة كاملة</button>
-            <button class="btn sky" type="button" data-select>اختيار القالب</button>
-          </div>
-        `;
-
-        const img = card.querySelector(".video-thumb img");
-        const updateFrame = (nextIdx) => {
-          idx = (nextIdx + frames.length) % frames.length;
-          img.src = frames[idx];
-        };
-
-        card.querySelector("[data-prev]").onclick = () => updateFrame(idx - 1);
-        card.querySelector("[data-next]").onclick = () => updateFrame(idx + 1);
-        card.querySelector("[data-preview]").onclick = () => openPreviewModal(t);
-        card.querySelector("[data-select]").onclick = () => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "tab-btn" + (t.id === selected.id ? " active" : "");
+        tab.textContent = `${t.name} · ${t.price}`;
+        tab.onclick = () => {
           selected = t;
+          spotlightIdx = 0;
           renderTemplates();
           syncPreview();
         };
-
-        if (frames.length > 1) {
-          const timerId = setInterval(() => updateFrame(idx + 1), 1800);
-          cardTimers.set(t.id, timerId);
-        }
-
-        grid.appendChild(card);
+        tabsEl.appendChild(tab);
       });
+
+      const frames = Array.isArray(selected.frames) && selected.frames.length ? selected.frames : ["./videoframe_1306.png"];
+      spotlightIdx = spotlightIdx % frames.length;
+
+      spotlightEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <span class="price-pill">${selected.tier} · ${selected.price}</span>
+            <h2 style="font-size:22px">${selected.name}</h2>
+            <p style="font-size:13px;color:var(--muted)">${selected.desc || ""}</p>
+          </div>
+          <span id="spotCounter" style="font-size:12px;font-weight:800;color:#1E6091">فريم ${spotlightIdx + 1} / ${frames.length}</span>
+        </div>
+        <div class="spotlight-stage">
+          <img id="spotImg" src="${frames[spotlightIdx]}" alt="${selected.name}" />
+        </div>
+        <div class="card-actions" style="justify-content:space-between">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" id="spotPrev">الدعوة السابقة</button>
+            <button class="btn" type="button" id="spotNext">الدعوة التالية</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" id="spotPreview">معاينة كاملة</button>
+            <button class="btn sky" type="button" id="spotSelect">اعتماد الدعوة</button>
+          </div>
+        </div>
+      `;
+
+      const updateSpot = (next) => {
+        spotlightIdx = (next + frames.length) % frames.length;
+        document.getElementById("spotImg").src = frames[spotlightIdx];
+        document.getElementById("spotCounter").textContent = `فريم ${spotlightIdx + 1} / ${frames.length}`;
+      };
+
+      document.getElementById("spotPrev").onclick = () => {
+        const cur = videoTemplates.findIndex(x => x.id === selected.id);
+        selected = videoTemplates[(cur - 1 + videoTemplates.length) % videoTemplates.length];
+        spotlightIdx = 0;
+        renderTemplates();
+        syncPreview();
+      };
+      document.getElementById("spotNext").onclick = () => {
+        const cur = videoTemplates.findIndex(x => x.id === selected.id);
+        selected = videoTemplates[(cur + 1) % videoTemplates.length];
+        spotlightIdx = 0;
+        renderTemplates();
+        syncPreview();
+      };
+      document.getElementById("spotPreview").onclick = () => openPreviewModal(selected);
+      document.getElementById("spotSelect").onclick = () => {
+        phone.classList.add("open");
+        phone.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+
+      if (frames.length > 1) {
+        cardTimers.set("spot", setInterval(() => updateSpot(spotlightIdx + 1), 1600));
+      }
     }
 
     renderTemplates();
