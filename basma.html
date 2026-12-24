@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بَصْمَة | دعوتك بلينك واحد</title>
-<meta property="og:title" content="بَصْمَة | دعوة خاصة ليك"><meta property="og:description" content="افتح الدعوة">
+<title>زفّة Zaffa | دعوتك بلينك واحد</title>
+<meta property="og:title" content="زفّة Zaffa | دعوة خاصة ليك"><meta property="og:description" content="افتح الدعوة">
 <script>
 !function(w,d,t){w.TiktokAnalyticsObject=t;var q=w[t]=w[t]||[];q.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
 q.setAndDefer=function(o,e){o[e]=function(){o.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<q.methods.length;i++)q.setAndDefer(q,q.methods[i]);
@@ -27,7 +27,7 @@ main{max-width:940px;margin:auto;padding:16px 14px 90px;text-align:center}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
 #steps span{font-size:12px;padding:2px 10px;border-radius:99px;border:2px solid var(--n)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:14px}
-.card{padding:10px}.card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+.pk{grid-column:1/-1;margin-top:18px}.card{padding:10px}.card img{width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:10px}
 .split{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;text-align:right}
 .split>*{flex:1;min-width:270px}
 label{display:block;font-weight:800;font-size:13px;margin-top:10px}
@@ -44,7 +44,7 @@ input,select{width:100%;padding:9px;font-size:16px;margin-top:4px}
 .phone{background:#222;color:#fff}.phone .obj{animation:ring .5s infinite alternate}
 @keyframes ring{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 .inside{animation:up .7s}@keyframes up{from{opacity:0;transform:translateY(40px) scale(.95)}}
-.inside img,.inside video{width:100%;border-radius:120px 120px 14px 14px;aspect-ratio:4/5;object-fit:cover;margin:10px 0}
+.inside img{width:100%;height:auto;border-radius:14px;margin:10px 0}.inside video{width:100%;border-radius:14px;background:#000;margin:10px 0}
 #count{display:flex;gap:8px;justify-content:center}#count div{background:var(--y);border:2px solid var(--n);border-radius:12px;min-width:60px}#count b{display:block;font-size:22px}
 .heart{position:fixed;bottom:-30px;z-index:9;pointer-events:none;animation:rise 5s forwards}@keyframes rise{to{transform:translateY(-110vh)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -65,9 +65,9 @@ h1{color:var(--n);text-shadow:3px 3px 0 var(--y)}.opener h2,.opener .big{color:i
 <i class="blob" style="width:260px;height:260px;background:#ffd23f;top:-60px;right:-80px"></i><i class="blob" style="width:300px;height:300px;background:#f7a8b8;bottom:-90px;left:-100px"></i><i class="blob" style="width:150px;height:150px;background:#8ed4ff;top:45%;left:-50px"></i>
 <main>
 <div id="shop">
-<h2>🩵 بَصْمَة · TOON TALG</h2>
+<h2>🩵 زفّة Zaffa · TOON TALG</h2>
 <div class="row" id="steps"></div>
-<section data-s="0"><div class="fan"><img style="--r:-12deg" src="./videoframe_1685.png" alt=""><img style="--r:0deg" src="./videoframe_1306.png" alt=""><img style="--r:12deg" src="./videoframe_4866.png" alt=""></div><p class="big" style="font-size:24px">دعوة تتفتح ببصمة حبايبك</p><h1>مناسبتك إيه؟</h1><div class="row" id="occs"></div></section>
+<section data-s="0"><div class="fan"><img style="--r:-12deg" src="./videoframe_4855.png" alt=""><img style="--r:0deg" src="./videoframe_11243.png" alt=""><img style="--r:12deg" src="./videoframe_7876.png" alt=""></div><p class="big" style="font-size:24px">زفّتكم تبدأ ببصمة حبايبكم</p><h1>مناسبتك إيه؟</h1><div class="row" id="occs"></div></section>
 <section data-s="1"><h1>نقّي اللي يعجبك</h1><p>اختار تصميم أو أكتر وقارن بينهم.</p><div class="grid" id="grid"></div></section>
 <section data-s="2"><h1>قول مين وإمتى وفين</h1><div class="split">
 <div>
@@ -84,6 +84,7 @@ h1{color:var(--n);text-shadow:3px 3px 0 var(--y)}.opener h2,.opener .big{color:i
 <section data-s="4"><h1>ابعت طلبك</h1><div class="box" id="sum" style="padding:18px"></div><p>هنتفق على الدفع على واتساب، وبعده يوصلك اللينك.</p><div class="row"><a class="btn go" id="order" target="_blank" rel="noopener">احجز على واتساب</a></div></section>
 <div id="admin" class="box" hidden style="padding:12px"><input id="code" placeholder="كود الطلب"><input id="photos" placeholder="أسماء ملفات صور العرسان، بينهم فاصلة"><input id="url" readonly><button class="btn" id="copy">نسخ لينك العميل</button></div>
 </div>
+<div class="row"><button class="btn go" id="mine" hidden>اكتبوا بياناتكم على التصميم ده</button></div>
 <div id="stage" class="stage box" hidden></div>
 <div class="row"><button class="btn" id="back">رجوع</button><button class="btn go" id="go">كمّل</button></div>
 </main>
@@ -91,11 +92,16 @@ h1{color:var(--n);text-shadow:3px 3px 0 var(--y)}.opener h2,.opener .big{color:i
 const SHOP="201114572182"; // رقم الطلبات
 const $=id=>document.getElementById(id), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const fr=(...n)=>n.map(x=>`./videoframe_${x}.png`);
+const PK=[{id:"c",name:"الباقة الكلاسيك",price:"350 ج.م",note:"خلفيات أبواب وورود"},{id:"s",name:"الباقة السينمائية",price:"750 ج.م",note:"مشاهد عرسان وصور متحركة"}];
+const D=(id,name,pkg,open,hint,...n)=>({id,name,pkg,price:PK.find(x=>x.id===pkg).price,open,icon:open,hint,frames:fr(...n)});
 const T=[
-{id:"royal_aisle",name:"ختم البصمة",price:"350 ج.م",open:"print",icon:"print",hint:"حط صباعك واستنى تختم",frames:fr(1137,1174,1306)},
-{id:"lace_seal",name:"الملف السري",price:"550 ج.م",open:"file",icon:"file",hint:"افتح الملف",frames:fr(1685,1953,3405)},
-{id:"golden_gates",name:"المصباح السحري",price:"750 ج.م",open:"lamp",icon:"lamp",hint:"امسح المصباح بصباعك",frames:fr(3406,3759,4855)},
-{id:"toon_story",name:"مكالمة TOON TALG",price:"1500 ج.م",open:"phone",icon:"phone",hint:"رد على المكالمة",frames:fr(4866,5748,5816,6211,11243)}];
+D("rose_door","باب الورد","c","print","حط صباعك واستنى تختم",4855,38192),
+D("palace","قصر الغروب","c","file","افتح الملف",3405),
+D("lilac","ليلك ولؤلؤ","c","print","حط صباعك واستنى تختم",5748,8061),
+D("gate","البوابة الذهبية","s","lamp","امسح المصباح بصباعك",3406,11243),
+D("lake","شرفة البحيرة","s","print","حط صباعك واستنى تختم",7876),
+D("pearl","حرير ولؤلؤ","s","file","افتح الملف",8145),
+D("moments","لحظاتنا","s","phone","رد على المكالمة",6486,6211,1306)];
 const q=new URLSearchParams(location.search), F=["a","b","wish","date","venue","map","wa","pay"];
 const sample={occ:"فرح",a:"أحمد",b:"منى",wish:"نورتونا في ليلة العمر",date:"2027-02-18T20:00",venue:"قاعة اللؤلؤة",map:"",wa:"",pay:""};
 let step=0,occ="فرح",picks=[],i=0,timers=[];
@@ -108,7 +114,7 @@ const clear=()=>{timers.forEach(clearInterval);timers=[]};
 
 function inside(t,d){
   const s=$("stage"),w=el("div","inside"),img=el("img"),names=`${d.a} و ${d.b}`;let n=0;
-  img.src=t.frames[0];img.alt="صورة الدعوة";timers.push(setInterval(()=>img.src=t.frames[++n%t.frames.length],1600));
+  img.src=t.frames[0];img.alt="صورة الدعوة";timers.push(setInterval(()=>img.src=t.frames[++n%t.frames.length],2500));
   const count=el("div");count.id="count";
   const tick=()=>{const ms=new Date(d.date)-Date.now();count.replaceChildren(...(ms>0?[[ms/864e5,"يوم"],[ms/36e5%24,"ساعة"],[ms/6e4%60,"دقيقة"],[ms/1e3%60,"ثانية"]]:[]).map(([v,l])=>{const c=el("div");c.append(el("b","",Math.floor(v).toLocaleString("ar-EG")),l);return c}))};
   tick();timers.push(setInterval(tick,1000));
@@ -118,8 +124,8 @@ function inside(t,d){
   more.append(link("افتح الخريطة",d.map.startsWith("https://")?d.map:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.venue)));
   if(d.pay.startsWith("https://"))more.append(link("ابعت النقوط",d.pay));
   const z=el("button","btn","زغروطة"),au=new Audio("./zaghrouta.mp3");z.onclick=()=>au.play().catch(()=>z.textContent="الصوت مش متاح");more.append(z);
-  const v=el("button","btn","شغّل الفيديو");v.onclick=()=>{const m=el("video");m.src="./work1.mp4";m.controls=m.playsInline=true;img.replaceWith(m);v.remove();m.play().catch(()=>{})};
-  w.append(el("p","",`دعوة ${d.occ}`),el("h1","",names),el("p","",d.wish),img,v,el("h2","",nice(d.date)),el("p","",d.venue),count,more,el("h2","","هتيجي؟"),who,msg,rsvp);
+  const v=el("video","film");v.controls=v.muted=v.autoplay=v.playsInline=v.loop=true;v.preload="metadata";v.onerror=()=>v.remove();if(t.video)v.src=t.video;
+  w.append(el("p","",`دعوة ${d.occ}`),el("h1","",names),el("p","",d.wish),img,...(t.video?[v]:[]),el("h2","",nice(d.date)),el("p","",d.venue),count,more,el("h2","","هتيجي؟"),who,msg,rsvp);
   s.replaceChildren(w);
   for(let k=0;k<14;k++){const h=el("span","heart",["🩵","✨","💗"][k%3]);h.style.cssText=`left:${Math.random()*95}%;animation-delay:${Math.random()*2}s`;document.body.append(h);setTimeout(()=>h.remove(),7500)}
 }
@@ -140,19 +146,19 @@ function show(t,d){
   else btn.onclick=()=>inside(t,d);
 }
 function live(){const d=data();$("live").replaceChildren(el("p","",`دعوة ${d.occ}`),el("h1","",`${d.a} و ${d.b}`),el("p","",d.wish),el("h2","",nice(d.date)),el("p","",d.venue))}
-function cards(){$("grid").replaceChildren(...T.map(t=>{
+function cards(){$("grid").replaceChildren(...PK.flatMap(k=>[el("h2","pk",`${k.name} · ${k.price} — ${k.note}`),...T.filter(t=>t.pkg===k.id).map(t=>{
   const c=el("article","box card"+(picks.includes(t)?" on":"")),img=el("img");img.src=t.frames[0];img.alt=t.name;
   const r=el("div","row"),see=el("button","btn","معاينة"),pick=el("button","btn go",picks.includes(t)?"متختار ✓":"اختار");
-  see.onclick=()=>{show(t,sample);$("shop").hidden=true;$("go").hidden=true};
+  see.onclick=()=>{show(t,sample);$("mine").hidden=false;$("mine").onclick=()=>{picks=[t];i=0;cards();to(2)};$("shop").hidden=true;$("go").hidden=true};
   pick.onclick=()=>{picks=picks.includes(t)?picks.filter(x=>x!==t):[...picks,t];cards();nav()};
-  r.append(see,pick);c.append(img,el("h2","",t.name),el("p","",t.price),r);return c}))}
+  r.append(see,pick);c.append(img,el("h2","",t.name),r);return c})]))}
 function nav(){
   $("back").hidden=step===0&&$("stage").hidden;$("go").hidden=step===4;
   $("go").disabled=step===1&&!picks.length;$("go").style.opacity=$("go").disabled?.5:1;
   $("go").textContent=step===3?"هي دي!":"كمّل";
 }
 function to(n){
-  step=n;clear();$("stage").hidden=true;$("shop").hidden=false;
+  step=n;clear();$("mine").hidden=true;$("stage").hidden=true;$("shop").hidden=false;
   document.querySelectorAll("[data-s]").forEach(s=>s.hidden=+s.dataset.s!==n);
   [...$("steps").children].forEach((s,k)=>s.className=k===n?"on":"");
   if(n===2)live();
