@@ -1,558 +1,70 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TOON TALG | استديو أنيميشن وكرتون</title>
-  
-  <!-- خط تجوال العربي العصري من جوجل -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-
-  <!-- TikTok Pixel Code Start -->
-  <script>
-  !function (w, d, t) {
-    w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
-  var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
-  ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
-
-    ttq.load('DACMM4RC77UDHLL3EG1G');
-    ttq.page();
-  }(window, document, 'ttq');
-  </script>
-  <!-- TikTok Pixel Code End -->
-
-  <style>
-    :root {
-      --bg-dark: #0b1120;
-      --bg-card: #151f32;
-      --primary: #ff8c00;
-      --primary-hover: #e07b00;
-      --secondary: #38bdf8;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Tajawal', sans-serif;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      background-image: 
-        radial-gradient(circle at 15% 10%, rgba(255, 140, 0, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.08) 0%, transparent 40%);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* الشريط العلوي (Navbar) */
-    header {
-      position: sticky;
-      top: 15px;
-      z-index: 100;
-      margin: 15px auto 50px;
-      max-width: 1140px;
-      width: calc(100% - 40px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 28px;
-      background: rgba(21, 31, 50, 0.8);
-      backdrop-filter: blur(14px);
-      border-radius: 50px;
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .logo-text {
-      font-size: 26px;
-      font-weight: 900;
-      color: var(--primary);
-      letter-spacing: 0.5px;
-      text-decoration: none;
-    }
-
-    .logo-text span {
-      color: var(--secondary);
-    }
-
-    nav {
-      display: flex;
-      gap: 24px;
-      align-items: center;
-    }
-
-    nav a {
-      color: #cbd5e1;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 15px;
-      transition: 0.3s;
-    }
-
-    nav a:hover, nav a.active {
-      color: var(--primary);
-    }
-
-    .nav-cta {
-      background: var(--primary);
-      color: #0b1120 !important;
-      padding: 8px 20px;
-      border-radius: 30px;
-      font-weight: 800;
-    }
-
-    .nav-cta:hover {
-      background: var(--primary-hover);
-      transform: translateY(-2px);
-    }
-
-    /* القسم الرئيسي (Hero) */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 40px;
-      align-items: center;
-      padding: 30px 0 70px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--secondary);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 6px 16px;
-      border-radius: 30px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 20px;
-    }
-
-    .hero h1 {
-      font-size: 46px;
-      font-weight: 900;
-      line-height: 1.3;
-      margin-bottom: 20px;
-    }
-
-    .hero h1 span {
-      color: var(--primary);
-    }
-
-    .hero p {
-      font-size: 19px;
-      color: var(--text-muted);
-      margin-bottom: 35px;
-      max-width: 560px;
-    }
-
-    .btn-container {
-      display: flex;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 14px 30px;
-      border-radius: 50px;
-      font-weight: 800;
-      font-size: 16px;
-      text-decoration: none;
-      transition: 0.3s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #0b1120;
-      box-shadow: 0 8px 25px rgba(255, 140, 0, 0.25);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      transform: translateY(-3px);
-    }
-
-    .btn-secondary {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: #1e293b;
-      border-color: rgba(255, 255, 255, 0.2);
-      transform: translateY(-3px);
-    }
-
-    /* الفيديو المميز بجانب العنوان */
-    .hero-video-wrapper {
-      display: flex;
-      justify-content: center;
-    }
-
-    .video-card {
-      width: 100%;
-      max-width: 310px;
-      background: var(--bg-card);
-      padding: 12px;
-      border-radius: 24px;
-      border: 1px solid rgba(255, 140, 0, 0.35);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 140, 0, 0.12);
-    }
-
-    .video-frame {
-      position: relative;
-      padding-bottom: 177.78%;
-      height: 0;
-      overflow: hidden;
-      border-radius: 16px;
-    }
-
-    .video-frame iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* شريط الإحصائيات */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 30px;
-      text-align: center;
-      margin-bottom: 80px;
-    }
-
-    .stat-item h3 {
-      font-size: 32px;
-      color: var(--primary);
-      font-weight: 900;
-    }
-
-    .stat-item p {
-      color: var(--text-muted);
-      font-size: 15px;
-      font-weight: 500;
-    }
-
-    /* عناوين الأقسام */
-    .section-header {
-      text-align: center;
-      margin-bottom: 45px;
-    }
-
-    .section-header h2 {
-      font-size: 34px;
-      font-weight: 900;
-      margin-bottom: 10px;
-    }
-
-    .section-header h2 span {
-      color: var(--secondary);
-    }
-
-    .section-header p {
-      color: var(--text-muted);
-      font-size: 17px;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* قسم الخدمات */
-    .services-section {
-      margin-bottom: 80px;
-    }
-
-    .services-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-    }
-
-    .service-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 30px;
-      transition: 0.3s;
-    }
-
-    .service-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(255, 140, 0, 0.4);
-    }
-
-    .service-icon {
-      width: 52px;
-      height: 52px;
-      background: rgba(255, 140, 0, 0.12);
-      color: var(--primary);
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      margin-bottom: 18px;
-    }
-
-    .service-card h3 {
-      font-size: 20px;
-      margin-bottom: 10px;
-    }
-
-    .service-card p {
-      color: var(--text-muted);
-      font-size: 15px;
-    }
-
-    /* قسم خطوات العمل */
-    .steps-section {
-      margin-bottom: 80px;
-    }
-
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 20px;
-    }
-
-    .step-card {
-      background: var(--bg-card);
-      padding: 28px 24px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      position: relative;
-      transition: 0.3s;
-    }
-
-    .step-card:hover {
-      border-color: var(--secondary);
-    }
-
-    .step-number {
-      font-size: 40px;
-      font-weight: 900;
-      color: rgba(56, 189, 248, 0.18);
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .step-card h3 {
-      color: var(--primary);
-      margin-bottom: 10px;
-      font-size: 19px;
-    }
-
-    .step-card p {
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    /* قسم دعوة لاتخاذ إجراء (CTA) */
-    .cta-box {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid rgba(255, 140, 0, 0.3);
-      border-radius: 28px;
-      padding: 50px 30px;
-      text-align: center;
-      margin-bottom: 60px;
-    }
-
-    .cta-box h2 {
-      font-size: 32px;
-      margin-bottom: 15px;
-    }
-
-    .cta-box p {
-      color: var(--text-muted);
-      margin-bottom: 30px;
-      font-size: 17px;
-    }
-
-    /* أسفل الصفحة (Footer) */
-    footer {
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: #64748b;
-      font-size: 14px;
-      padding: 30px 20px;
-    }
-
-    /* التجاوب مع الموبايل */
-    @media (max-width: 900px) {
-      .hero {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-      .hero p {
-        margin-left: auto;
-        margin-right: auto;
-      }
-      .btn-container {
-        justify-content: center;
-      }
-      .hero h1 {
-        font-size: 36px;
-      }
-      .stats-bar {
-        grid-template-columns: 1fr;
-      }
-      header {
-        flex-direction: column;
-        gap: 12px;
-        border-radius: 24px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استديو أنيميشن وكرتون | TOON TALE</title>
+<meta name="description" content="TOON TALE: استديو أنيميشن يحوّل قصتك أو فكرتك لفيديو كرتون للمناسبات والإعلانات.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F6EBDA;--paper:#FFF9EF;--navy:#1E2352;--yellow:#FFD23F;--blue:#BFDFEE;--pink:#F7C6C7}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Cairo,Tahoma,sans-serif;background:var(--cream);color:var(--navy);line-height:1.7}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}
+.logo{font-size:26px;font-weight:900;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{text-decoration:none;font-weight:700;border:2px solid var(--navy);border-radius:40px;padding:4px 16px}
+nav a.active{background:var(--yellow)}
+h1{font-size:clamp(30px,6vw,50px);line-height:1.4;font-weight:900}
+h2{font-size:28px;font-weight:900;text-align:center;margin-bottom:24px}
+h3{font-size:20px}
+section{margin-top:64px}
+.btn{display:inline-block;background:var(--yellow);border:2px solid var(--navy);box-shadow:0 4px 0 var(--navy);border-radius:40px;padding:11px 28px;font-weight:800;text-decoration:none}
+.btn.alt{background:var(--paper)}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:var(--paper);border:3px solid var(--navy);border-radius:22px;padding:22px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;margin-top:28px}
+.video{display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/16;border:3px solid var(--navy);border-radius:22px;overflow:hidden;background:var(--blue);position:relative}
+.video img,.video iframe,.video video{width:100%;height:100%;border:0;object-fit:cover;display:block}
+.video video{object-fit:contain}
+.play{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;cursor:pointer;font:800 18px Cairo,Tahoma,sans-serif;color:var(--navy)}
+.steps{list-style-position:inside;font-weight:800}
+.steps p{font-weight:400}
+.cta{background:var(--pink);text-align:center}
+footer{text-align:center;padding:40px 20px;font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.actions{justify-content:center}}
+</style>
+<script>
+!function (w, d, t) {
+w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
+w.addEventListener('load',function(){ttq.load('DACMM4RC77UDHLL3EG1G');ttq.page();});
+}(window, document, 'ttq');
+</script>
 </head>
 <body>
-
-  <!-- الشريط العلوي -->
-  <header>
-    <a href="index.html" class="logo-text">TOON <span>TALG</span></a>
-    <nav>
-      <a href="index.html" class="active">الرئيسية</a>
-      <a href="#services">خدماتنا</a>
-      <a href="#steps">كيف نعمل</a>
-      <a href="gallery.html">معرض الأعمال</a>
-      <a href="./basma.html">بَصْمَة — دعوات رقمية</a>
-      <a href="packages.html" class="nav-cta">الباقات والأسعار</a>
-    </nav>
-  </header>
-
-  <main class="container">
-    <!-- القسم الترحيبي + الفيديو المميز -->
-    <section class="hero">
-      <div>
-        <span class="badge">✨ استديو إبداعي للأنيميشن والكرتون</span>
-        <h1>حوّل فكرتك أو قصتك إلى <span>فيديو أنيميشن</span> لا يُنسى!</h1>
-        <p>في <b>TOON TALG</b> نساعدك على تصميم فيديوهات كرتونية احترافية للمناسبات، المشاريع، والإعلانات بأسلوب ممتع وسلس يبقى ذكرى للأبد ويجذب جمهورك.</p>
-        <div class="btn-container">
-          <a href="packages.html" class="btn btn-primary">استعرض الباقات والأسعار 🚀</a>
-          <a href="gallery.html" class="btn btn-secondary">مشاهدة معرض الأعمال 🎬</a>
-        </div>
-      </div>
-
-      <div class="hero-video-wrapper">
-        <div class="video-card">
-          <div class="video-frame">
-            <iframe src="https://www.youtube.com/embed/k4CFLTnwO1M" title="TOON TALG Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- شريط الإحصائيات السريع -->
-    <section class="stats-bar">
-      <div class="stat-item">
-        <h3>+100</h3>
-        <p>فيديو وقصة كرتونية تم تنفيذها</p>
-      </div>
-      <div class="stat-item">
-        <h3>Full HD</h3>
-        <p>جودة عالية مناسبة لكل المنصات</p>
-      </div>
-      <div class="stat-item">
-        <h3>100%</h3>
-        <p>تصميم شخصيات مخصص لفكرتك</p>
-      </div>
-    </section>
-
-    <!-- قسم الخدمات -->
-    <section id="services" class="services-section">
-      <div class="section-header">
-        <h2>ماذا نقدم في <span>TOON TALG</span>؟</h2>
-        <p>حلول متكاملة لصناعة المحتوى الكرتوني سواء للمناسبات الخاصة أو للعلامات التجارية</p>
-      </div>
-      <div class="services-grid">
-        <div class="service-card">
-          <div class="service-icon">🎁</div>
-          <h3>فيديوهات المناسبات والقصص</h3>
-          <p>تحويل قصتك الشخصية أو هدية عيد الميلاد أو الزواج إلى فيلم كرتون قصير مليء بالمشاعر والذكريات.</p>
-        </div>
-        <div class="service-card">
-          <div class="service-icon">📢</div>
-          <h3>فيديوهات إعلانية وترويجية</h3>
-          <p>اشرح فكرة مشروعك أو منتجك بأسلوب أنيميشن جذاب يرفع التفاعل والمبيعات على السوشيال ميديا.</p>
-        </div>
-        <div class="service-card">
-          <div class="service-icon">📱</div>
-          <h3>محتوى ريلز وتيك توك</h3>
-          <p>مقاطع قصيرة طولية مصممة خصيصاً للانتشار السريع على إنستجرام، تيك توك، ويوتيوب شورتس.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- قسم خطوات العمل -->
-    <section id="steps" class="steps-section">
-      <div class="section-header">
-        <h2>إزاي بنعمل <span>فيديو قصتكم</span>؟</h2>
-        <p>4 خطوات بسيطة وواضحة من أول الفكرة وحتى استلام الفيديو جاهز للنشر</p>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-number">01</div>
-          <h3>الفكرة والقصة</h3>
-          <p>نستلم منك تفاصيل القصة أو الفكرة والأحداث المراد تحويلها لكرتون.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">02</div>
-          <h3>رسم الشخصيات</h3>
-          <p>تصميم الشخصيات والخلفيات بأسلوب مميز يناسب فكرة الفيديو.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">03</div>
-          <h3>التحريك والصوت</h3>
-          <p>تحريك المشاهد وإضافة المؤثرات الصوتية والتعليق الصوتي المناسب.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">04</div>
-          <h3>التسليم النهائي</h3>
-          <p>تسليم الفيديو بجودة عالية جاهز للنشر والمشاركة فوراً.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- قسم ختامي للطلب -->
-    <section class="cta-box">
-      <h2>جاهز تحوّل فكرتك لواقع متحرك؟</h2>
-      <p>اختر الباقة المناسبة لك الآن وابدأ رحلتك الإبداعية مع فريق TOON TALG</p>
-      <a href="packages.html" class="btn btn-primary">اطلب فيديوك الآن</a>
-    </section>
-  </main>
-
-  <footer>
-    جميع الحقوق محفوظة © 2026 TOON TALG
-  </footer>
-
+<header class="wrap"><a class="logo" href="index.html">TOON TALE</a><nav><a href="index.html" class="active">الرئيسية</a><a href="gallery.html">معرض الأعمال</a><a href="packages.html">الباقات</a><a href="basma.html">دعوات رقمية</a></nav></header>
+<main class="wrap">
+<div class="hero">
+<div><h1>حوّل حكايتك إلى فيديو أنيميشن لا يُنسى</h1>
+<p>فيديوهات كرتون للمناسبات والمشاريع والإعلانات، ودعوات رقمية بلينك واحد.</p>
+<div class="actions"><a class="btn" href="packages.html">شوف الباقات والأسعار</a><a class="btn alt" href="gallery.html">شوف شغلنا</a></div></div>
+<div class="video" id="yt"><img src="https://i.ytimg.com/vi/k4CFLTnwO1M/hqdefault.jpg" width="480" height="360" alt="لقطة من فيديو TOON TALE"><button class="play btn">▶ شغّل الفيديو</button></div>
+</div>
+<section id="about" class="card"><h2>مين إحنا؟</h2><p>TOON TALE استديو أنيميشن وكرتون. بنحوّل الأفكار والقصص والذكريات لفيديوهات كرتونية بشخصيات معمولة مخصوص ليك، سواء لمناسبة غالية عليك أو لمشروع عايز تعرّف الناس بيه.</p></section>
+<section><h2>بنقدم إيه؟</h2><div class="grid"><div class="card"><h3>مناسبات وقصص</h3><p>قصتك أو هدية عيد ميلاد أو فرح في فيلم كرتون قصير.</p></div><div class="card"><h3>إعلانات</h3><p>شرح مشروعك أو منتجك بأنيميشن جذاب.</p></div><div class="card"><h3>ريلز وتيك توك</h3><p>مقاطع طولية قصيرة للسوشيال ميديا.</p></div><div class="card"><h3>دعوات رقمية</h3><p>دعوتك بلينك واحد. <a href="basma.html">صمّم دعوتك</a></p></div></div></section>
+<section><h2>بنعمل فيديو قصتك إزاي؟</h2><ol class="grid steps"><li class="card">الفكرة والقصة<p>تبعتلنا التفاصيل والأحداث.</p></li><li class="card">رسم الشخصيات<p>بنصمم الشخصيات والخلفيات.</p></li><li class="card">التحريك والصوت<p>بنحرك المشاهد ونضيف الصوت.</p></li><li class="card">التسليم<p>تستلم الفيديو جاهز للنشر.</p></li></ol></section>
+<section class="card cta"><h2>جاهز تحوّل فكرتك لكرتون؟</h2><a class="btn" href="packages.html">اطلب فيديوك</a></section>
+<script>
+document.querySelector('#yt button').onclick=function(){
+document.getElementById('yt').innerHTML='<iframe src="https://www.youtube.com/embed/k4CFLTnwO1M?autoplay=1" title="فيديو TOON TALE" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';};
+</script>
+</main>
+<footer>جميع الحقوق محفوظة © 2026 TOON TALE</footer>
 </body>
 </html>
