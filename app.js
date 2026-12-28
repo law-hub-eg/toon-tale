@@ -1,0 +1,59 @@
+// مشترك بين الحساب ولوحة الإدارة. الإعدادات في invites.js
+const db = SB_URL && window.supabase ? supabase.createClient(SB_URL, SB_KEY) : null;
+const STATUS = {new:"طلب جديد",awaiting_contact:"بانتظار التواصل",awaiting_payment:"بانتظار الدفع",
+  payment_review:"مراجعة الدفع",paid:"مدفوع ومؤكد",in_progress:"قيد التنفيذ",awaiting_review:"بانتظار مراجعتك",
+  needs_changes:"يحتاج تعديلات",completed:"مكتمل",cancelled:"ملغي"};
+const SERVICE = {animation:"فيديو أنيميشن",invitation_template:"دعوة بقالب",invitation_custom:"دعوة مخصوصة",addon:"إضافة"};
+const q = r => { if (r.error) throw r.error; return r.data; };
+const say = t => { $("msg").textContent = t; };
+const guard = f => async e => { e?.preventDefault(); say("..."); try { await f(e); say("تم ✓"); } catch (x) { say("حصل خطأ: " + x.message); } };
+const button = (t, f, c = "btn") => { const b = el("button", c, t); b.type = "button"; b.onclick = guard(f); return b; };
+const input = (label, value = "", type = "text") => {
+  const l = el("label", "", label), i = el(type === "area" ? "textarea" : "input");
+  if (type !== "area") i.type = type; i.value = value ?? ""; l.append(i); return [l, i]; };
+const select = (label, pairs, value) => {
+  const l = el("label", "", label), s = el("select");
+  pairs.forEach(([v, t]) => { const o = el("option", "", t); o.value = v; s.append(o); });
+  if (value != null) s.value = value; l.append(s); return [l, s]; };
+const card = (...kids) => { const c = el("div", "card"); c.append(...kids); c.style.marginBottom = "16px"; return c; };
+async function auth(render) {
+  if (!db) { $("app").textContent = "الصفحة دي لسه متربطتش بقاعدة البيانات."; return; }
+  const draw = async () => {
+    const user = (await db.auth.getSession()).data.session?.user;
+    if (user) {
+      if (!$("links")) {
+        const n = el("div", "actions"); n.id = "links";
+        const pages = [["account.html", "حسابي"], ["couple.html", "مناسبتي"], ["index.html", "الموقع"]];
+        if ((await db.rpc("am_i_admin")).data) pages.push(["admin.html", "الإدارة"]);
+        pages.forEach(([h, t]) => n.append(link(t, h, "btn alt")));
+        $("app").before(n);
+      }
+      return render(user).catch(x => say(x.message));
+    }
+    const [n, name] = input("الاسم (للحساب الجديد)"), [m, mail] = input("الإيميل", "", "email"), [p, pass] = input("الباسورد (8 حروف على الأقل)", "", "password");
+    $("app").replaceChildren(card(el("h2", "", "الدخول"), n, m, p,
+      button("نسيت الباسورد", async () => { if (!mail.value) throw new Error("اكتبي الإيميل");
+        q(await db.auth.resetPasswordForEmail(mail.value, { redirectTo: location.href.split(/[?#]/)[0] })); alert("لو الإيميل مسجل هيوصلك رابط"); }, "btn alt"), " ",
+      button("دخول", async () => { q(await db.auth.signInWithPassword({ email: mail.value, password: pass.value })); draw(); }), " ",
+      button("حساب جديد", async () => { if (pass.value.length < 8) throw new Error("الباسورد قصيرة");
+        q(await db.auth.signUp({ email: mail.value, password: pass.value, options: { data: { full_name: name.value } } }));
+        alert("افتحي إيميلك لتأكيد الحساب ثم سجلي الدخول"); }, "btn alt")));
+  };
+  draw();
+  db.auth.onAuthStateChange?.(async event => {
+    if (event !== "PASSWORD_RECOVERY") return;
+    const [l, i] = input("الباسورد الجديدة (8 حروف على الأقل)", "", "password");
+    $("app").replaceChildren(card(l, button("حفظ الباسورد", async () => { if (i.value.length < 8) throw new Error("قصيرة"); q(await db.auth.updateUser({ password: i.value })); location.reload(); })));
+  });
+  $("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+}
+const FEATURES = {link:"رابط خاص",template:"القالب وحركة الفتح",details:"بيانات المناسبة والخريطة",countdown:"عداد تنازلي",
+  wa_rsvp:"تأكيد الحضور على واتساب",instapay:"رابط إنستاباي الخاص بكم",rsvp_log:"سجل الحضور",wishes:"كلام من القلب",
+  guest_links:"رابط لكل معزوم",export:"تصدير الردود والتهاني"};
+const localISO = v => v ? new Date(v).toISOString() : null;
+const FIELDS = {names:"أسماء الشخصيات",date:"تاريخ المناسبة",venue:"المكان",kind:"نوع الفيديو",minutes:"المدة بالدقائق",
+  story:"القصة أو الملاحظات",moments:"أهم المواقف",order:"ترتيب الأحداث",music:"الموسيقى (اختيارية)"};
+const AREA = ["story","moments","order"];
+const detailInputs = (details, keys) => keys.map(k => { const [l, i] = input(FIELDS[k] || k, details[k], AREA.includes(k) ? "area" : "text"); return { k, l, i }; });
+const readDetails = (details, fields) => ({ ...details, ...Object.fromEntries(fields.map(f => [f.k, f.i.value])) });
+const keysFor = o => o.service === "animation" ? ["names","kind","minutes","story","moments","order","music","date"] : ["names","date","venue","story"];
