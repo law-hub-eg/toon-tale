@@ -31,11 +31,14 @@ auth(async function render(user) {
     else if (row.service === "invitation_custom") { row.package_id = level.value; row.details.venue = venue.value; }
     else { const x = opts[combo.value]; if (!x) throw new Error("مفيش قالب متاح");
       row.template_id = x.invitation_templates.id; row.package_id = x.packages.id; row.details.venue = venue.value; }
-    q(await db.from("orders").insert(row)); await render(user);
+    q(await db.from("orders").insert(row)); try { localStorage.removeItem("toonDraft"); } catch (x) {} await render(user);
     const tali = q(await db.from("settings").select("value").eq("key", "img:mascot.success"))[0]?.value;
     if (tali?.startsWith("https://")) { const i = el("img"); i.src = tali; i.alt = "تالي"; i.style.width = "140px"; $("app").prepend(i, el("p", "", "طلبك وصل ✨")); }
   }));
 
+  let draft; try { draft = JSON.parse(localStorage.getItem("toonDraft")); } catch (x) {}
+  if (draft) { service.value = draft.service; toggle(); names.value = draft.names; story.value = draft.story || ""; date.value = draft.date || ""; venue.value = draft.venue || "";
+    form.prepend(el("p", "", "بياناتك اتنقلت. راجعيها ودوسي «إرسال الطلب» تحت.")); }
   const list = orders.map(o => {
     const c = card(el("h3", "", `${SERVICE[o.service]} — ${STATUS[o.status]}`),
       el("p", "", `${o.details.names || ""} | ${o.package_snapshot?.name || ""} | السعر: ${o.price ?? "لسه متحددش"}`));

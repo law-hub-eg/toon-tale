@@ -144,7 +144,9 @@ loadTemplates().then(({list,db})=>{
 }).catch(e=>$("title").textContent=e.message);
 $("preview").onclick=()=>{closed();$("stage").scrollIntoView({behavior:"smooth"})};
 $("try").onsubmit=e=>{e.preventDefault();const d=data();
-  if(SB_URL&&pack){location.href=`account.html?tpl=${T.id}&pack=${pack.id}`;return}
+  if(SB_URL){ // متوصل: الطلب بيتسجل من الحساب، مش واتساب
+    try{localStorage.setItem('toonDraft',JSON.stringify({service:'invitation_template',names:d.names,date:d.date.slice(0,10),venue:d.venue,story:''}))}catch(x){}
+    location.href=pack?`account.html?tpl=${T.id}&pack=${pack.id}`:'account.html';return}
   location.href=wa(SHOP,`طلب دعوة\nالقالب: ${T.code} ${T.name}\nمعرف القالب: ${T.id}${pack?"\nمعرف الباقة: "+pack.id:""}\nالباقة: ${pack?pack.name+" - "+pack.price+" ج.م":"محتاج أعرف الأسعار"}\nالأسماء: ${d.names}\nالتاريخ: ${d.date}\nالمكان: ${d.venue}`)};
 </script>
 <script src="nav.js"></script>

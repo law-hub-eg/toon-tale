@@ -5,7 +5,8 @@ const STATUS = {new:"طلب جديد",awaiting_contact:"بانتظار التو�
   needs_changes:"يحتاج تعديلات",completed:"مكتمل",cancelled:"ملغي"};
 const SERVICE = {animation:"فيديو أنيميشن",invitation_template:"دعوة بقالب",invitation_custom:"دعوة مخصوصة",addon:"إضافة"};
 const q = r => { if (r.error) throw r.error; return r.data; };
-const say = t => { $("msg").textContent = t; };
+const say = t => { const m = $("msg"); m.textContent = t; // الرسالة ثابتة تحت الشاشة عشان تبان جنب أي زرار
+  m.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99;margin:0;padding:12px;border-radius:14px;text-align:center;background:#19182D;color:#FFD65A"; m.hidden = !t; };
 const guard = f => async e => { e?.preventDefault(); say("..."); try { await f(e); say("تم ✓"); } catch (x) { say("حصل خطأ: " + x.message); } };
 const button = (t, f, c = "btn") => { const b = el("button", c, t); b.type = "button"; b.onclick = guard(f); return b; };
 const input = (label, value = "", type = "text") => {
@@ -20,6 +21,7 @@ async function auth(render) {
   if (!db) { $("app").textContent = "الصفحة دي لسه متربطتش بقاعدة البيانات."; return; }
   const draw = async () => {
     const user = (await db.auth.getSession()).data.session?.user;
+    $("out").hidden = !user;
     if (user) {
       if (!$("links")) {
         const n = el("div", "actions"); n.id = "links";
@@ -36,7 +38,7 @@ async function auth(render) {
         q(await db.auth.resetPasswordForEmail(mail.value, { redirectTo: location.href.split(/[?#]/)[0] })); alert("لو الإيميل مسجل هيوصلك رابط"); }, "btn alt"), " ",
       button("دخول", async () => { q(await db.auth.signInWithPassword({ email: mail.value, password: pass.value })); draw(); }), " ",
       button("حساب جديد", async () => { if (pass.value.length < 8) throw new Error("الباسورد قصيرة");
-        q(await db.auth.signUp({ email: mail.value, password: pass.value, options: { data: { full_name: name.value } } }));
+        q(await db.auth.signUp({ email: mail.value, password: pass.value, options: { data: { full_name: name.value }, emailRedirectTo: location.href.split(/[?#]/)[0] } }));
         alert("افتحي إيميلك لتأكيد الحساب ثم سجلي الدخول"); }, "btn alt")));
   };
   draw();

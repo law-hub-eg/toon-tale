@@ -1,3 +1,2 @@
-// الملف الوحيد اللي بيتكتب فيه بيانات الربط. ممنوع أي مفتاح secret أو service_role
-const SB_URL = "";
-const SB_KEY = "";
+const SB_URL = "https://dfifzgvgnshefhwjorob.supabase.co";
+const SB_KEY = "sb_publishable_aZXH2-hJscUyY7MxpWVqMg_QsoZjz55";
