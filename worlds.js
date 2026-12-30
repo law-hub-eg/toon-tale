@@ -2,7 +2,7 @@ const app = document.getElementById("world-app");
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const go = (t, h, c = "btn") => { const a = mk("a", c, t); a.href = h; return a; };
 const cover = w => {
-  if (/^https:\/\//.test(w.cover_url || "")) { const i = mk("img", "cover"); i.src = w.cover_url; i.alt = w.name; return i; }
+  if (/^(https:\/\/|world-[\w-]+\.jpg$)/.test(w.cover_url || "")) { const i = mk("img", "cover"); i.src = w.cover_url; i.alt = w.name; return i; }
   const d = mk("div"); d.innerHTML = worldCover(w); const s = d.firstChild; s.classList.add("cover"); return s; // الرسم من الكود بس
 };
 const fits = (w, o) => !o || !w.occasions?.length || w.occasions.includes(o);

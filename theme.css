@@ -1,0 +1,8 @@
+/* ألوان TOON TALE */
+:root{--navy:#1E1F3F;--yellow:#F58A2C;--cream:#F9F5EE;--paper:#FFFFFF;--pink:#ECE6FA;--blue:#C9BBEF;--sage:#C9BBEF;--gold:#EBC26B;--violet:#5A3FB0}
+h2::after,.logo::after{color:#7B5CD6}
+.card{border-color:#F0705A55;box-shadow:0 10px 30px #5A3FB01a}
+.btn{box-shadow:none;border-color:#F0705A}
+nav a{border-color:#7B5CD655}
+nav a.active{background:#5A3FB0;color:#fff;border-color:#5A3FB0}
+#contact{background:#23307A;color:#F9F5EE}

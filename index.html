@@ -3,76 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>فيديوهات أنيميشن ودعوات رقمية | TOON TALE</title>
-<meta property="og:title" content="فيديوهات أنيميشن ودعوات رقمية | TOON TALE"><meta property="og:type" content="website">
-<meta name="description" content="TOON TALE: استديو أنيميشن يحوّل قصتك أو فكرتك لفيديو كرتون للمناسبات والإعلانات.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<title>TOON TALE | مش مجرد تصميم.. دي حكايتك</title>
+<meta name="description" content="TOON TALE: دعوات رقمية تفاعلية، عوالم كرتونية، وأفلام أنيميشن تحكي حكايتك.">
+<meta property="og:title" content="TOON TALE | مش مجرد تصميم.. دي حكايتك"><meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Montserrat:wght@900&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#F6EBDA;--paper:#FFF9EF;--navy:#1E2352;--yellow:#FFD23F;--blue:#BFDFEE;--pink:#F7C6C7}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Cairo,Tahoma,sans-serif;background:var(--cream);color:var(--navy);line-height:1.7}
-a{color:inherit}
-a:focus-visible,button:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
-header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}
-.logo{font-size:26px;font-weight:900;text-decoration:none}
-nav{display:flex;flex-wrap:wrap;gap:8px}
-nav a{text-decoration:none;font-weight:700;border:2px solid var(--navy);border-radius:40px;padding:4px 16px}
-nav a.active{background:var(--yellow)}
-h1{font-size:clamp(30px,6vw,50px);line-height:1.4;font-weight:900}
-h2{font-size:28px;font-weight:900;text-align:center;margin-bottom:24px}
-h3{font-size:20px}
-section{margin-top:64px}
-.btn{display:inline-block;background:var(--yellow);border:2px solid var(--navy);box-shadow:0 4px 0 var(--navy);border-radius:40px;padding:11px 28px;font-weight:800;text-decoration:none}
-.btn.alt{background:var(--paper)}
-.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:Alexandria,Tahoma,sans-serif;background:#F9F5EE;color:#1E1F3F;line-height:1.7;overflow-x:hidden}a{color:inherit}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px max(16px,4%)}
+.logo{font:900 26px Montserrat,sans-serif;text-decoration:none;direction:ltr}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav a{text-decoration:none;font-size:14px;font-weight:600;padding:5px 14px;border:1.5px solid #7B5CD655;border-radius:30px}nav a.active{background:#5A3FB0;color:#fff;border-color:#5A3FB0}
+.hero{position:relative;height:clamp(560px,56.25vw,860px);text-align:center}.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
+.hero>div{position:absolute;top:0;bottom:0;right:2%;width:54%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.hero h1{font:900 clamp(28px,3.9vw,58px)/1.25 Montserrat,sans-serif}.hero h1 span{display:block;color:#5A3FB0}.hero h3{font-size:clamp(18px,2vw,28px)}
+.btn{display:inline-block;background:#F58A2C;border:2px solid #F58A2C;border-radius:40px;padding:12px 28px;font-weight:800;text-decoration:none;transition:transform .2s}.btn:hover{transform:translateY(-3px)}.btn.alt{background:#fffc;border-color:#F0705A}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+main>section{padding:60px max(16px,calc(50% - 560px))}main>section>h2{text-align:center;font-size:clamp(26px,4vw,42px);margin-bottom:28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.card{background:var(--paper);border:3px solid var(--navy);border-radius:22px;padding:22px}
-.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;margin-top:28px}
-.video{display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/16;border:3px solid var(--navy);border-radius:22px;overflow:hidden;background:var(--blue);position:relative}
-.video img,.video iframe,.video video{width:100%;height:100%;border:0;object-fit:cover;display:block}
-.video video{object-fit:contain}
-.play{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;cursor:pointer;font:800 18px Cairo,Tahoma,sans-serif;color:var(--navy)}
-.steps{list-style-position:inside;font-weight:800}
-.steps p{font-weight:400}
-.cta{background:var(--pink);text-align:center}
-footer{text-align:center;padding:40px 20px;font-size:14px}
-@media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.actions{justify-content:center}}
-.faq summary{font-weight:800;cursor:pointer}.faq details{margin-bottom:10px}.big{font-size:64px;line-height:1.2}.c{text-align:center}label{display:block;font-weight:800;margin-top:14px}input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:8px}.ck label{font-weight:400}.ck input{width:auto;margin-left:8px}button.btn{font:800 16px Cairo,sans-serif;color:var(--navy);cursor:pointer;margin-top:18px}.btn{transition:transform .2s}.btn:hover{transform:translateY(-2px)}
-
-/* Playful Luxury */
-:root{--navy:#20264B;--yellow:#F5C842;--cream:#F7EBDD;--pink:#E9B8BC;--blue:#A9B8A0;--sage:#A9B8A0;--paper:#FFF9F2;--gold:#B99550}
-h1,h2,h3,.logo{font-family:'El Messiri',Cairo,serif}
-h2::after{content:"✦";display:block;font-size:16px;color:var(--gold);line-height:1.6}
-.logo::after{content:" ✦";color:var(--gold);font-size:18px}
-.card{border-width:1.5px;box-shadow:6px 6px 0 rgba(32,38,75,.1)}
-.btn{box-shadow:0 3px 0 var(--navy);border-width:1.5px}
-.btn.alt{background:var(--paper)}
-nav a{border-width:1.5px}
-.cta{background:var(--pink)}
-.steps li::marker{color:var(--gold)}
-#contact{background:var(--navy);color:var(--cream);box-shadow:none}
-.film{position:relative;padding-top:46px;padding-bottom:40px;background:linear-gradient(160deg,var(--paper),#E3E6DA)}
-.film::before,.film::after{content:"";position:absolute;inset-inline:18px;height:14px;top:14px;background:repeating-linear-gradient(90deg,var(--navy) 0 16px,transparent 16px 28px)}
-.film::after{top:auto;bottom:14px}
-.arch{border-radius:999px 999px 22px 22px;padding-top:48px;border-color:var(--gold);background:linear-gradient(180deg,#F6DCDD,var(--paper) 55%);outline:1px solid var(--gold);outline-offset:-10px}
-.ico{width:72px;height:72px;fill:none;stroke:var(--navy);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.page-video h1{border-bottom:6px solid var(--yellow);display:inline-block}
-.page-inv .card{border-color:var(--gold)}
-.page-inv h2::after{content:"❦"}
-
-/* Mascot palette */
-:root{--navy:#19182D;--yellow:#FFD65A;--cream:#F8F5EF;--pink:#E6DFFF;--gold:#FF704A;--violet:#7657FF;--paper:#FFFDF9}
-h1,h2{color:var(--navy)}h2::after,.logo::after{color:var(--violet)}
-.arch{background:linear-gradient(180deg,#E6DFFF,var(--paper) 55%)}
-.film{background:linear-gradient(160deg,var(--paper),#FFE4DC)}
-.page-video h1{border-color:var(--gold)}
-.mascot{display:flex;flex-direction:column;align-items:center;margin:16px auto 0;pointer-events:none}
-.mascot img{width:clamp(110px,28vw,200px);height:auto}
-.mascot span{background:var(--paper);border:2px solid var(--violet);border-radius:18px;padding:4px 14px;font-weight:800}
-@media(prefers-reduced-motion:no-preference){.mascot{animation:hi .7s ease-out}@keyframes hi{from{opacity:0;transform:translateY(16px)}}}
+.card{background:#fff;border:1.5px solid #F0705A55;border-radius:24px;padding:24px;text-align:center}
+.door{border-radius:240px 240px 24px 24px;padding:70px 24px 30px;background:linear-gradient(#ECE6FA,#fff 65%);display:flex;flex-direction:column;gap:14px;align-items:center}
+.door b{font:900 22px Montserrat,sans-serif;color:#23307A}.door .btn{margin-top:auto}
+.tint{background:#EFEAF9}
+.world{position:relative;display:block;border-radius:24px;overflow:hidden;text-decoration:none;transition:transform .3s;background:#1E1F3F}.world:hover{transform:translateY(-8px)}
+.world img{display:block;width:100%;height:auto;aspect-ratio:9/15;object-fit:cover}
+.world b,.world span{position:absolute;inset-inline:0;text-align:center;color:#fff;text-shadow:0 2px 8px #000}.world b{bottom:40px;font-size:20px}.world span{bottom:14px;font-size:13px}
+.world::after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(#1E1F3F00,#1E1F3Fcc)}.world b,.world span{z-index:1}
+ol{list-style:none;counter-reset:s}main ol.grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}ol li{counter-increment:s;font-weight:600}ol li::before{content:"0" counter(s);display:block;color:#F58A2C;font-size:32px}
+details{margin-bottom:12px;text-align:start}summary{font-weight:800;cursor:pointer}
+#contact{background:#23307A;color:#F9F5EE;text-align:center}footer{text-align:center;padding:30px 16px;font-size:14px}
+.mascot{display:flex;flex-direction:column;align-items:center}.mascot img{width:clamp(110px,28vw,200px);height:auto}
+@media(max-width:900px){.hero{height:auto}.hero>img{position:static;display:block;height:min(440px,100vw)}.hero>div{position:static;width:auto;padding:24px 16px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>
 !function (w, d, t) {
@@ -82,16 +43,18 @@ w.addEventListener('load',function(){ttq.load('DACMM4RC77UDHLL3EG1G');ttq.page()
 </script>
 </head>
 <body>
-<header class="wrap"><a class="logo" href="index.html">TOON TALE</a><nav><a class="active" href="index.html">الرئيسية</a><a href="video.html">فيديو أنيميشن</a><a href="invitations.html">دعوات رقمية</a><a href="#contact">تواصل معنا</a></nav></header>
-<main class="wrap">
-<section class="c"><p style="font-weight:800" data-c="index.1">حكايتك تستحق تتروى.. ومناسبتك تستحق تتميز.</p><p dir="ltr" style="font-weight:800;color:var(--violet)" data-c="index.2">NOT JUST A DESIGN. IT'S YOUR STORY.</p><p data-c="index.3">مش مجرد تصميم.. دي حكايتك.</p><h1 data-c="index.4">حكاياتك ومناسباتك.. بشكل مختلف!</h1><p data-c="index.5">من ذكريات تتحول إلى أفلام أنيميشن، إلى دعوات رقمية تفاعلية تحمل تفاصيل مناسبتك.. في TOON TALE بنقدم لك تجارب رقمية مصممة مخصوص علشان تشبهك.</p></section>
-<section class="grid"><div class="card c film"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="30" rx="5" fill="#F5C842"/><path d="M8 26 6 15l46-9 2 11zM19 13l8 9M33 10l8 9"/><path d="m27 34 14 7-14 7z" fill="#FFF9F2"/></svg><h2 data-c="index.6">مش مجرد فيديو.. دي حكايتك لما تتحول لفيلم!</h2><p data-c="index.7">حوّل قصة حبك أو أجمل ذكرياتك مع أصحابك إلى فيلم أنيميشن قصير، بشخصيات كرتونية ومشاهد متحركة مستوحاة من تفاصيل حكايتك.</p><div class="actions" style="justify-content:center"><a class="btn " href="video.html">اكتشف فيديوهات الأنيميشن</a></div></div><div class="card c arch"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="18" width="50" height="36" rx="5" fill="#FFF9F2"/><path d="m8 21 24 19 24-19"/><path d="M32 39c-12-8-9-18 0-12 9-6 12 4 0 12z" fill="#E9B8BC"/></svg><h2 data-c="index.8">دعوتك مش مجرد تفاصيل.. دي بداية فرحتك!</h2><p data-c="index.9">بدل الدعوة التقليدية، قدّم لضيوفك تجربة رقمية خاصة من خلال رابط تفاعلي بتصميم مخصص يحمل أسماءك وتفاصيل مناسبتك وذوقك.</p><div class="actions" style="justify-content:center"><a class="btn " href="invitations.html">اكتشف الدعوات التفاعلية</a></div></div></section>
-<section class="card cta"><h2>العوالم الكرتونية</h2><p>اختاري عالم لحكايتك، وبعدين المناسبة والمنتج.</p><div class="actions" style="justify-content:center"><a class="btn" href="worlds.html">ادخلي المكتبة</a></div></section>
-<section id=""><h2 data-c="index.10">مميزاتنا</h2><div class="grid"><div class="card">تصميمات مخصصة</div><div class="card">أفكار إبداعية</div><div class="card">تجارب رقمية مختلفة</div><div class="card">اهتمام بالتفاصيل</div><div class="card">مشاركة أعمالك بسهولة</div></div></section>
-<section id="why" class="card cta"><h2 data-c="index.11">ليه TOON TALE؟</h2><p data-c="index.12">لأننا مؤمنين إن التفاصيل الصغيرة هي اللي بتصنع الذكريات الكبيرة، وإن كل حكاية وكل مناسبة تستحق تتقدم بطريقة مختلفة.</p></section>
-<section id=about><h2 data-c="index.13">مين إحنا؟</h2><p class="card c" data-c="index.14">TOON TALE منصة إبداعية بتقدم فيديوهات أنيميشن مخصصة ودعوات رقمية تفاعلية.</p></section>
-<section><h2 data-c="index.15">أسئلة شائعة</h2><div class="faq"><details class="card"><summary>إيه الفرق بين الخدمتين؟</summary><p data-c="index.16">الفيديو بيحكي قصتك بالأنيميشن، والدعوة صفحة برابط خاص فيها تفاصيل مناسبتك.</p></details><details class="card"><summary>أطلب إزاي؟</summary><p data-c="index.17">ادخل صفحة الخدمة واتبع خطوات الطلب.</p></details></div></section>
-<section id=""><h2 data-c="index.18">لأن التفاصيل هي اللي بتفرق</h2><div class="grid"><div class="card">تصميم مخصص، مش نسخ لقوالب جاهزة</div><div class="card">اهتمام بتفاصيل كل قصة ومناسبة</div><div class="card">خدمات رقمية قابلة للمشاركة</div><div class="card">خيارات حسب احتياجك</div><div class="card">طلب واضح وسهل</div></div></section>
+<header><a class="logo" href="index.html">TOON TALE</a><nav><a class="active" href="index.html">الرئيسية</a><a href="video.html">فيديو أنيميشن</a><a href="invitations.html">دعوات رقمية</a><a href="#contact">تواصل معنا</a></nav></header>
+<main>
+<section class="hero" style="padding:0"><img src="hero.jpg" alt="عروسين داخلين عالم حكايتهم" width="1600" height="900" fetchpriority="high"><div><p data-c="index.1">حكايتك تستحق تتروى.. ومناسبتك تستحق تتميز.</p><h1 dir="ltr" data-c="index.2">NOT JUST A DESIGN.<span>IT'S YOUR STORY.</span></h1><h3 data-c="index.3">مش مجرد تصميم.. دي حكايتك.</h3><div class="actions"><a class="btn" href="#doors">اختاروا تجربتكم</a><a class="btn alt" href="worlds.html">العوالم الكرتونية</a></div></div></section>
+<section id="doors"><h2 data-c="index.4">حكاياتك ومناسباتك.. بشكل مختلف!</h2><p style="text-align:center;max-width:680px;margin:-12px auto 28px" data-c="index.5">من ذكريات تتحول إلى أفلام أنيميشن، إلى دعوات رقمية تفاعلية تحمل تفاصيل مناسبتك.. في TOON TALE بنقدم لك تجارب رقمية مصممة مخصوص علشان تشبهك.</p><div class="grid">
+<div class="card door"><b dir="ltr">INVITES</b><h3 data-c="index.8">دعوتك مش مجرد تفاصيل.. دي بداية فرحتك!</h3><p data-c="index.9">بدل الدعوة التقليدية، قدّم لضيوفك تجربة رقمية خاصة من خلال رابط تفاعلي بتصميم مخصص يحمل أسماءك وتفاصيل مناسبتك وذوقك.</p><a class="btn" href="invitations.html">اكتشفوا الدعوات</a><a href="templates.html">جربوا القوالب</a></div>
+<div class="card door"><b dir="ltr">CARTOON WORLDS</b><h3>ادخلوا عالمكم</h3><p>اختاروا العالم، وبعدين المناسبة والمنتج.</p><a class="btn" href="worlds.html">ادخلوا المكتبة</a></div>
+<div class="card door"><b dir="ltr">MOTION</b><h3 data-c="index.6">مش مجرد فيديو.. دي حكايتك لما تتحول لفيلم!</h3><p data-c="index.7">حوّل قصة حبك أو أجمل ذكرياتك مع أصحابك إلى فيلم أنيميشن قصير، بشخصيات كرتونية ومشاهد متحركة مستوحاة من تفاصيل حكايتك.</p><a class="btn" href="video.html">اكتشفوا الأنيميشن</a></div></div></section>
+<section class="tint"><h2>العوالم الكرتونية</h2><div class="grid"><a class="world" href="worlds.html?w=midnight"><img src="world-midnight.jpg" alt="مملكة منتصف الليل" loading="lazy" width="720" height="1280"><b>مملكة منتصف الليل</b><span>الساعة دقت 12.. والحكاية بدأت</span></a><a class="world" href="worlds.html?w=rose"><img src="world-tower.jpg" alt="البرج المسحور" loading="lazy" width="720" height="1280"><b>البرج المسحور</b><span>حكاية بتبدأ من الشباك</span></a><a class="world" href="worlds.html?w=nubia"><img src="world-nile.jpg" alt="حكاية على النيل" loading="lazy" width="720" height="1280"><b>حكاية على النيل</b><span>مركب وغروب وحكايتكم</span></a><a class="world" href="worlds.html?w=deep"><img src="world-deep.jpg" alt="مملكة الأعماق" loading="lazy" width="720" height="1280"><b>مملكة الأعماق</b><span>حكاية تحت الموج</span></a></div></section>
+<section><h2>طلبكم في خمس خطوات</h2><ol class="grid card"><li>اختاروا القسم</li><li>اختاروا المنتج</li><li>خصصوا التفاصيل</li><li>راجعوا الطلب</li><li>ابعتوا الطلب</li></ol></section>
+<section class="tint" id="why"><h2 data-c="index.11">ليه TOON TALE؟</h2><p style="text-align:center;max-width:680px;margin:auto" data-c="index.12">لأننا مؤمنين إن التفاصيل الصغيرة هي اللي بتصنع الذكريات الكبيرة، وإن كل حكاية وكل مناسبة تستحق تتقدم بطريقة مختلفة.</p></section>
+<section id="about"><h2 data-c="index.13">مين إحنا؟</h2><p class="card" data-c="index.14">TOON TALE منصة إبداعية بتقدم فيديوهات أنيميشن مخصصة ودعوات رقمية تفاعلية.</p></section>
+<section><h2 data-c="index.15">أسئلة شائعة</h2><details class="card"><summary>إيه الفرق بين الخدمتين؟</summary><p data-c="index.16">الفيديو بيحكي قصتك بالأنيميشن، والدعوة صفحة برابط خاص فيها تفاصيل مناسبتك.</p></details><details class="card"><summary>أطلب إزاي؟</summary><p data-c="index.17">ادخل صفحة الخدمة واتبع خطوات الطلب.</p></details></section>
 <section id="contact" class="card c"><h2 data-c="index.19">تواصل معنا</h2><p data-c="index.20">تقدر تتواصل معانا من خلال:</p><p><b>واتساب:</b> <a href="https://wa.me/201114572182" target="_blank" rel="noopener" dir="ltr">01114572182</a></p><p><b>فيسبوك:</b> <a href="https://www.facebook.com/profile.php?id=61553636090266" target="_blank" rel="noopener">صفحتنا على فيسبوك</a></p><p><b>تيك توك:</b> <a href="https://www.tiktok.com/@tooo17n" target="_blank" rel="noopener" dir="ltr">@tooo17n</a></p></section>
 </main>
 <footer>جميع الحقوق محفوظة © 2026 TOON TALE</footer>
@@ -101,8 +64,7 @@ function mascot(el,pose,say,where){if(!el)return;const i=new Image();i.alt='شخ
 i.onload=()=>{const m=document.createElement('div');m.className='mascot';if(say){const s=document.createElement('span');s.textContent=say;m.append(s)}m.append(i);el[where||'append'](m)};
 i.src='mascot/'+pose+'.png';}
 const q=s=>document.querySelector(s);
-mascot(q('main section'),'welcome','يلا نحكي حكايتك!');mascot(q('.film'),'play');mascot(q('.arch'),'envelope');mascot(q('.faq'),'think','',  'prepend');
-</script>
+mascot(q('main section'),'welcome','يلا نحكي حكايتك!');</script>
 <script src="config.js"></script>
 <script src="nav.js"></script>
 <script src="content.js"></script>

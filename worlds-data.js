@@ -4,9 +4,10 @@ const PRODUCTS = {
   movie: { name: "Story Movie", label: "فيلم أنيميشن لحكايتك", text: "فيديو كرتون من دقيقة لخمس دقايق يحكي قصتك، بتعليق صوتي بالذكاء الاصطناعي، وفيه جولتين تعديل.", service: "animation" },
   invite: { name: "Royal Invitation", label: "دعوة رقمية على عالمك", text: "دعوة مخصوصة بأجواء العالم اللي اخترتيه. بنتفق معاكي على التفاصيل والسعر قبل التنفيذ.", service: "invitation_custom" }
 };
+const COVERS = { midnight: "world-midnight.jpg", rose: "world-tower.jpg", nubia: "world-nile.jpg", deep: "world-deep.jpg" };
 const WORLD_LIST = [
   ["midnight","مملكة منتصف الليل","الساعة دقت 12.. والحكاية بدأت","قصور وساعات سحرية وحفلة ملكية تحت النجوم.","#1B1F4B","#6C63C7","clock"],
-  ["rose","الوردة المسحورة","حب بيتفتح ورقة ورقة","قصر غامض وحدايق ساحرة ووردة مضيئة.","#4A1530","#B83B5E","rose"],
+  ["rose","البرج المسحور","حكاية بتبدأ من الشباك","برج قديم مغطى بالزهور وغابة وغروب دافي.","#4A1530","#B83B5E","rose"],
   ["lanterns","سماء الفوانيس","كل فانوس أمنية","ليلة مليانة فوانيس منورة ومغامرة فوق السطوح.","#14213D","#E07A3F","lanterns"],
   ["deep","مملكة الأعماق","حكاية تحت الموج","شعاب ملونة وفقاعات وكائنات بحرية من خيالنا.","#023E58","#12A5A0","sea"],
   ["swan","عالم البجعة البيضاء","هدوء البحيرة وسحرها","بحيرة وقصر بعيد وبجعة بيضا وقت الغروب.","#3D4E78","#E8A6B8","swan"],
@@ -15,9 +16,10 @@ const WORLD_LIST = [
   ["lamp","عالم المصباح السحري","امنياتك أوامر","أسواق شرقية ومصابيح ورمال دهبية.","#3B1F5E","#D99A2B","lamp"],
   ["warriors","عالم المحاربات","الشجاعة ليها حكاية","جبال وأعلام وبطلة من خيالنا بتحمي اللي بتحبهم.","#5A1E1E","#D9653B","mountain"],
   ["dancing","عالم الممالك الراقصة","الفرح ليه إيقاع","قاعة ملكية وشرايط وأزياء خيالية واحتفال.","#4B2067","#F07BA6","dance"],
-  ["nubia","عالم النوبة والمغامرات","مغامرة على ضفاف النيل","بيوت ملونة وفلوكة ونخل وشمس مصرية دافية.","#0B5C8C","#F2A93B","nile"],
+  ["nubia","حكاية على النيل","مركب وغروب وحكايتكم","بيوت ملونة وفلوكة ونخل وشمس مصرية دافية.","#0B5C8C","#F2A93B","nile"],
   ["mushroom","قرية الفطر السحرية","قرية صغيرة وحكايات كبيرة","بيوت فطر ملونة وغابة مليانة مفاجآت.","#24523B","#E4572E","mushroom"]
-].map(([slug,name,tagline,description,color1,color2,motif],sort) => ({slug,name,tagline,description,color1,color2,motif,sort,cover_url:null,video_url:null,occasions:[],products:["movie","invite"],published:true}));
+].map(([slug,name,tagline,description,color1,color2,motif],sort) => ({slug,name,tagline,description,color1,color2,motif,sort,cover_url:COVERS[slug]||null,video_url:null,occasions:[],products:["movie","invite"],published:slug in COVERS}));
+// العالم اللي من غير صورة بيفضل مستخبي لحد ما صورته تجهز
 
 function worldCover(w) {
   const p = (d, f) => `<path d="${d}" fill="${f}"/>`, c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
@@ -46,5 +48,5 @@ async function loadWorlds() {
     const r = await fetch(`${SB_URL}/rest/v1/worlds?select=*&published=eq.true&order=sort`, { headers: { apikey: SB_KEY } });
     if (r.ok) return await r.json();
   } catch (x) {}
-  return WORLD_LIST; // لحد ما ملف 10 يتشغل
+  return WORLD_LIST.filter(w => w.published); // لحد ما ملف 10 يتشغل
 }
