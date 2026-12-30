@@ -6,7 +6,7 @@ const STATUS = {new:"طلب جديد",awaiting_contact:"بانتظار التو�
 const SERVICE = {animation:"فيديو أنيميشن",invitation_template:"دعوة بقالب",invitation_custom:"دعوة مخصوصة",addon:"إضافة"};
 const q = r => { if (r.error) throw r.error; return r.data; };
 const say = t => { const m = $("msg"); m.textContent = t; // الرسالة ثابتة تحت الشاشة عشان تبان جنب أي زرار
-  m.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99;margin:0;padding:12px;border-radius:14px;text-align:center;background:#19182D;color:#FFD65A"; m.hidden = !t; };
+  m.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99;margin:0;padding:12px;border-radius:14px;text-align:center;background:#19182D;color:#FFD65A"; m.style.pointerEvents = "none"; m.hidden = !t; clearTimeout(say.t); if (t !== "...") say.t = setTimeout(() => m.hidden = true, 6000); };
 const guard = f => async e => { e?.preventDefault(); say("..."); try { await f(e); say("تم ✓"); } catch (x) { say("حصل خطأ: " + x.message); } };
 const button = (t, f, c = "btn") => { const b = el("button", c, t); b.type = "button"; b.onclick = guard(f); return b; };
 const input = (label, value = "", type = "text") => {
@@ -53,7 +53,7 @@ const FEATURES = {link:"رابط خاص",template:"القالب وحركة ال�
   wa_rsvp:"تأكيد الحضور على واتساب",instapay:"رابط إنستاباي الخاص بكم",rsvp_log:"سجل الحضور",wishes:"كلام من القلب",
   guest_links:"رابط لكل معزوم",export:"تصدير الردود والتهاني"};
 const localISO = v => v ? new Date(v).toISOString() : null;
-const FIELDS = {names:"أسماء الشخصيات",date:"تاريخ المناسبة",venue:"المكان",kind:"نوع الفيديو",minutes:"المدة بالدقائق",
+const FIELDS = {world:"العالم",product:"المنتج",occasion:"المناسبة",names:"أسماء الشخصيات",date:"تاريخ المناسبة",venue:"المكان",kind:"نوع الفيديو",minutes:"المدة بالدقائق",
   story:"القصة أو الملاحظات",moments:"أهم المواقف",order:"ترتيب الأحداث",music:"الموسيقى (اختيارية)"};
 const AREA = ["story","moments","order"];
 const detailInputs = (details, keys) => keys.map(k => { const [l, i] = input(FIELDS[k] || k, details[k], AREA.includes(k) ? "area" : "text"); return { k, l, i }; });

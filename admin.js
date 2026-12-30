@@ -3,7 +3,7 @@ auth(async function render() {
   if (!q(await db.rpc("am_i_admin"))) { $("app").textContent = "الحساب ده مش إدارة."; return; }
   const redraw = () => render();
   const tabs = el("div", "actions");
-  [["orders", "الطلبات"], ["packages", "الباقات والأسعار"], ["templates", "القوالب"], ["customers", "العملاء"], ["content", "المحتوى"], ["pages", "الصفحات والصور"], ["settings", "الإعدادات"]]
+  [["orders", "الطلبات"], ["packages", "الباقات والأسعار"], ["templates", "القوالب"], ["worlds", "العوالم"], ["customers", "العملاء"], ["content", "المحتوى"], ["pages", "الصفحات والصور"], ["settings", "الإعدادات"]]
     .forEach(([k, t]) => tabs.append(button(t, async () => { tab = k; await redraw(); }, k === tab ? "btn" : "btn alt")));
   const views = {
     async orders() {
@@ -21,7 +21,7 @@ auth(async function render() {
         const [pl, price] = input("السعر", o.price, "number"), [sl, status] = select("الحالة", Object.entries(STATUS), o.status);
         const c = card(el("h3", "", `${SERVICE[o.service]} — ${who?.full_name || "عميل"} ${who?.phone || ""}`),
           el("p", "", `رقم الطلب: ${o.id.slice(0, 8)} | ${o.package_snapshot?.name || ""}`),
-          el("p", "", Object.entries(o.details).filter(([, v]) => v).map(([k, v]) => `${FIELDS[k] || k}: ${v}`).join(" | ")), pl, sl,
+          el("p", "", Object.entries(o.details).filter(([k, v]) => v && k !== "world_slug").map(([k, v]) => `${FIELDS[k] || k}: ${v}`).join(" | ")), pl, sl,
           button("حفظ", async () => { q(await db.from("orders").update({ price: price.value === "" ? null : +price.value, status: status.value }).eq("id", o.id)); await redraw(); }));
         o.payments.forEach(p => {
           const row = el("p", "", `إثبات: ${p.status} `);
@@ -118,6 +118,31 @@ auth(async function render() {
       const texts = CONTENT_KEYS.map(([k, page, def]) => { const [l, i] = input(page, val("c:" + k) || def, "area");
         return card(l, button("حفظ", async () => save("c:" + k, i.value === def ? "" : i.value))); });
       return [el("h2", "", "الصور وشخصية تالي"), ...imgs, el("h2", "", "نصوص الصفحات"), ...texts];
+    },
+    async worlds() {
+      const r = await db.from("worlds").select("*").order("sort");
+      if (r.error) return [card(el("p", "", "جدول العوالم لسه متعملش. شغلي ملف 10_worlds.sql في Supabase."))];
+      const boxes = (title, pairs, chosen) => { const d = el("details"); d.append(el("summary", "", title));
+        const list = pairs.map(([v, t]) => { const l = el("label"), x = el("input"); x.type = "checkbox"; x.style.width = "auto"; x.checked = chosen.includes(v); l.append(x, " " + t); d.append(l); return [v, x]; });
+        return [d, () => list.filter(([, x]) => x.checked).map(([v]) => v)]; };
+      const [nl, newName] = input("اسم عالم جديد");
+      const add = card(el("h2", "", "إضافة عالم"), nl, button("إضافة (بيبدأ مخفي)", async () => {
+        if (!newName.value.trim()) throw new Error("اكتبي الاسم");
+        q(await db.from("worlds").insert({ slug: "w-" + Date.now().toString(36), name: newName.value.trim(), sort: r.data.length })); await redraw(); }));
+      return [add, ...r.data.map(w => {
+        const [a, name] = input("الاسم", w.name), [b, tag] = input("جملة قصيرة", w.tagline), [c, desc] = input("الوصف", w.description, "area"),
+          [d, video] = input("لينك فيديو يوتيوب (اختياري)", w.video_url), [e, sort] = input("الترتيب", w.sort, "number"),
+          [f, file] = input("غلاف جديد (أقل من 1 ميجا)", "", "file");
+        file.accept = "image/jpeg,image/png,image/webp";
+        const [ob, occ] = boxes("المناسبات (لو سبتيها فاضية يبقى كلها)", OCCASIONS.map(o => [o, o]), w.occasions);
+        const [pb, prods] = boxes("المنتجات", Object.entries(PRODUCTS).map(([k, p]) => [k, p.name]), w.products);
+        const save = extra => async () => { const row = { name: name.value, tagline: tag.value, description: desc.value, video_url: video.value.trim() || null, sort: +sort.value || 0, occasions: occ(), products: prods(), ...extra };
+          if (file.files[0]) { const path = crypto.randomUUID(); q(await db.storage.from("template-media").upload(path, file.files[0], { contentType: file.files[0].type })); row.cover_url = db.storage.from("template-media").getPublicUrl(path).data.publicUrl; }
+          q(await db.from("worlds").update(row).eq("slug", w.slug)); await redraw(); };
+        return card(el("h3", "", `${w.name} — ${w.published ? "ظاهر" : "مخفي"}`), a, b, c, d, e, f, ob, pb,
+          button("حفظ", save({})), button(w.published ? "إخفاء" : "نشر", save({ published: !w.published }), "btn alt"),
+          button("حذف", async () => { if (!confirm("حذف العالم نهائيًا؟ مفيش استرجاع.")) return; q(await db.from("worlds").delete().eq("slug", w.slug)); await redraw(); }, "btn alt"));
+      })];
     },
     async customers() {
       const [people, orders] = await Promise.all([db.from("profiles").select("*").then(q), db.from("orders").select("customer_id").then(q)]);
