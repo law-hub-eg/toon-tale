@@ -32,6 +32,12 @@ auth(async function render() {
         });
         if (o.service.startsWith("invitation")) {
           const ev = events.find(x => x.order_id === o.id);
+          if (ev?.is_active) {
+            const [l, i] = input("لينك الدعوة (ابعتيه للعميلة)", new URL(`invite.html?t=${ev.public_token}`, location.href).href); i.readOnly = true; i.dir = "ltr";
+            c.append(l, button("نسخ اللينك", async () => navigator.clipboard.writeText(i.value)));
+          } else if (!ev && o.status !== "cancelled") c.append(button("تأكيد الدفع وعمل لينك الدعوة", async () => {
+            if (!confirm("متأكدة إن الفلوس وصلت؟ هيتعمل لينك الدعوة ويتفعّل.")) return;
+            q(await db.rpc("admin_activate", { p_order: o.id })); await redraw(); }));
           if (ev?.is_active) c.append(link("فتح صفحة المعزوم", `invite.html?t=${ev.public_token}`, "btn alt"));
           if (ev) c.append(el("p", "", `المناسبة: ${ev.names} | ${ev.is_active ? "مفعلة" : "متوقفة"}`),
             button(ev.is_active ? "إيقاف الرابط" : "تفعيل الرابط", async () => { q(await db.from("events").update({ is_active: !ev.is_active }).eq("id", ev.id)); await redraw(); }, "btn alt"));
