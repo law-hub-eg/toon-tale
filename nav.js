@@ -22,3 +22,6 @@ if (/(invitations|video|template|templates|worlds)\.html$/.test(location.pathnam
   p.style.cssText = "margin:0;padding:10px 16px;text-align:center;font-weight:700;background:#FFCB4F;color:#1E1F3F";
   document.body.prepend(p);
 }
+
+// العربي والإنجليزي
+if (!location.pathname.endsWith("admin.html")) { const s = document.createElement("script"); s.src = "i18n.js"; document.head.append(s); }
