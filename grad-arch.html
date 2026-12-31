@@ -61,4 +61,4 @@ $('pic').onchange=()=>{const f=$('pic').files[0];if(!f)return;const i=new Image(
 const cut=t>180&&x1>x0;let src=i.src;if(cut){const w=(x1-x0)/60*i.width,h=(y1-y0)/60*i.height,o=el('canvas',{width:w,height:h});o.getContext('2d').drawImage(i,x0/60*i.width,y0/60*i.height,w,h,0,0,w,h);src=o.toDataURL('image/png')}
 $('girl').className=cut?'cut':'photo';$('girl').src=src;$('see').hidden=false};i.src=URL.createObjectURL(f)};
 
-</script><script src="i18n.js"></script><a href="invitations.html#library" style="position:fixed;top:10px;right:10px;z-index:9;background:#fffaf0e6;color:#1F1A3D;border-radius:30px;padding:4px 14px;font:700 13px sans-serif;text-decoration:none">رجوع</a></body></html>
+</script><script src="i18n.js"></script><a href="invitations.html#library" style="position:fixed;top:10px;right:10px;z-index:9;background:#fffaf0e6;color:#1F1A3D;border-radius:30px;padding:4px 14px;font:700 13px sans-serif;text-decoration:none">رجوع</a><script src="motion.js"></script></body></html>

@@ -1,0 +1,72 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ظرف الدانتيل | TOON TALE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Great+Vibes&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}html{scroll-behavior:smooth}body{font-family:Amiri,serif;overflow-x:hidden}
+#app{max-width:480px;margin:0 auto}#hero{position:relative;aspect-ratio:756/1344;overflow:hidden;container-type:inline-size}
+#scene{position:absolute;inset:0}#bg{position:absolute;inset:0;width:100%;height:100%}#mine{position:absolute;object-fit:cover;left:35.9%;top:38.7%;width:28.8%;height:22%;border-radius:50%}
+.t{position:absolute;left:12%;width:64%;text-align:center;line-height:1.7;white-space:nowrap;z-index:3;animation-delay:var(--d);animation-fill-mode:both;animation-duration:1.6s}
+.fx{position:absolute;pointer-events:none}
+.down{position:absolute;bottom:1.2%;left:0;right:0;width:max-content;margin:auto;z-index:4;animation:up .8s 4s both,nod 1.4s 5s ease-in-out infinite alternate}@keyframes up{from{opacity:0}}@keyframes nod{to{translate:0 -8px}}
+button,.btn{display:inline-block;font:700 17px/1.6 Amiri,serif;border-radius:30px;padding:6px 22px;border:1px solid;text-decoration:none;cursor:pointer;box-shadow:0 3px 10px #0004}
+#music{position:fixed;top:10px;left:10px;z-index:9}.back{position:fixed;top:10px;right:10px;z-index:9;background:#fffaf0e6;color:#1F1A3D;border-radius:30px;padding:4px 14px;font:700 13px sans-serif;text-decoration:none}
+section{padding:14px 18px;opacity:0;translate:0 50px;transition:opacity .9s,translate .9s}section.in{opacity:1;translate:0 0}
+.box{padding:34px 20px 26px;text-align:center;font-size:19px;line-height:1.9;display:flex;flex-direction:column;align-items:center;gap:10px}
+h2{font:700 32px/1.6 'Aref Ruqaa',serif}.count{display:flex;gap:8px;justify-content:center}.count div{display:flex;flex-direction:column;min-width:64px;border:1px solid;border-radius:14px;padding:6px}.count b{font-size:26px}.count span{font-size:13px}
+input,textarea{width:100%;font:18px Amiri,serif;border:1px solid #b8923f;border-radius:14px;padding:10px 14px;background:#fffdf9;color:#2b1a12;margin-bottom:8px}input[type=radio]{width:auto;margin:0}.go{display:flex;justify-content:center;gap:24px;margin-bottom:8px}
+form,#words{width:100%}#words{display:grid;gap:8px}#words p{background:#fffdf9;color:#2b1a12;border-radius:14px;padding:8px 14px}
+.fly{position:fixed;bottom:-50px;z-index:8;pointer-events:none;animation:toss 2.8s cubic-bezier(.2,.7,.4,1) forwards}@keyframes toss{55%{translate:var(--x) -80vh;rotate:240deg}to{translate:var(--x) -10vh;rotate:520deg;opacity:0}}
+footer{text-align:center;padding:26px 18px 40px;font-size:20px}
+body{background:#f3ecdf;color:#5c1724}#app{background:#f3ecdf}#scene{transform-origin:50% 49%;animation:zoom 3.4s 1.2s cubic-bezier(.5,0,.2,1) both}@keyframes zoom{from{scale:2.6;filter:blur(3px)}}
+.t{color:#5c1724;left:5%;width:90%;animation-name:drop}@keyframes drop{from{opacity:0;translate:0 -26px;scale:1.15}}
+.cur{position:absolute;left:0;right:0;height:50.5%;z-index:5;background:#5c1724 radial-gradient(circle at 10px 10px,#7d2d3b 3px,#5c172400 4px) 0 0/20px 20px;transition:translate 1.6s cubic-bezier(.7,0,.3,1);box-shadow:0 0 30px #0007}.cur.t1{top:0;clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);z-index:6}.cur.b1{bottom:0;height:62%}.cur.t1{background-color:#6e2030;filter:drop-shadow(0 10px 8px #0008)}
+#open{position:absolute;left:0;right:0;top:44%;margin:auto;width:110px;height:110px;z-index:7;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fdf3e2,#d9bd8c);color:#5c1724;border:0;font:700 20px 'Aref Ruqaa',serif;animation:beat 1.2s ease-in-out infinite alternate}@keyframes beat{to{scale:1.1}}
+#hero.shut #scene,#hero.shut .t,#hero.shut .down{animation:none;opacity:0}#hero.shut #scene{opacity:1;scale:2.6}#hero:not(.shut) .cur.t1{translate:0 -110%}#hero:not(.shut) .cur.b1{translate:0 110%}#hero:not(.shut) #open{display:none}
+.fx.pet{top:-4%;width:3cqw;height:2.4cqw;border-radius:100% 0 100% 40%;background:#7d1f2e;animation:fall linear infinite}@keyframes fall{to{top:104%;translate:-12cqw 0;rotate:500deg}}
+button,.btn{background:#6d1c2a;color:#fbf1e0;border-color:#d9bd8c}section .box{background:#fffaf2;border:10px solid transparent;border-image:repeating-linear-gradient(45deg,#6d1c2a 0 6px,#d9bd8c 6px 9px,#6d1c2a 9px 15px) 10}h2{color:#7d1f2e;font-family:'Aref Ruqaa',serif}.lg{font:400 46px/1.4 'Great Vibes',cursive;color:#7d1f2e}
+#hero.shut .t,#hero.shut .down{animation:none;opacity:0}#hero.shut #scene{animation:none}
+#again{position:absolute;bottom:1.2%;right:3%;z-index:4;padding:2px 14px;font-size:14px}#hero.shut #again{display:none}
+.fx.leaf{top:-10%;z-index:2;border-radius:100% 25% 100% 45%;box-shadow:inset -3px -3px 8px #0005;animation:leaf linear infinite}
+@keyframes leaf{0%{transform:translate(0,0) rotate(0) rotateX(0)}25%{transform:translate(9cqw,45cqw) rotate(110deg) rotateX(160deg)}50%{transform:translate(-6cqw,95cqw) rotate(220deg) rotateX(300deg)}75%{transform:translate(10cqw,145cqw) rotate(320deg) rotateX(460deg)}100%{transform:translate(0,200cqw) rotate(430deg) rotateX(620deg)}}
+.fx.orb{bottom:-8%;z-index:2;border-radius:50%;mix-blend-mode:screen;animation:orb linear infinite}@keyframes orb{15%{opacity:1}50%{translate:6cqw -90cqw}to{translate:-4cqw -180cqw;opacity:0}}
+.fx.star{z-index:2;width:4cqw;height:4cqw;background:#fff3c4;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 1.6s ease-in-out infinite}@keyframes tw{0%,100%{scale:0;rotate:0deg}50%{scale:1.3;rotate:90deg}}
+
+#scene{animation:zoom 4s 1s cubic-bezier(.5,0,.2,1) both,float 6s 5s ease-in-out infinite alternate}@keyframes float{from{transform:scale(1) rotate(0)}to{transform:scale(1.1) rotate(1.4deg)}}
+#hero.shut #scene{scale:1;animation:none;transform:scale(2.6)}
+.fx.beam{inset:-30%;z-index:2;background:linear-gradient(115deg,#fff0 42%,#ffffffb0 50%,#fff0 58%);mix-blend-mode:soft-light;animation:beam 3.6s ease-in-out infinite}@keyframes beam{from{translate:-55% 0}to{translate:55% 0}}
+
+</style></head><body><div id="app"><div id="hero">
+<div id="scene"><img id="bg" src="lace.jpg" alt="ظرف دانتيل نبيتي فيه برواز بيضاوي للعروسين وورد"><img id="mine" alt="صورة العروسين" hidden></div>
+<p class="t" style="top:1.8%;font-size:3.8cqw;--d:4.2s">دعوة زفاف</p>
+<p class="t" style="top:5%;font:700 8cqw/1.5 'Aref Ruqaa',serif;--d:4.8s">أحمد و منى</p>
+<p class="t" dir="ltr" style="top:13%;font:400 5.6cqw/1.3 'Great Vibes',cursive;left:3%;width:40%;--d:5.8s">21 . 06 . 2027</p>
+
+<a class="btn down" href="#more">انزلوا لتحت ▾</a><button type="button" id="music" hidden>♪</button></div>
+<section><div class="box"><p class="lg" dir="ltr">With love</p><p>بقلوب مليانة فرحة، بندعوكم تشاركونا بداية حياتنا.</p><p>ومن غيركم الفرحة ما تكملش.</p></div></section><section id="more"><div class="box"><h2>باقي على الفرحة</h2><div class="count" id="count"></div></div></section>
+<section><div class="box"><h2>الميعاد والمكان</h2><p>الاثنين ٢١ يونيو ٢٠٢٧ · ٧ مساءً<br>حديقة المنارة، القاهرة</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Cairo" target="_blank" rel="noopener">افتحوا الخريطة</a></div></section>
+<section><div class="box"><h2>ابعتوا قلب للعروسين</h2><p>كل قلب دعوة حلوة</p><button type="button" id="act">ابعتوا قلب</button><p id="pm" role="status"></p></div></section>
+<section><div class="box"><h2>هتنورونا؟</h2><form id="f"><input name="name" placeholder="اسمكم" aria-label="اسمكم" maxlength="30"><div class="go"><label><input type="radio" name="go" value="yes"> هنحضر</label><label><input type="radio" name="go" value="no"> معتذرين</label></div><button>ابعتوا الرد</button><p id="msg" role="status"></p></form></div></section>
+<section><div class="box"><h2>كلمة للعروسين</h2><form id="wf"><input id="wn" placeholder="اسمكم" aria-label="اسمكم" maxlength="20"><textarea id="wt" rows="2" placeholder="اكتبوا تهنئتكم" aria-label="تهنئتكم" maxlength="100"></textarea><button>ابعتوا التهنئة</button></form><div id="words"></div></div></section>
+<section><div class="box"><h2>تقدروا تضيفوا صورتكم</h2><p>جرّبوا صورتكم في البرواز</p><label class="btn" for="pic">اختاروا صورة</label><input type="file" id="pic" accept="image/*" hidden><a class="btn" href="#hero" id="see" hidden>شوفوها فوق</a><p style="font-size:14px">دي معاينة: الصورة بتفضل على جهازكم ومش بتترفع.</p></div></section>
+<footer>مستنيينكم<br><a class="btn" href="#hero">ارجعوا لفوق</a></footer>
+<a class="back" href="invitations.html#library">رجوع</a>
+</div><script src="common.js"></script><script>
+const play=music($('music'),[523,587,659,784,659,587,523,659],540,'sine');
+const first=e=>{if(e.target!==$('music'))play(true);document.removeEventListener('click',first)};document.addEventListener('click',first);
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});document.querySelectorAll('section').forEach(x=>io.observe(x));
+countdown($('count'),'2027-06-21T19:00');rsvp($('f'),$('msg'),'في انتظاركم');
+if($('pic'))$('pic').onchange=()=>{const f=$('pic').files[0];if(!f)return;$('mine').src=URL.createObjectURL(f);$('mine').hidden=false;$('see').hidden=false};
+$('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.trim(),t=$('wt').value.trim();if(!n||!t)return;const p=el('p');p.append(el('b',{textContent:n+': '}),t+' (معاينة، مش بتتحفظ)');$('words').prepend(p);$('wt').value=''};
+const rnd=Math.random,add=(cls,css)=>{const e=el('i',{className:cls});e.style.cssText=css;$('hero').append(e);return e};
+const toss=css=>{for(let i=0;i<30;i++){const c=el('i',{className:'fly'});c.style.cssText=css()+`;left:${rnd()*95}%;--x:${rnd()*140-70}px;animation-delay:${rnd()*.7}s`;document.body.append(c);setTimeout(()=>c.remove(),3800)}};
+$('hero').classList.add('shut');add('cur t1','');add('cur b1','');const o=el('button',{type:'button',id:'open',textContent:'افتحوا'});$('hero').append(o);o.onclick=()=>$('hero').classList.remove('shut');
+
+$('act').onclick=()=>{toss(()=>`font:normal ${18+rnd()*18}px serif;color:${rnd()>.5?'#8e1f2f':'#c9566a'}`);document.querySelectorAll('.fly').forEach(x=>x.textContent='♥');$('pm').textContent='وصل قلبكم'};
+const leaves=(n,colors)=>{for(let i=0;i<n;i++){const near=i%6===0,w=near?8+rnd()*4:2.5+rnd()*3.5,d=near?6+rnd()*3:8+rnd()*7;add('fx leaf',`left:${near?(rnd()>.5?-8+rnd()*10:86+rnd()*8):rnd()*100-5}%;width:${w}cqw;height:${w*.85}cqw;background:${colors[i%colors.length]};filter:blur(${near?3:0}px);animation-duration:${d}s;animation-delay:${-rnd()*d}s`)}};
+const orbs=(n,c)=>{for(let i=0;i<n;i++){const w=1.5+rnd()*5,d=7+rnd()*9;add('fx orb',`left:${rnd()*96}%;width:${w}cqw;height:${w}cqw;background:radial-gradient(${c},${c}00 70%);animation-duration:${d}s;animation-delay:${-rnd()*d}s`)}};
+const stars=list=>list.forEach(([x,y],i)=>add('fx star',`left:${x}%;top:${y}%;animation-delay:${i*.27}s`));
+const again=el('button',{type:'button',id:'again',textContent:'↻ من الأول'});$('hero').append(again);
+again.onclick=()=>{$('hero').classList.add('shut');void $('hero').offsetWidth;setTimeout(()=>$('hero').classList.remove('shut'),350)};
+
+add('fx beam','');leaves(24,['#8e1f2f','#fffaf0','#b33a4d']);orbs(12,'#fff1c9');stars([[34,40],[66,44],[38,60],[63,58],[50,31],[22,70],[78,25]]);
+
+</script><script src="i18n.js"></script></body></html>

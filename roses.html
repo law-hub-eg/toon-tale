@@ -1,0 +1,79 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ورد وشموع | TOON TALE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Great+Vibes&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}html{scroll-behavior:smooth}body{font-family:Amiri,serif;overflow-x:hidden}
+#app{max-width:480px;margin:0 auto}#hero{position:relative;aspect-ratio:756/1344;overflow:hidden;container-type:inline-size}
+#scene{position:absolute;inset:0}#bg{position:absolute;inset:0;width:100%;height:100%}#mine{position:absolute;object-fit:cover;left:48.5%;top:50.5%;width:46%;height:47.5%;border-radius:999px 999px 8px 8px;border:2px solid #9b1c2c;background:#f4efe6;box-shadow:0 0 0 5px #fffdf9,0 14px 30px #0006}
+.t{position:absolute;left:14%;width:72%;text-align:center;line-height:1.7;white-space:nowrap;z-index:3;animation-delay:var(--d);animation-fill-mode:both;animation-duration:1.6s}
+.fx{position:absolute;pointer-events:none}
+.down{position:absolute;bottom:1.2%;left:0;right:0;width:max-content;margin:auto;z-index:4;animation:up .8s 4s both,nod 1.4s 5s ease-in-out infinite alternate}@keyframes up{from{opacity:0}}@keyframes nod{to{translate:0 -8px}}
+button,.btn{display:inline-block;font:700 17px/1.6 Amiri,serif;border-radius:30px;padding:6px 22px;border:1px solid;text-decoration:none;cursor:pointer;box-shadow:0 3px 10px #0004}
+#music{position:fixed;top:10px;left:10px;z-index:9}.back{position:fixed;top:10px;right:10px;z-index:9;background:#fffaf0e6;color:#1F1A3D;border-radius:30px;padding:4px 14px;font:700 13px sans-serif;text-decoration:none}
+section{padding:14px 18px;opacity:0;translate:0 50px;transition:opacity .9s,translate .9s}section.in{opacity:1;translate:0 0}
+.box{padding:34px 20px 26px;text-align:center;font-size:19px;line-height:1.9;display:flex;flex-direction:column;align-items:center;gap:10px}
+h2{font:700 32px/1.6 'Aref Ruqaa',serif}.count{display:flex;gap:8px;justify-content:center}.count div{display:flex;flex-direction:column;min-width:64px;border:1px solid;border-radius:14px;padding:6px}.count b{font-size:26px}.count span{font-size:13px}
+input,textarea{width:100%;font:18px Amiri,serif;border:1px solid #b8923f;border-radius:14px;padding:10px 14px;background:#fffdf9;color:#2b1a12;margin-bottom:8px}input[type=radio]{width:auto;margin:0}.go{display:flex;justify-content:center;gap:24px;margin-bottom:8px}
+form,#words{width:100%}#words{display:grid;gap:8px}#words p{background:#fffdf9;color:#2b1a12;border-radius:14px;padding:8px 14px}
+.fly{position:fixed;bottom:-50px;z-index:8;pointer-events:none;animation:toss 2.8s cubic-bezier(.2,.7,.4,1) forwards}@keyframes toss{55%{translate:var(--x) -80vh;rotate:240deg}to{translate:var(--x) -10vh;rotate:520deg;opacity:0}}
+footer{text-align:center;padding:26px 18px 40px;font-size:20px}
+body{background:#f4efe8;color:#6e101d}#scene{animation:lit 4s ease-in both}@keyframes lit{0%{filter:brightness(.08) saturate(1.6) sepia(.6)}55%{filter:brightness(.45) sepia(.5)}100%{filter:none}}
+.t{color:#6e101d;animation-name:burn}@keyframes burn{from{opacity:0;color:#ffb347;text-shadow:0 0 18px #ff8c1a;filter:blur(6px)}50%{opacity:1;color:#c2410c}}
+.fx.flame{width:12cqw;height:12cqw;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff3bf,#ffab3a88 25%,#ffab3a00 70%);mix-blend-mode:screen;animation:fk .4s ease-in-out infinite alternate}@keyframes fk{to{scale:1.25;opacity:.65}}
+.fx.pet{top:-4%;width:2.8cqw;height:2.6cqw;border-radius:100% 30% 100% 40%;background:#9b1c2c;animation:fall linear infinite}@keyframes fall{to{top:104%;translate:9cqw 0;rotate:540deg}}
+button,.btn{background:#8e1525;color:#fff5ee;border-color:#e8b4a8;border-radius:6px}section .box{background:#fff;border-top:6px solid #8e1525;border-bottom:6px solid #8e1525;box-shadow:0 10px 30px #6e101d1f}h2{color:#8e1525}.count div{border-radius:0;border-width:0 0 3px}
+#hero.shut .t,#hero.shut .down{animation:none;opacity:0}#hero.shut #scene{animation:none}
+#again{position:absolute;bottom:1.2%;right:3%;z-index:4;padding:2px 14px;font-size:14px}#hero.shut #again{display:none}
+.fx.leaf{top:-10%;z-index:2;border-radius:100% 25% 100% 45%;box-shadow:inset -3px -3px 8px #0005;animation:leaf linear infinite}
+@keyframes leaf{0%{transform:translate(0,0) rotate(0) rotateX(0)}25%{transform:translate(9cqw,45cqw) rotate(110deg) rotateX(160deg)}50%{transform:translate(-6cqw,95cqw) rotate(220deg) rotateX(300deg)}75%{transform:translate(10cqw,145cqw) rotate(320deg) rotateX(460deg)}100%{transform:translate(0,200cqw) rotate(430deg) rotateX(620deg)}}
+.fx.orb{bottom:-8%;z-index:2;border-radius:50%;mix-blend-mode:screen;animation:orb linear infinite}@keyframes orb{15%{opacity:1}50%{translate:6cqw -90cqw}to{translate:-4cqw -180cqw;opacity:0}}
+.fx.star{z-index:2;width:4cqw;height:4cqw;background:#fff3c4;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 1.6s ease-in-out infinite}@keyframes tw{0%,100%{scale:0;rotate:0deg}50%{scale:1.3;rotate:90deg}}
+
+#scene{transform-origin:76% 70%;animation:dolly 7s cubic-bezier(.45,0,.2,1) both,breathe 8s 7s ease-in-out infinite alternate}
+@keyframes dolly{0%{transform:scale(2.7);filter:brightness(.05) sepia(.8)}35%{filter:brightness(.6) sepia(.5) saturate(1.5)}60%{transform:scale(2.1)}100%{transform:scale(1);filter:none}}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.14)}}
+.fx.flame{width:17cqw;height:17cqw}#scene .fx.flame{animation:fk .28s ease-in-out infinite alternate}
+#open{position:absolute;inset:0;z-index:6;width:100%;border:0;border-radius:0;background:#160608;color:#ffd9a0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:22px;box-shadow:none}
+#open i{width:34px;height:52px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff8d6,#ffb02e 55%,#d9480f);box-shadow:0 0 60px 25px #ff9a2e66;animation:fk .3s infinite alternate}#hero:not(.shut) #open{opacity:0;visibility:hidden;transition:opacity 1s,visibility 1s}
+.fx.glow{left:0;right:0;bottom:0;height:45%;background:radial-gradient(ellipse at 50% 100%,#ffae4266,#ffae4200 70%);mix-blend-mode:soft-light;animation:pulse 1.3s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
+
+</style></head><body><div id="app"><div id="hero">
+<div id="scene"><img id="bg" src="roses.jpg" alt="عروسين بيمسكوا ورد أحمر قدام حيطة بيضا وشموع"><img id="mine" alt="صورة العروسين" hidden></div>
+<p class="t" style="top:12%;font:700 3.8cqw/1.8 Amiri,serif;--d:3.4s">﴿ وَخَلَقْنَاكُمْ أَزْوَاجًا ﴾</p>
+<p class="t" style="top:18%;font-size:4.2cqw;--d:4.2s">بين ورد وشموع</p>
+<p class="t" style="top:21.8%;font-size:4.2cqw;--d:4.8s">بنبدأ أجمل فصل في حكايتنا</p>
+<p class="t" style="top:27%;font:700 13cqw/1.5 'Aref Ruqaa',serif;--d:5.8s">كتب كتابنا</p>
+<p class="t" style="top:39%;font:700 7cqw/1.6 'Aref Ruqaa',serif;--d:6.8s">يوسف و مريم</p>
+<p class="t" style="top:46.5%;font-size:3.6cqw;--d:7.6s">الخميس ١٨ مارس · ٨ مساءً</p>
+
+<a class="btn down" href="#more">انزلوا لتحت ▾</a><button type="button" id="music" hidden>♪</button></div>
+<section id="more"><div class="box"><h2>باقي على الفرحة</h2><div class="count" id="count"></div></div></section>
+<section><div class="box"><h2>الميعاد والمكان</h2><p>الخميس ١٨ مارس ٢٠٢٧ · ٨ مساءً<br>قاعة الورد، القاهرة</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Cairo" target="_blank" rel="noopener">افتحوا الخريطة</a></div></section>
+<section><div class="box"><h2>ارموا الورد</h2><p>دوسوا وفرّحونا</p><button type="button" id="act">ارموا الورد</button><p id="pm" role="status"></p></div></section>
+<section><div class="box"><h2>هتنورونا؟</h2><form id="f"><input name="name" placeholder="اسمكم" aria-label="اسمكم" maxlength="30"><div class="go"><label><input type="radio" name="go" value="yes"> هنحضر</label><label><input type="radio" name="go" value="no"> معتذرين</label></div><button>ابعتوا الرد</button><p id="msg" role="status"></p></form></div></section>
+<section><div class="box"><h2>كلمة للعروسين</h2><form id="wf"><input id="wn" placeholder="اسمكم" aria-label="اسمكم" maxlength="20"><textarea id="wt" rows="2" placeholder="اكتبوا تهنئتكم" aria-label="تهنئتكم" maxlength="100"></textarea><button>ابعتوا التهنئة</button></form><div id="words"></div></div></section>
+<section><div class="box"><h2>تقدروا تضيفوا صورتكم</h2><p>جرّبوا صورتكم في البرواز</p><label class="btn" for="pic">اختاروا صورة</label><input type="file" id="pic" accept="image/*" hidden><a class="btn" href="#hero" id="see" hidden>شوفوها فوق</a><p style="font-size:14px">دي معاينة: الصورة بتفضل على جهازكم ومش بتترفع.</p></div></section>
+<footer>مستنيينكم<br><a class="btn" href="#hero">ارجعوا لفوق</a></footer>
+<a class="back" href="invitations.html#library">رجوع</a>
+</div><script src="common.js"></script><script>
+const play=music($('music'),[294,349,440,523,440,392,349,440],560,'sine');
+const first=e=>{if(e.target!==$('music'))play(true);document.removeEventListener('click',first)};document.addEventListener('click',first);
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});document.querySelectorAll('section').forEach(x=>io.observe(x));
+countdown($('count'),'2027-03-18T20:00');rsvp($('f'),$('msg'),'في انتظاركم');
+if($('pic'))$('pic').onchange=()=>{const f=$('pic').files[0];if(!f)return;$('mine').src=URL.createObjectURL(f);$('mine').hidden=false;$('see').hidden=false};
+$('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.trim(),t=$('wt').value.trim();if(!n||!t)return;const p=el('p');p.append(el('b',{textContent:n+': '}),t+' (معاينة، مش بتتحفظ)');$('words').prepend(p);$('wt').value=''};
+const rnd=Math.random,add=(cls,css)=>{const e=el('i',{className:cls});e.style.cssText=css;$('hero').append(e);return e};
+const toss=css=>{for(let i=0;i<30;i++){const c=el('i',{className:'fly'});c.style.cssText=css()+`;left:${rnd()*95}%;--x:${rnd()*140-70}px;animation-delay:${rnd()*.7}s`;document.body.append(c);setTimeout(()=>c.remove(),3800)}};
+for(const [x,y,d] of [[31,91.2,0],[37,88,.1],[41.5,92.4,.2],[46,89.6,.15],[94.6,87.6,.05]])add('fx flame',`left:${x}%;top:${y}%;animation-delay:${d}s`);
+
+$('act').onclick=()=>{toss(()=>`width:18px;height:17px;border-radius:100% 30% 100% 40%;background:${['#9b1c2c','#c2334a','#7a0f1f'][Math.floor(rnd()*3)]}`);$('pm').textContent='الله يتمم على خير!'};
+const leaves=(n,colors)=>{for(let i=0;i<n;i++){const near=i%6===0,w=near?8+rnd()*4:2.5+rnd()*3.5,d=near?6+rnd()*3:8+rnd()*7;add('fx leaf',`left:${near?(rnd()>.5?-8+rnd()*10:86+rnd()*8):rnd()*100-5}%;width:${w}cqw;height:${w*.85}cqw;background:${colors[i%colors.length]};filter:blur(${near?3:0}px);animation-duration:${d}s;animation-delay:${-rnd()*d}s`)}};
+const orbs=(n,c)=>{for(let i=0;i<n;i++){const w=1.5+rnd()*5,d=7+rnd()*9;add('fx orb',`left:${rnd()*96}%;width:${w}cqw;height:${w}cqw;background:radial-gradient(${c},${c}00 70%);animation-duration:${d}s;animation-delay:${-rnd()*d}s`)}};
+const stars=list=>list.forEach(([x,y],i)=>add('fx star',`left:${x}%;top:${y}%;animation-delay:${i*.27}s`));
+const again=el('button',{type:'button',id:'again',textContent:'↻ من الأول'});$('hero').append(again);
+again.onclick=()=>{$('hero').classList.add('shut');void $('hero').offsetWidth;setTimeout(()=>$('hero').classList.remove('shut'),350)};
+
+$('hero').classList.add('shut');const o=el('button',{type:'button',id:'open'});o.append(el('i'),el('span',{textContent:'دوسوا ونوّروا الشموع'}));$('hero').append(o);o.onclick=()=>$('hero').classList.remove('shut');
+document.querySelectorAll('.fx.flame').forEach(x=>$('scene').append(x));
+add('fx glow','');leaves(30,['#9b1c2c','#c2334a','#7a0f1f']);orbs(22,'#ffc56b');
+
+</script><script src="i18n.js"></script></body></html>
