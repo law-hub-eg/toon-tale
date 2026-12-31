@@ -1,3 +1,5 @@
+// المرحلة 1: الطلبات المدفوعة متوقفة مؤقتًا. للتشغيل تاني: false
+const ORDERS_PAUSED = true;
 auth(async function render(user) {
   if (q(await db.from("blocked_users").select("user_id").eq("user_id", user.id)).length) { $("app").textContent = "الحساب متوقف. كلمينا على واتساب 01114572182."; return; }
   const updates = q(await db.from("order_updates").select("*").order("created_at"));
@@ -46,7 +48,7 @@ auth(async function render(user) {
     const c = card(el("h3", "", `${SERVICE[o.service]} — ${STATUS[o.status]}`),
       el("p", "", `${o.details.names || ""} | ${o.package_snapshot?.name || ""} | السعر: ${o.price ?? "لسه متحددش"}`));
     if (o.payments?.some(p => p.status === "rejected") && o.status === "awaiting_payment") c.append(el("p", "", "الإثبات السابق اترفض. ارفعي إثبات جديد."));
-    if (o.status === "awaiting_payment" && o.price != null) {
+    if (!ORDERS_PAUSED && o.status === "awaiting_payment" && o.price != null) {
       const [f, file] = input("صورة إثبات الدفع (أقل من 2 ميجا)", "", "file"); file.accept = "image/jpeg,image/png,image/webp";
       c.append(el("p", "", pay || "بيانات الدفع هتتبعتلك من الإدارة."), f, button("رفع الإثبات", async () => {
         const img = file.files[0]; if (!img) throw new Error("اختاري صورة");
@@ -80,5 +82,6 @@ auth(async function render(user) {
     }, "btn alt"));
     return c;
   });
-  $("app").replaceChildren(me, form, el("h2", "", "طلباتي"), ...(list.length ? list : [el("p", "", "مفيش طلبات لسه.")]));
+  const pausedNote = card(el("h2", "", "قيد التجهيز"), el("p", "", "استقبال الطلبات الجديدة والدفع متوقف مؤقتًا لحد ما نخلص التجهيز. للاستفسار كلمينا على واتساب 01114572182."));
+  $("app").replaceChildren(me, ORDERS_PAUSED ? pausedNote : form, el("h2", "", "طلباتي"), ...(list.length ? list : [el("p", "", "مفيش طلبات لسه.")]));
 });
