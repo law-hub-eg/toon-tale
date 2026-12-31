@@ -1,3 +1,4 @@
+const TPLS = [["invite", "التصميم القديم"], ["save-date", "احفظوا التاريخ"], ["lace", "ظرف الدانتيل"], ["roses", "ورد وشموع"], ["eng-velvet", "علبة الخاتم"], ["eng-sea", "غروب على البحر"], ["grad-arch", "قوس الورد"], ["grad-mirror", "البنت والمراية"]];
 let tab = "orders";
 auth(async function render() {
   if (!q(await db.rpc("am_i_admin"))) { $("app").textContent = "الحساب ده مش إدارة."; return; }
@@ -33,12 +34,16 @@ auth(async function render() {
         if (o.service.startsWith("invitation")) {
           const ev = events.find(x => x.order_id === o.id);
           if (ev?.is_active) {
-            const [l, i] = input("لينك الدعوة (ابعتيه للعميلة)", new URL(`invite.html?t=${ev.public_token}`, location.href).href); i.readOnly = true; i.dir = "ltr";
+            const url = () => new URL(`${ev.design?.tpl || "invite"}.html?t=${ev.public_token}`, location.href).href;
+            const [tl, tpl] = select("قالب الدعوة", TPLS, ev.design?.tpl || "invite");
+            const [l, i] = input("لينك الدعوة (ابعتيه للعميلة)", url()); i.readOnly = true; i.dir = "ltr";
+            tpl.onchange = async () => { q(await db.from("events").update({ design: { ...ev.design, tpl: tpl.value } }).eq("id", ev.id)); await redraw(); };
+            c.append(tl);
             c.append(l, button("نسخ اللينك", async () => navigator.clipboard.writeText(i.value)));
           } else if (!ev && o.status !== "cancelled") c.append(button("تأكيد الدفع وعمل لينك الدعوة", async () => {
             if (!confirm("متأكدة إن الفلوس وصلت؟ هيتعمل لينك الدعوة ويتفعّل.")) return;
             q(await db.rpc("admin_activate", { p_order: o.id })); await redraw(); }));
-          if (ev?.is_active) c.append(link("فتح صفحة المعزوم", `invite.html?t=${ev.public_token}`, "btn alt"));
+          if (ev?.is_active) c.append(link("فتح صفحة المعزوم", `${ev.design?.tpl || "invite"}.html?t=${ev.public_token}`, "btn alt"));
           if (ev) c.append(el("p", "", `المناسبة: ${ev.names} | ${ev.is_active ? "مفعلة" : "متوقفة"}`),
             button(ev.is_active ? "إيقاف الرابط" : "تفعيل الرابط", async () => { q(await db.from("events").update({ is_active: !ev.is_active }).eq("id", ev.id)); await redraw(); }, "btn alt"));
           else if (["paid", "in_progress", "awaiting_review", "needs_changes", "completed"].includes(o.status)) {

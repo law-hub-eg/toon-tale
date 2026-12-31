@@ -66,4 +66,4 @@ $('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.trim(),t=$('wt').v
 const pick=(inp,img)=>$(inp).onchange=()=>{const f=$(inp).files[0];if(!f)return;$(img).src=URL.createObjectURL(f);$(img).hidden=false;if(img==='kid')$(img).className=f.type==='image/png'?'cut':'';$('see').hidden=false};
 pick('pic','mine');pick('kpic','kid');
 
-</script><script src="i18n.js"></script><a href="invitations.html#library" style="position:fixed;top:10px;right:10px;z-index:9;background:#fffaf0e6;color:#1F1A3D;border-radius:30px;padding:4px 14px;font:700 13px sans-serif;text-decoration:none">رجوع</a><script src="motion.js"></script></body></html>
+</script><script src="client.js"></script><script src="i18n.js"></script><a href="invitations.html#library" style="position:fixed;top:10px;right:10px;z-index:9;background:#fffaf0e6;color:#1F1A3D;border-radius:30px;padding:4px 14px;font:700 13px sans-serif;text-decoration:none">رجوع</a><script src="motion.js"></script></body></html>
