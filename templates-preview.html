@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>مكتبة دعوات توون تيل | TOON TALE</title>
+</head>
+<body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Lalezar&family=El+Messiri:wght@500;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* محرك واحد، وكل قالب له غلاف وطريقة تنقل (deck / board / book) */
+:root{--cream:#FAF4EC;--ink:#1F1A3D;--brand:#7B5BD6;--cta:#F98A2B;--lav:#C9B8EF;--coral:#F2705A;--royal:#22307F;--sun:#FBC94F;--sky:#8FA3E8}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--ink);color-scheme:light;font-family:'Tajawal',sans-serif}
+#app{position:relative;height:100%;max-width:460px;margin:0 auto;overflow:hidden;direction:rtl;color:var(--ink);background:var(--cream)}
+button,input,select{font:inherit;color:inherit}
+button,a.b{cursor:pointer;border:1px solid currentColor;background:transparent;border-radius:40px;padding:10px 20px;text-decoration:none;display:inline-block}
+.go{background:var(--cta)!important;border-color:var(--cta)!important;color:var(--ink)!important;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#top{position:absolute;z-index:8;top:8px;inset-inline:8px;display:flex;justify-content:space-between}
+#top button{background:#fffffff0;color:var(--ink);border-color:var(--lav);font-size:13px;padding:6px 14px}
+#home{position:absolute;inset:0;z-index:7;background:var(--cream);overflow-y:auto;padding:28px 18px;display:flex;flex-direction:column;gap:14px}
+#home h1{font:700 28px 'Aref Ruqaa',serif;text-align:center}#home p{text-align:center}
+.pick{border-radius:20px;text-align:right;border:0;padding:18px;color:#fff;flex-shrink:0}
+.pick b{display:block;font-size:22px}.pick span{font-size:14px}
+#stage{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font)}
+h2,h3{font-family:var(--head);font-weight:700}h2{font-size:28px}
+/* الغلاف */
+#cover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:52px 16px 20px;text-align:center;background:var(--cv);color:var(--cvfg);transition:opacity .8s}
+#cover.gone{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+#cover h1{font:700 clamp(28px,8.5vw,40px)/1.5 var(--head)}
+#cover svg{width:min(300px,80%);height:auto;overflow:visible;flex-shrink:1;min-height:0}
+/* 1) خطوبة: علبة خاتم + كروت يمين وشمال */
+.lid,.ring{transform-box:fill-box;transform-origin:50% 100%}
+.lid{transition:transform 1.2s}.open .lid{transform:translateY(-34px) scaleY(-.55)}
+.ring{opacity:0;transform:translateY(40px) scale(.6);transition:all 1.1s .7s}.open .ring{opacity:1;transform:translateY(-22px) scale(1.15)}
+.deck{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck>section{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:60px 26px 90px;overflow-y:auto}
+.deck .in{width:100%;margin:auto;background:#fffdf9;color:var(--ink);border-radius:8px;padding:34px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;box-shadow:0 0 0 6px #fffdf9,0 0 0 7px #d8b76a,0 24px 40px #0007;rotate:-1.2deg}
+.deck>section:nth-child(even) .in{rotate:1.2deg}
+#nav{position:absolute;bottom:14px;inset-inline:14px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+#nav button{background:#fffdf9;color:var(--ink);border-color:#d8b76a}
+/* 2) عيد ميلاد: تورتة + لوحة ملصقات */
+.flame{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%;animation:fk .5s infinite alternate}@keyframes fk{to{scale:.85 1.12}}
+.flame.out{animation:none;opacity:0;transition:opacity .3s}
+.board{height:100%;overflow-y:auto;padding:58px 18px 30px;display:flex;flex-direction:column;gap:22px;background-image:radial-gradient(#fff 3px,transparent 4px);background-size:34px 34px}
+.board>section{flex-shrink:0;background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:6px 7px 0 var(--ink);padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;rotate:-2deg;animation:pop .7s cubic-bezier(.2,1.6,.4,1) backwards}
+.board>section:nth-child(even){rotate:2deg}.board>section:nth-child(3n+1){background:var(--sun)}.board>section:nth-child(3n+2){background:#fff}.board>section:nth-child(3n){background:var(--lav)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+/* 3) مولود: كتاب حكاية بصفحات تتقلب */
+.cov{transform-box:fill-box;transform-origin:100% 50%;transition:transform 1.4s cubic-bezier(.5,0,.3,1)}.open .cov{transform:scaleX(-.92) skewY(-4deg)}
+.book{height:100%;padding:56px 14px 76px;perspective:1600px;position:relative}
+.book>section{position:absolute;inset:56px 14px 76px;background:linear-gradient(to left,#e9dfcf,#fffdf8 7%);color:var(--ink);border-radius:6px 18px 18px 6px;box-shadow:0 12px 26px #22307f44;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;overflow-y:auto;transform-origin:right center;transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .5s .4s,visibility 0s;backface-visibility:hidden}
+.book>section>:first-child{margin-top:auto}.book>section>:last-child{margin-bottom:auto}
+.book>section.turned{transform:rotateY(115deg);opacity:0;visibility:hidden;transition:transform .9s,opacity .5s .4s,visibility 0s .9s}
+/* عناصر مشتركة */
+.who{font:700 clamp(36px,11vw,52px)/1.4 var(--head);color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cd div{width:64px;padding:8px 0;border:1.5px solid var(--ac);border-radius:14px;background:#fff;color:var(--ink)}.cd b{display:block;font-size:24px}
+.ph{width:170px;height:170px;border-radius:50%;object-fit:cover;border:5px solid var(--ac);display:grid;place-content:center;font-size:14px;background:var(--cream);color:var(--ink)}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;width:100%;text-align:right}
+input:not([type=checkbox]),select{width:100%;padding:9px 12px;border:1px solid #bdb4d6;border-radius:12px;background:#fff;color:var(--ink)}
+[aria-pressed=true]{background:var(--ink)!important;color:#fff!important}
+#edit{position:absolute;inset:0;z-index:9;background:var(--cream);color:var(--ink);overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+#edit>*{flex-shrink:0}#edit .chk{flex-direction:row;align-items:center;gap:8px}
+.bit{position:absolute;z-index:6;top:-14px;width:9px;height:13px;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+
+<div id="app">
+  <div id="stage" hidden></div>
+  <div id="top" hidden><button type="button" id="back">المكتبة</button><button type="button" id="music">♪ شغّل الموسيقى</button><button type="button" id="custom">تخصيص</button></div>
+  <div id="home"><h1>مكتبة الدعوات</h1><p>اختاري قالب وجرّبيه</p></div>
+  <div id="edit" hidden></div>
+</div>
+
+<script>
+/* ====== تعريف القوالب: قالب جديد = مدخل جديد هنا (وبعدين صف في قاعدة البيانات) ====== */
+const stars=[[40,40],[258,66],[70,236],[240,230],[150,16]].map(([x,y])=>`<path d="M${x} ${y-12}l3 9l9 3l-9 3l-3 9l-3-9l-9-3l9-3z" fill="#FBC94F"/>`).join('');
+const TEMPLATES=[
+{id:'eng-ring',occasion:'خطوبة',name:'خاتم وكروت',about:'علبة خاتم تتفتح، وكروت تتقلب يمين وشمال',layout:'deck',
+ vars:{'--bg':'radial-gradient(circle at 50% 30%,#3a3275,#1F1A3D 75%)','--fg':'#FAF4EC','--cv':'radial-gradient(circle at 50% 40%,#3b3a8f,#1F1A3D 70%)','--cvfg':'#f6e3ad','--ac':'#5b3fb8','--head':"'Aref Ruqaa',serif",'--font':"'Tajawal',sans-serif"},
+ fx:['#FBC94F','#C9B8EF','#fff'],tune:[294,370,440,587,440,370,330,392],
+ kicker:'دعوة خطوبة',hint:'افتح العلبة',fields:[['a','اسم العريس','كريم'],['b','اسم العروسة','سلمى']],title:d=>d.a+' و'+d.b,who:d=>d.a+' & '+d.b,lead:'قلنا «أيوه» وعاوزينكم معانا',
+ venue:'قاعة الياسمين',date:'2027-03-12T19:00',rsvp:['هتفرحوا معانا؟','هنيجي','معتذرين'],giftTitle:'نقوط الفرحة',bye:'مستنيينكم',features:{photos:true,countdown:true,map:true,rsvp:true,companions:true,gift:false,music:true},
+ art:`${stars}<ellipse cx="150" cy="262" rx="100" ry="12" fill="#0006"/><path d="M62 170h176v70a20 20 0 0 1-20 20H82a20 20 0 0 1-20-20z" fill="#5a3fb0"/><ellipse cx="150" cy="172" rx="76" ry="17" fill="#2b1d63"/><g class="ring"><circle cx="150" cy="158" r="34" fill="none" stroke="#e8c46a" stroke-width="11"/><path d="M150 96l20 18l-20 24l-20-24z" fill="#eaf6ff" stroke="#8FA3E8" stroke-width="3"/></g><g class="lid"><path d="M62 172v-30a46 46 0 0 1 46-46h84a46 46 0 0 1 46 46v30z" fill="#7B5BD6"/><path d="M74 166v-24a36 36 0 0 1 36-36h80a36 36 0 0 1 36 36v24" fill="none" stroke="#e8c46a" stroke-width="2"/></g>`},
+{id:'bd-candles',occasion:'عيد ميلاد',name:'طفّي الشمع',about:'الضيف يطفي الشمع، ولوحة ملصقات مرحة',layout:'board',
+ vars:{'--bg':'#8FA3E8','--fg':'#1F1A3D','--cv':'#FBC94F','--cvfg':'#1F1A3D','--ac':'#22307F','--head':"'Lalezar',cursive",'--font':"'Tajawal',sans-serif"},
+ fx:['#FBC94F','#F2705A','#7B5BD6','#fff','#F98A2B'],tune:[262,262,294,262,349,330,262,262],
+ kicker:'دعوة عيد ميلاد',hint:'دوس على الشمع وطفّيه',fields:[['a','اسم صاحب العيد','ليلى'],['b','هيكمل كام سنة','٥']],title:d=>d.a+' بتكمل '+d.b,who:d=>d.a,lead:'تعالوا نطفّي الشمع سوا',
+ venue:'حديقة الفراشات',date:'2027-06-19T17:00',rsvp:['جاي الحفلة؟','أكيد!','مش هقدر'],giftTitle:'هدية لصاحب العيد',bye:'مستنيينكم بالتورتة 🎂',features:{photos:true,countdown:true,map:true,rsvp:true,companions:true,gift:false,music:true},
+ art:`<ellipse cx="150" cy="268" rx="125" ry="14" fill="#fff"/><rect x="50" y="190" width="200" height="74" rx="14" fill="#F2705A"/><path d="M50 204q17 26 34 0q17 26 33 0q17 26 33 0q17 26 34 0q17 26 33 0q17 26 33 0v-8q0-6-10-6H60q-10 0-10 6z" fill="#fff"/><rect x="80" y="134" width="140" height="58" rx="12" fill="#7B5BD6"/><path d="M80 148q17 22 35 0q17 22 35 0q17 22 35 0q17 22 35 0v-6q0-8-10-8H90q-10 0-10 8z" fill="#fff"/>${[105,135,165,195].map((x,i)=>`<rect x="${x-5}" y="94" width="10" height="40" rx="3" fill="${i%2?'#fff':'#22307F'}"/><g class="flame" data-i="${i}"><circle cx="${x}" cy="76" r="18" fill="transparent"/><path d="M${x} 60q14 20 0 30q-14-10 0-30z" fill="#F98A2B"/></g>`).join('')}`},
+{id:'baby-book',occasion:'مولود جديد',name:'كتاب الحكاية',about:'كتاب يتفتح وصفحات تتقلب',layout:'book',
+ vars:{'--bg':'linear-gradient(#cfe0ff,#FAF4EC)','--fg':'#1F1A3D','--cv':'linear-gradient(#22307F,#7B5BD6 80%,#C9B8EF)','--cvfg':'#fff','--ac':'#22307F','--head':"'El Messiri',serif",'--font':"'El Messiri',serif"},
+ fx:['#FBC94F','#8FA3E8','#C9B8EF','#fff'],tune:[523,392,440,349,392,330,349,262],
+ kicker:'استقبال مولود جديد',hint:'افتح الحكاية',fields:[['a','اسم المولود','آدم'],['b','اسم الأب والأم','أحمد ومنى']],title:d=>'حكاية '+d.a,who:d=>d.a,lead:'بفضل الله نوّر بيتنا',
+ venue:'بيت العيلة',date:'2027-04-08T18:00',rsvp:['هتزورونا في السبوع؟','جايين نبارك','معذرين'],giftTitle:'هدية المولود',bye:'ربنا يبارك فيه ويجعله من الصالحين 🤍',features:{photos:true,countdown:false,map:true,rsvp:true,companions:false,gift:false,music:true},
+ art:`${stars}<rect x="66" y="52" width="178" height="220" rx="10" fill="#FAF4EC"/><rect x="60" y="46" width="178" height="220" rx="10" fill="#fffdf8" stroke="#e6dccb"/><g class="cov"><rect x="54" y="40" width="178" height="220" rx="10" fill="#FBC94F"/><rect x="212" y="40" width="10" height="220" fill="#F98A2B"/><path d="M148 88a52 52 0 1 0 24 80a42 42 0 0 1-24-80z" fill="#fff"/><path d="M100 215h84M115 232h54" stroke="#22307F" stroke-width="7" stroke-linecap="round"/></g>`}
+];
+
+/* ====== المحرك ====== */
+const $=id=>document.getElementById(id);
+const el=(t,p,...c)=>{const e=document.createElement(t);Object.assign(e,p||{});e.append(...c);return e};
+let T,D,timer,ac,seq=0,later=[];
+const after=(f,ms)=>later.push(setTimeout(f,ms));
+function open(t){T=t;D={venue:t.venue,date:t.date,photo:'',...Object.fromEntries(t.fields.map(f=>[f[0],f[2]])),features:{...t.features}};$('home').hidden=true;$('stage').hidden=$('top').hidden=false;render(true)}
+function photo(){return D.photo?el('img',{className:'ph',src:D.photo,alt:'الصورة'}):el('div',{className:'ph'},'مكان الصورة')}
+function countdown(){const ms=Math.max(0,new Date(D.date)-Date.now());return el('div',{className:'row cd'},...[[864e5,1e9,'يوم'],[36e5,24,'ساعة'],[6e4,60,'دقيقة']].map(([u,m,l])=>el('div',null,el('b',null,(Math.floor(ms/u)%m).toLocaleString('ar-EG')),l)))}
+function pages(){const F=D.features,d=new Date(D.date),P=[];
+  P.push([el('p',null,T.lead),el('div',{className:'who'},T.who(D)),...(F.photos?[photo()]:[])]);
+  P.push([el('h2',null,'الميعاد'),el('h3',null,isNaN(d)?'':d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})),el('p',null,isNaN(d)?'':'الساعة '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})),...(F.countdown?[countdown()]:[])]);
+  P.push([el('h2',null,'المكان'),el('h3',null,D.venue),...(F.map?[el('a',{className:'b go',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.venue)},'افتح الخريطة')]:[])]);
+  if(F.rsvp){const note=el('p',{role:'status'}),name=el('input',{maxLength:60}),comp=el('select',null,...[0,1,2,3].map(n=>el('option',{value:n},n?n.toLocaleString('ar-EG'):'لوحدي')));let ans=null;
+    const bs=T.rsvp.slice(1).map((t,i)=>el('button',{type:'button',ariaPressed:'false',onclick:()=>{ans=!i;bs.forEach((b,j)=>b.ariaPressed=String(i===j))}},t));
+    P.push([el('h2',null,T.rsvp[0]),el('label',null,'اسمك',name),el('div',{className:'row'},...bs),...(F.companions?[el('label',null,'عدد المرافقين',comp)]:[]),
+      el('button',{type:'button',className:'go',onclick:()=>note.textContent=!name.value.trim()?'اكتب اسمك الأول':ans===null?'اختار ردك':'تمام. دي معاينة، الرد مش بيتحفظ'},'إرسال الرد'),note])}
+  if(F.gift){const num='010XXXXXXXX',n=el('p',{role:'status'});P.push([el('h2',null,T.giftTitle),el('h3',{dir:'ltr'},num),el('p',null,'إنستا باي أو فودافون كاش، أو كاش يوم المناسبة'),el('button',{type:'button',onclick:()=>navigator.clipboard.writeText(num).then(()=>n.textContent='اتنسخ ✓',()=>n.textContent='انسخ الرقم بإيدك')},'نسخ الرقم'),n])}
+  P.push([el('h2',null,T.bye),el('div',{className:'who'},T.who(D)),el('button',{type:'button',onclick:()=>render(true)},'من الأول')]);
+  return P}
+function stopAll(){later.forEach(clearTimeout);later=[];document.querySelectorAll('.bit').forEach(b=>b.remove())}
+function render(withCover){stopAll();const S=$('stage');for(const k in T.vars)S.style.setProperty(k,T.vars[k]);
+  const P=pages(),secs=P.map(c=>el('section',null,...(T.layout==='deck'?[el('div',{className:'in'},...c)]:c)));let body,nav=null;
+  if(T.layout==='board'){body=el('div',{className:'board'},...secs);secs.forEach((s,i)=>s.style.animationDelay=i*.12+'s')}
+  else{body=el('div',{className:T.layout},...secs);let i=0;const count=el('span'),go=n=>{i=Math.max(0,Math.min(secs.length-1,n));
+      if(T.layout==='book')secs.forEach((s,j)=>{s.classList.toggle('turned',j<i);s.style.zIndex=secs.length-j;s.inert=j!==i});
+      else secs[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});mark()},mark=()=>count.textContent=(i+1).toLocaleString('ar-EG')+' / '+secs.length.toLocaleString('ar-EG');
+    nav=el('div',{id:'nav'},el('button',{type:'button',onclick:()=>go(i-1)},'السابق'),count,el('button',{type:'button',onclick:()=>go(i+1)},'التالي'));
+    if(T.layout==='deck')body.onscroll=()=>{i=Math.round(Math.abs(body.scrollLeft)/body.clientWidth);mark()};go(0)}
+  S.replaceChildren(body,...(nav?[nav]:[]));
+  if(withCover)S.append(cover())}
+function cover(){const svg=el('div');svg.innerHTML=`<svg viewBox="0 0 300 300" aria-hidden="true">${T.art}</svg>`;const art=svg.firstChild;
+  const c=el('div',{id:'cover'},el('p',null,T.kicker),el('h1',null,T.title(D)),art);
+  const openIt=()=>{if(c.classList.contains('open'))return;c.classList.add('open');confetti();after(()=>c.classList.add('gone'),2300);after(()=>c.remove(),3300)};
+  if(T.layout==='board'){const blow=f=>{f.classList.add('out');if(!art.querySelector('.flame:not(.out)'))openIt()};art.querySelectorAll('.flame').forEach(f=>f.onclick=()=>blow(f));
+    c.append(el('p',null,T.hint),el('button',{type:'button',onclick:()=>art.querySelectorAll('.flame').forEach(blow)},'طفّي الشمع كله'))}
+  else c.append(el('button',{type:'button',className:'go',onclick:openIt},T.hint));
+  return c}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<40;i++){const p=el('i',{className:'bit'});p.style.cssText=`left:${Math.random()*100}%;background:${T.fx[i%T.fx.length]};--x:${Math.random()*140-70}px;animation-duration:${2.4+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;$('app').append(p);after(()=>p.remove(),6000)}}
+/* موسيقى متولدة في المتصفح، لحن مختلف لكل قالب */
+function music(on){clearInterval(timer);timer=null;if(on){try{ac=ac||new AudioContext();ac.resume();timer=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=T.tune[seq++%T.tune.length];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.7)},T.layout==='board'?330:520)}catch(e){}}
+  $('music').textContent=timer?'♪ وقّف الموسيقى':'♪ شغّل الموسيقى';$('music').hidden=!!D&&!D.features.music}
+function edit(){const E=$('edit'),inp=(label,key,type='text')=>el('label',null,label,el('input',{type,value:D[key],oninput:e=>D[key]=e.target.value}));
+  const names={photos:'الصور',countdown:'العد التنازلي',map:'الخريطة',rsvp:'تأكيد الحضور',companions:'المرافقين',gift:'الهدية',music:'الموسيقى'};
+  E.replaceChildren(el('h2',null,'تخصيص: '+T.name),el('p',null,'للمعاينة بس، ومش بيتحفظ'),...T.fields.map(f=>inp(f[1],f[0])),inp('المكان','venue'),inp('التاريخ والساعة','date','datetime-local'),
+    el('label',null,'صورة',el('input',{type:'file',accept:'image/*',onchange:e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>D.photo=r.result;r.readAsDataURL(f)}})),
+    ...Object.keys(names).map(k=>el('label',{className:'chk'},el('input',{type:'checkbox',checked:D.features[k],onchange:e=>D.features[k]=e.target.checked}),names[k])),
+    el('button',{type:'button',className:'go',onclick:()=>{E.hidden=true;if(!D.features.music)music(false);$('music').hidden=!D.features.music;render(true)}},'شوفي المعاينة'));
+  E.hidden=false}
+$('custom').onclick=edit;
+$('music').onclick=()=>music(!timer);
+$('back').textContent='رجوع';$('back').onclick=()=>{location.href='invitations.html#library'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)music(false)});
+for(const t of TEMPLATES){const b=el('button',{type:'button',className:'pick',onclick:()=>{open(t);$('music').hidden=!t.features.music}},el('b',null,t.occasion+' · '+t.name),el('span',null,t.about));b.style.background=t.vars['--cv'];b.style.color=t.vars['--cvfg'];$('home').append(b)}
+const want=TEMPLATES.find(t=>'#'+t.id===location.hash);if(want){open(want);$('music').hidden=!want.features.music}
+</script>
+
+</body>
+</html>
