@@ -8,8 +8,8 @@ if (!location.pathname.endsWith("invite.html")) {
   const n = document.querySelector("header nav");
   if (n && !document.body.classList.contains("pkg")) {
     const on = sec || "";
-    const items = [["index.html", "الرئيسية", ""], ["invitations.html", "INVITES", "invites"], ["worlds.html", "CARTOON WORLDS", "worlds"], ["video.html", "MOTION", "motion"], ["#contact", "تواصلوا معنا", null]];
-    if (!document.getElementById("contact")) items[4][0] = "index.html#contact";
+    const items = [["index.html", "الرئيسية", ""], ["invitations.html", "INVITES", "invites"], ["video.html", "MOTION", "motion"], ["#contact", "تواصلوا معنا", null]];
+    if (!document.getElementById("contact")) items[3][0] = "index.html#contact";
     if (typeof SB_URL === "string" && SB_URL) items.push(["account.html", "حسابي", null, "acc"]);
     n.replaceChildren(...items.map(([h, t, k, c]) => { const a = document.createElement("a"); a.href = h; a.textContent = t; a.className = c || (k && k === on ? "active" : ""); return a; }));
   }

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<title>البرج المسحور</title>
+<meta name="claude:search" content="دعوة فرح كرتونية من TOON TALE بتطلع فيها لفوق: باب البرج يتفتح، شبابيك بحكاية العروسين، فوانيس بالميعاد، لعبة تعرفوا العروسين قد إيه، وفانوس يطير لتأكيد الحضور. Enchanted tower wedding invitation preview.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Baloo+Bhaijaan+2:wght@500;700&display=swap">
+<style>
+/* المعزوم بيبدأ تحت في الغابة ويطلع لحد شباك الأميرة */
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#1a1238;color-scheme:dark}
+#app{position:relative;height:100%;max-width:460px;margin:0 auto;overflow:hidden;direction:rtl;color:#fff;font:500 16px/1.7 'Baloo Bhaijaan 2',sans-serif;text-align:center}
+button,input{font:inherit;color:inherit}button,a.b{cursor:pointer;border:0;border-radius:40px;padding:10px 24px;background:#ffd27a;color:#3a1f4d;font-weight:700;text-decoration:none;display:inline-block;box-shadow:0 5px 0 #a9742c}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2{font-family:'Aref Ruqaa',serif;text-shadow:0 3px 14px #12082a}h2{font-size:34px;color:#ffe3a3}
+#sky,#scroll{position:absolute;inset:0}
+#sky{background:#1a1238}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 2s ease-in-out infinite alternate}@keyframes tw{to{opacity:.1}}
+.fly{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 12px 3px #ffe27a;animation:fly 7s ease-in-out infinite alternate}@keyframes fly{33%{translate:40px -50px}66%{translate:-30px -20px;opacity:.2}to{translate:20px 40px}}
+#scroll{overflow-y:auto;scrollbar-width:none}
+/* جسم البرج: حجارة في النص وورد متسلق، والسما بتتغير وإنتي طالعة */
+#world{position:relative;background:linear-gradient(#120a33,#3b2373 30%,#a4568e 58%,#f0a071 76%,#3f6a52 90%,#12301f)}
+#world::before{content:"";position:absolute;top:120px;bottom:0;left:50%;width:86%;translate:-50% 0;background:#6e5f86 repeating-linear-gradient(0deg,transparent 0 33px,#4a3d66 33px 36px);background-image:repeating-linear-gradient(0deg,transparent 0 33px,#4a3d66 33px 36px),repeating-linear-gradient(90deg,transparent 0 68px,#4a3d6688 68px 71px);border-radius:40px 40px 0 0;box-shadow:inset 22px 0 30px #0004,inset -22px 0 30px #0004;opacity:.78}
+.vine{position:absolute;top:400px;bottom:0;width:46px;z-index:1;pointer-events:none;background-repeat:repeat-y;background-size:46px 150px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='150'%3E%3Cpath d='M23 0C4 40 42 80 23 150' fill='none' stroke='%232f6b45' stroke-width='5'/%3E%3Cg fill='%2348a06a'%3E%3Cellipse cx='11' cy='38' rx='10' ry='5'/%3E%3Cellipse cx='34' cy='104' rx='10' ry='5'/%3E%3C/g%3E%3Ccircle cx='30' cy='56' r='7' fill='%23ff9ec4'/%3E%3Ccircle cx='14' cy='122' r='6' fill='%23d9b3ff'/%3E%3C/svg%3E")}
+section{min-height:max(100%,640px);min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:64px 34px;position:relative;z-index:2}
+section>*{opacity:0;scale:.6;transition:opacity .7s,scale .7s cubic-bezier(.2,1.6,.4,1)}section.in>*{opacity:1;scale:1}
+.arch{width:min(70vw,280px);aspect-ratio:2/2.9;border-radius:160px 160px 14px 14px;overflow:hidden;border:10px solid #b79ad6;box-shadow:0 0 50px #ffd27a,0 0 0 5px #4a3d66;flex-shrink:0}
+.arch img{width:100%;height:100%;object-fit:cover}
+.name{font-size:clamp(36px,11vw,52px);line-height:1.4}
+/* شبابيك الحكاية */
+.wins{display:flex;flex-direction:column;gap:18px;align-items:center;width:100%}
+.win{position:relative;width:250px;height:126px;background:#2b1b47;border:6px solid #b79ad6;border-radius:60px 60px 10px 10px;box-shadow:none;padding:0;overflow:hidden;color:#fff;perspective:600px}
+.win .in2{display:flex;align-items:center;gap:10px;padding:10px;height:100%;background:#ffd27a2e;text-align:right;font-size:13px;line-height:1.45}.win img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #ffd27a}.win b{display:block;font-size:17px;color:#ffe3a3}
+.win i{position:absolute;top:0;bottom:0;width:50%;background:#8a5530 repeating-linear-gradient(90deg,transparent 0 20px,#5e3719 20px 23px);transition:transform 1s cubic-bezier(.5,-.2,.3,1.3);font-style:normal}
+.win i:nth-of-type(1){left:0;transform-origin:left}.win i:nth-of-type(2){right:0;transform-origin:right}
+.win.open i:nth-of-type(1){transform:rotateY(-112deg)}.win.open i:nth-of-type(2){transform:rotateY(112deg)}
+.win em{position:absolute;inset:0;display:grid;place-content:center;font-style:normal;font-size:30px;text-shadow:0 2px 6px #000;z-index:2;transition:opacity .3s}.win.open em{opacity:0}
+/* الفوانيس */
+.lans{display:flex;gap:16px;justify-content:center;direction:rtl}
+.lan{position:relative;width:88px;height:118px;border-radius:44% 44% 30% 30%;background:#6b5a7d;border:0;box-shadow:none;color:#fff;padding:6px;line-height:1.3;animation:sway 3s ease-in-out infinite alternate;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .5s,box-shadow .5s}
+.lan:nth-child(2){animation-delay:-1.5s}@keyframes sway{from{rotate:-5deg}to{rotate:5deg}}
+.lan::before,.lan::after{content:"";position:absolute;left:25%;right:25%;height:8px;background:#a9742c;border-radius:4px}.lan::before{top:-4px}.lan::after{bottom:-4px}
+.lan.lit{background:radial-gradient(#fff6cf,#ffb347);box-shadow:0 0 40px 8px #ffb34799;color:#4a1f3d}.lan b{font-size:22px}
+.count{display:flex;gap:8px}.count div{width:70px;border-radius:40% 40% 26% 26%;padding:10px 0;background:radial-gradient(#fff3c4,#ffad4d);color:#4a1f3d;box-shadow:0 0 22px #ffb34788;line-height:1.3;animation:sway 3s ease-in-out infinite alternate}.count div:nth-child(even){animation-delay:-1.5s}.count b{display:block;font-size:22px}.count span{font-size:12px}
+/* لوحة خشب معلقة: الخريطة والبرنامج واللعبة */
+.wood{position:relative;width:100%;max-width:310px;background:#8a5530 repeating-linear-gradient(0deg,transparent 0 44px,#6d3f1f 44px 46px);border:4px solid #5e3719;border-radius:18px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 16px 30px #0007}
+.wood::before,.wood::after{content:"";position:absolute;top:-54px;width:4px;height:54px;background:#e3c38a}.wood::before{left:40px}.wood::after{right:40px}
+.wood button{width:100%;background:#fff1d0}.wood .ok{background:#8ee39a}.wood .no{background:#ff9a8b}
+#prog{list-style:none;width:100%}#prog li{display:flex;gap:10px;padding:8px 0;border-bottom:2px dotted #ffe3a3}#prog b{color:#ffe3a3;min-width:52px}
+/* فانوس الرد */
+#sky-lan{width:110px;height:140px;border-radius:44% 44% 28% 28%;background:radial-gradient(#fff6cf,#ffa23d);box-shadow:0 0 50px 10px #ffb34799;color:#4a1f3d;display:grid;place-content:center;font-weight:700;padding:8px;overflow:hidden;transition:transform 3.5s ease-in,opacity 3.5s}
+#sky-lan.away{transform:translateY(-520px) scale(.3);opacity:0!important}
+form{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:300px}
+form input{width:100%;padding:11px;border-radius:30px;border:2px solid #ffd27a;background:#1a123899;text-align:center}
+.two{display:flex;gap:10px}.two button{background:#1a123899;color:#fff;box-shadow:none;border:2px solid #ffd27a}.two [aria-pressed=true]{background:#ffd27a;color:#3a1f4d}
+#wishes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#wishes span{background:radial-gradient(#fff6cf,#ffa23d);color:#4a1f3d;border-radius:40% 40% 28% 28%;padding:16px;box-shadow:0 0 22px #ffb34788;animation:sway 3s ease-in-out infinite alternate;max-width:150px;overflow-wrap:anywhere}
+/* سلة الهدية */
+#basket{background:none;box-shadow:none;padding:0;width:180px}#rope{width:5px;height:20px;background:#e3c38a;transition:height 1.4s cubic-bezier(.4,1.6,.6,1);margin-bottom:-18px}#rope.down{height:110px}
+#cover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#3b2373,#a4568e 55%,#1f4a33);transition:opacity 1s,visibility 0s 1s,scale 1.4s}
+#cover.gone{opacity:0;visibility:hidden;scale:1.8}
+#door{position:relative;width:230px;height:320px;padding:0;border:12px solid #b79ad6;border-bottom:0;border-radius:130px 130px 0 0;background:radial-gradient(#fff6cf,#ffb347);box-shadow:0 0 0 5px #4a3d66;perspective:900px;overflow:hidden}
+#door i{position:absolute;top:0;bottom:0;width:50%;background:#8a5530 repeating-linear-gradient(90deg,transparent 0 26px,#5e3719 26px 29px);transition:transform 1.5s cubic-bezier(.6,0,.3,1)}
+#door i:nth-of-type(1){left:0;transform-origin:left;border-right:2px solid #3d220e}#door i:nth-of-type(2){right:0;transform-origin:right}
+#door.open i:nth-of-type(1){transform:rotateY(-105deg)}#door.open i:nth-of-type(2){transform:rotateY(105deg)}
+#music{position:absolute;z-index:6;top:10px;left:10px;padding:5px 16px;font-size:14px}
+.spark{position:absolute;z-index:6;pointer-events:none;width:9px;height:9px;border-radius:50%;animation:burst 1.3s ease-out forwards}@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+
+<div id="app">
+ <div id="sky"></div>
+ <div id="scroll"><div id="world">
+  <div class="vine" style="left:2px"></div><div class="vine" style="right:2px"></div>
+  <!-- الترتيب من فوق لتحت؛ المعزوم بيبدأ من آخر قسم ويطلع -->
+  <section id="top"><h2>وصلتوا لشباك الأميرة</h2><div class="arch"><img src="tower.jpg" alt="العروسين"></div><h1 class="name">كريم &amp; سلمى</h1><p>مستنيينكم 🤍</p><button type="button" id="again">من الأول</button></section>
+  <section><h2>سلة الهدية</h2><p>وجودكم أحلى هدية. ولو حابين، دوسوا على السلة</p><div id="rope"></div>
+   <button type="button" id="basket" aria-label="نزّل سلة الهدية"><svg viewBox="0 0 180 110"><path d="M30 34Q90 -16 150 34" fill="none" stroke="#e3c38a" stroke-width="7"/><path d="M14 36h152l-18 68H32z" fill="#c98a45"/><path d="M24 56h132M30 78h120M55 36l6 68M90 36v68M125 36l-6 68" stroke="#8a5530" stroke-width="4"/></svg></button>
+   <div class="wood" id="gift" hidden><b>رقم العروسين</b><span dir="ltr">010XXXXXXXX</span><span>إنستا باي أو فودافون كاش، أو كاش يوم الفرح</span></div></section>
+  <section><h2>فوانيس الأمنيات</h2><div id="wishes"><span>ألف مبروك 🤍</span></div><form id="wf"><input id="wt" placeholder="اكتبوا أمنية" aria-label="أمنية" maxlength="50"><button type="submit">نوّروا فانوس</button></form></section>
+  <section><h2>طيّروا ردكم</h2><div id="sky-lan">فانوسكم</div><form id="rsvp"><input id="gn" placeholder="اسمكم" aria-label="اسمكم" maxlength="30"><div class="two"><button type="button" id="yes" aria-pressed="false">هنحضر</button><button type="button" id="no" aria-pressed="false">معتذرين</button></div><input id="comp" type="number" min="0" max="3" placeholder="عدد المرافقين" aria-label="عدد المرافقين"><button type="submit">طيّروا الفانوس</button><p id="rn" role="status"></p></form></section>
+  <section><h2>تعرفوا العروسين قد إيه؟</h2><div class="wood" id="game"></div></section>
+  <section><h2>برنامج الليلة</h2><div class="wood"><ol id="prog"><li><b>٨:٠٠</b>استقبال المعازيم</li><li><b>٨:٣٠</b>كتب الكتاب</li><li><b>٩:٣٠</b>الزفة</li><li><b>١٠:٣٠</b>العشا</li></ol></div></section>
+  <section><h2>الطريق للقصر</h2><div class="wood"><h2>قاعة اللؤلؤة</h2><p>كورنيش النيل، القاهرة</p><a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%D9%83%D9%88%D8%B1%D9%86%D9%8A%D8%B4%20%D8%A7%D9%84%D9%86%D9%8A%D9%84">افتحوا الخريطة</a></div></section>
+  <section><h2>نوّروا الفوانيس</h2><p id="dhint">دوسوا على التلات فوانيس تعرفوا الميعاد</p><div class="lans"><button type="button" class="lan" data-v="١٧|اليوم">؟</button><button type="button" class="lan" data-v="يونيو|الشهر">؟</button><button type="button" class="lan" data-v="٢٠٢٧|السنة">؟</button></div><p id="when" hidden>الخميس، الساعة ٨ مساءً</p><div class="count" id="count"></div></section>
+  <section><h2>حكايتنا</h2><p>افتحوا الشبابيك</p><div class="wins" id="wins"></div></section>
+  <section id="base"><p>أهلًا بيكم في حكايتنا</p><h1 class="name">كريم &amp; سلمى</h1><h2>اطلعوا لفوق ⬆</h2></section>
+ </div></div>
+ <button type="button" id="music" hidden>♪ الموسيقى</button>
+ <div id="cover"><p>دعوة من البرج المسحور</p><h1 class="name">كريم و سلمى</h1><button type="button" id="door" aria-label="افتح باب البرج"><i></i><i></i></button><p>خبّطوا على الباب</p></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),el=(t,p,...c)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...c);return e},rnd=(a,b)=>a+Math.random()*(b-a),S=$('scroll');
+for(let i=0;i<60;i++){const s=el('i',{className:'star'});s.style.cssText=`left:${rnd(0,100)}%;top:${rnd(0,100)}%;animation-delay:-${rnd(0,2)}s`;$('sky').append(s)}
+for(let i=0;i<14;i++){const f=el('i',{className:'fly'});f.style.cssText=`left:${rnd(4,96)}%;top:${rnd(10,90)}%;animation-delay:-${rnd(0,7)}s;z-index:3;pointer-events:none`;$('app').append(f)}
+function burst(node){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const a=$('app').getBoundingClientRect(),r=node.getBoundingClientRect(),C=['#ffd27a','#ff9ec4','#d9b3ff','#fff'];for(let i=0;i<22;i++){const c=el('i',{className:'spark'}),g=i/22*6.28;c.style.cssText=`background:${C[i%4]};left:${r.left-a.left+r.width/2}px;top:${r.top-a.top+r.height/2}px;--x:${Math.cos(g)*rnd(60,170)}px;--y:${Math.sin(g)*rnd(60,170)}px`;$('app').append(c);setTimeout(()=>c.remove(),1400)}}
+/* شبابيك */
+[['أول مقابلة','مارس ٢٠٢٤','يوم عادي بقى بداية حكايتنا'],['الخطوبة','يناير ٢٠٢٦','قلنا أيوه وسط أهلنا'],['كتب الكتاب','أبريل ٢٠٢٧','وبقينا واحد']].forEach(([t,d,x],i)=>{const w=el('button',{type:'button',className:'win'},el('div',{className:'in2'},el('img',{src:'tower'+(i+1)+'.jpg',alt:t}),el('div',null,el('b',{textContent:t}),el('div',{textContent:d}),el('div',{textContent:x}))),el('i'),el('i'),el('em',{textContent:['١','٢','٣'][i]}));w.onclick=()=>{if(!w.classList.contains('open')){w.classList.add('open');burst(w)}};$('wins').append(w)});
+/* فوانيس الميعاد */
+document.querySelectorAll('.lan').forEach(l=>l.onclick=()=>{if(l.classList.contains('lit'))return;const [v,k]=l.dataset.v.split('|');l.classList.add('lit');l.replaceChildren(el('b',{textContent:v}),el('small',{textContent:k}));burst(l);if(document.querySelectorAll('.lan.lit').length===3){$('when').hidden=false;$('dhint').textContent='مستنيينكم في اليوم ده'}});
+function tick(){const ms=Math.max(0,new Date('2027-06-17T20:00')-Date.now());$('count').replaceChildren(...[[864e5,1e9,'يوم'],[36e5,24,'ساعة'],[6e4,60,'دقيقة'],[1e3,60,'ثانية']].map(([u,m,l])=>el('div',null,el('b',{textContent:(Math.floor(ms/u)%m).toLocaleString('ar-EG')}),el('span',{textContent:l}))))}
+tick();setInterval(tick,1000);
+/* اللعبة */
+const Q=[['اتقابلوا أول مرة إمتى؟',['مارس ٢٠٢٤','يناير ٢٠٢٥','الصيف اللي فات'],0],['مين فيهم بيتأخر دايمًا؟',['كريم','سلمى','الاتنين'],1],['أكلتهم المفضلة؟',['بيتزا','كشري','سوشي'],1]];
+let qi=0,score=0;
+function game(){const G=$('game');if(qi>=Q.length){G.replaceChildren(el('h2',{textContent:score.toLocaleString('ar-EG')+' من ٣'}),el('p',{textContent:score===3?'إنتوا من العيلة أكيد! 🏆':score?'مش بطّال.. قرّبوا منهم أكتر':'لازم تيجوا الفرح وتتعرفوا عليهم 😄'}),el('button',{type:'button',textContent:'العبوا تاني',onclick:()=>{qi=score=0;game()}}));burst(G);return}
+ const [q,o,a]=Q[qi];let done=false;const bs=o.map((t,i)=>el('button',{type:'button',textContent:t,onclick:()=>{if(done)return;done=true;bs[a].className='ok';if(i===a){score++;burst(bs[i])}else bs[i].className='no';setTimeout(()=>{qi++;game()},1100)}}));
+ G.replaceChildren(el('b',{textContent:q}),...bs)}
+game();
+/* الرد والأمنيات والهدية */
+let ans=null;const pick=v=>{ans=v;$('yes').ariaPressed=String(v);$('no').ariaPressed=String(!v);$('comp').hidden=!v};$('yes').onclick=()=>pick(true);$('no').onclick=()=>pick(false);
+$('gn').oninput=()=>$('sky-lan').textContent=$('gn').value||'فانوسكم';
+$('rsvp').onsubmit=e=>{e.preventDefault();if(!$('gn').value.trim())return $('rn').textContent='اكتبوا اسمكم الأول';if(ans===null)return $('rn').textContent='اختاروا: هنحضر ولا معتذرين';$('rn').textContent='فانوسكم طار ✨ (معاينة، الرد مش بيتحفظ)';$('sky-lan').classList.add('away');setTimeout(()=>$('sky-lan').classList.remove('away'),4500)};
+$('wf').onsubmit=e=>{e.preventDefault();const v=$('wt').value.trim();if(!v)return;const s=el('span',{textContent:v});$('wishes').append(s);burst(s);$('wt').value=''};
+$('basket').onclick=()=>{$('rope').classList.add('down');setTimeout(()=>{$('gift').hidden=false;burst($('basket'))},1200)};
+/* موسيقى أصلية متولدة */
+let ac,timer,n=0;const SEQ=[330,415,494,659,494,415,370,466,554,466,415,330];
+function music(on){clearInterval(timer);timer=null;if(on){try{ac=ac||new AudioContext();ac.resume();timer=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=SEQ[n++%SEQ.length];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.9)},400)}catch(e){}}$('music').textContent=timer?'♪ وقّف':'♪ شغّل'}
+$('music').onclick=()=>music(!timer);document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)music(false)});
+const bottom=()=>S.scrollTop=S.scrollHeight;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{root:S,threshold:.2});
+$('door').onclick=()=>{const d=$('door');if(d.classList.contains('open'))return;d.classList.add('open');music(true);burst(d);setTimeout(()=>{bottom();$('cover').classList.add('gone');$('music').hidden=false;document.querySelectorAll('section').forEach(s=>io.observe(s))},1600)};
+$('again').onclick=()=>{music(false);$('music').hidden=true;bottom();$('door').classList.remove('open');$('cover').classList.remove('gone')};
+bottom();
+</script>
+
+<a href="invitations.html#library" style="position:fixed;top:10px;right:10px;z-index:99;background:#fffaf0e6;color:#1F1A3D;border-radius:30px;padding:6px 14px;font:700 14px sans-serif;text-decoration:none">رجوع</a>
+</body>
+</html>
