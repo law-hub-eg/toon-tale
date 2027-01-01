@@ -9,7 +9,7 @@ const say = t => { const m = $("msg"); m.textContent = t; // الرسالة ثا
   m.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99;margin:0;padding:12px;border-radius:14px;text-align:center;background:#19182D;color:#FFD65A"; m.style.pointerEvents = "none"; m.hidden = !t; clearTimeout(say.t); if (t !== "...") say.t = setTimeout(() => m.hidden = true, 6000); };
 const ERRORS = { "no confirmed payment": "لسه مفيش دفع متأكد. استخدمي زرار تأكيد الدفع.",
   "row-level security": "مش مسموح بالعملية دي للحساب ده.", "event needs a paid": "لازم الطلب يكون مدفوع الأول.",
-  "Invalid login credentials": "الإيميل أو الباسورد غلط.", "order is locked": "الطلب اتقفل ومينفعش يتعدل.", "not allowed": "العملية دي مش مسموحة.",
+  "Invalid login credentials": "الإيميل أو الباسورد غلط.", "already registered": "الحساب ده موجود. دوسي «عندي حساب».", "order is locked": "الطلب اتقفل ومينفعش يتعدل.", "not allowed": "العملية دي مش مسموحة.",
   "already has partner": "فيه شريك داخل بالفعل. الدعوة لشخصين بس.", "two members": "فيه شريك داخل بالفعل. الدعوة لشخصين بس.", "invalid invite": "الكود غلط أو خلص وقته أو مش على نفس الإيميل/الرقم." };
 const arabic = m => Object.entries(ERRORS).find(([k]) => m.includes(k))?.[1] || m;
 const guard = f => async e => { e?.preventDefault(); say("..."); try { await f(e); say("تم ✓"); } catch (x) { say("حصل خطأ: " + arabic(x.message)); } };
@@ -47,16 +47,32 @@ async function auth(render) {
       return render(user).catch(x => say(x.message));
     }
     let draft; try { draft = JSON.parse(localStorage.getItem("toonDraft")); } catch (x) {}
-    const [n, name] = input("الاسم (للحساب الجديد)", draft?.name), [m, mail] = input("الإيميل أو رقم الموبايل", draft?.phone || ""), [p, pass] = input("الباسورد (8 حروف على الأقل)", "", "password");
-    $("app").replaceChildren(card(el("h2", "", "الدخول"), ...(draft?.auto ? [el("p", "", "بياناتك اتحفظت. ادخلي أو اعملي حساب بالإيميل أو رقم الموبايل، والطلب هيتسجل لوحده.")] : []), n, m, p,
-      button("نسيت الباسورد", async () => { if (!mail.value) throw new Error("اكتبي الإيميل");
-        if (asPhone(mail.value)) throw new Error("حساب الموبايل: كلمينا على واتساب 01114572182 لتغيير الباسورد");
-        q(await db.auth.resetPasswordForEmail(mail.value.trim(), { redirectTo: location.href.split(/[?#]/)[0] })); alert("لو الإيميل مسجل هيوصلك رابط"); }, "btn alt"), " ",
-      button("دخول", async () => { q(await db.auth.signInWithPassword({ email: asEmail(mail.value), password: pass.value })); draw(); }), " ",
-      button("حساب جديد", async () => { if (pass.value.length < 8) throw new Error("الباسورد قصيرة");
-        const made = q(await db.auth.signUp({ email: asEmail(mail.value), password: pass.value, options: { data: { full_name: name.value, phone: asPhone(mail.value) }, emailRedirectTo: location.href.split(/[?#]/)[0] } }));
-        if (made?.session) return draw();
-        alert(asPhone(mail.value) ? "الدخول برقم الموبايل لسه مش متفعل. استخدمي الإيميل." : "افتحي إيميلك لتأكيد الحساب ثم سجلي الدخول"); }, "btn alt")));
+    // اللي عمل حساب قبل كده على الجهاز ده يشوف "دخول"، والجديد يشوف "حساب جديد"
+    let known; try { known = localStorage.getItem("ttHasAccount"); } catch (x) {}
+    const remember = () => { try { localStorage.setItem("ttHasAccount", "1"); } catch (x) {} };
+    const back = location.href.split(/[?#]/)[0];
+    const [n, name] = input("الاسم", draft?.name), [m, mail] = input("الإيميل أو رقم الموبايل", draft?.phone || ""), [p, pass] = input("الباسورد", "", "password");
+    const box = el("div"), tabs = el("div", "actions"); tabs.style.cssText = "justify-content:center;margin:0 0 8px";
+    const show = isNew => {
+      const tab = (t, on) => { const b = el("button", on === isNew ? "btn" : "btn alt", t); b.type = "button"; b.onclick = () => { say(""); show(on); }; return b; };
+      tabs.replaceChildren(tab("حساب جديد", true), tab("عندي حساب", false));
+      p.firstChild.textContent = isNew ? "اختاري باسورد (8 حروف على الأقل)" : "الباسورد";
+      pass.autocomplete = isNew ? "new-password" : "current-password";
+      const actions = el("div", "actions"); actions.style.justifyContent = "center";
+      if (isNew) actions.append(button("اعملي الحساب", async () => {
+        if (!mail.value.trim()) throw new Error("اكتبي الإيميل أو رقم الموبايل");
+        if (pass.value.length < 8) throw new Error("الباسورد قصيرة");
+        const made = q(await db.auth.signUp({ email: asEmail(mail.value), password: pass.value, options: { data: { full_name: name.value, phone: asPhone(mail.value) }, emailRedirectTo: back } }));
+        if (made?.session) { remember(); return draw(); }
+        alert(asPhone(mail.value) ? "الدخول برقم الموبايل لسه مش متفعل. استخدمي الإيميل." : "افتحي إيميلك لتأكيد الحساب ثم سجلي الدخول"); remember(); show(false); }));
+      else actions.append(button("دخول", async () => { q(await db.auth.signInWithPassword({ email: asEmail(mail.value), password: pass.value })); remember(); draw(); }),
+        button("نسيت الباسورد", async () => { if (!mail.value) throw new Error("اكتبي الإيميل");
+          if (asPhone(mail.value)) throw new Error("حساب الموبايل: كلمينا على واتساب 01114572182 لتغيير الباسورد");
+          q(await db.auth.resetPasswordForEmail(mail.value.trim(), { redirectTo: back })); alert("لو الإيميل مسجل هيوصلك رابط"); }, "btn alt"));
+      box.replaceChildren(...(isNew ? [n] : []), m, p, actions);
+    };
+    $("app").replaceChildren(card(tabs, ...(draft?.auto ? [el("p", "", "بياناتك اتحفظت. اعملي حساب أو ادخلي، والطلب هيتسجل لوحده.")] : []), box));
+    show(!known);
   };
   draw();
   db.auth.onAuthStateChange?.(async event => {
