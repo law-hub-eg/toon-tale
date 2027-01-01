@@ -5,12 +5,38 @@ auth(async function render(user) {
   const updates = q(await db.from("order_updates").select("*").order("created_at"));
   const [orders, links, settings, profile] = await Promise.all([
     db.from("orders").select("*,payments(status,created_at)").eq("customer_id", user.id).order("created_at", { ascending: false }).then(q),
-    db.from("template_packages").select("invitation_templates(id,name,code),packages(id,name,price,photo_limit)").then(q),
+    db.from("template_packages").select("invitation_templates(id,name,code),packages(id,name,price,photo_limit,published)").then(q),
     db.from("settings").select("key,value").then(q),
     db.from("profiles").select("*").eq("id", user.id).maybeSingle().then(q)]);
   const animPacks = q(await db.from("packages").select("id,name,price").eq("service", "animation").eq("published", true));
+  let auto; try { auto = JSON.parse(localStorage.getItem("toonDraft")); } catch (x) {}
+  if (auto?.auto && !ORDERS_PAUSED) {
+    auto.auto = false; localStorage.setItem("toonDraft", JSON.stringify(auto)); // مرة واحدة بس
+    try {
+      q(await db.from("profiles").upsert({ id: user.id, full_name: auto.name || profile?.full_name, phone: auto.phone || profile?.phone }));
+      let row;
+      if (auto.service === "animation") {
+        const price = { 1: 1000, 2: 2000, 3: 2700, 4: 3600, 5: 4200 }[auto.minutes];
+        row = { service: "animation", package_id: animPacks.find(p => +p.price === price)?.id || null,
+          details: { names: auto.names, date: "", story: auto.story, kind: auto.kind, moments: auto.moments, minutes: auto.minutes } };
+      } else {
+        const sorted = links.filter(x => x.invitation_templates && x.packages && x.packages.published !== false).sort((a, b) => a.packages.price - b.packages.price);
+        const x = sorted[auto.plan === "700" ? sorted.length - 1 : 0]; if (!x) throw new Error("مفيش قالب متاح");
+        row = { service: "invitation_template", template_id: x.invitation_templates.id, package_id: x.packages.id,
+          details: { names: auto.names, date: String(auto.date || "").slice(0, 10), time: auto.time || "", venue: auto.venue, story: auto.story, occasion: auto.occasion } };
+      }
+      const made = q(await db.from("orders").insert(row).select("id").single()); localStorage.removeItem("toonDraft");
+      localStorage.removeItem("toonForm:invitations"); localStorage.removeItem("toonForm:video");
+      let sent = 0; const pics = await ttPhotos.get();
+      for (const [i, img] of pics.entries()) { const r = await db.storage.from("order-files").upload(`${user.id}/${made.id}/${i + 1}`, img, { contentType: img.type }); if (!r.error) sent++; }
+      await ttPhotos.clear();
+      await render(user); $("app").prepend(card(el("h2", "", "طلبك اتسجل ✨"), el("p", "", pics.length ? `اترفع ${sent} من ${pics.length} صور.` : "لو عندك صور، ارفعيها من «رفع الصور» تحت طلبك."))); return;
+    } catch (x) { say("الطلب لسه متسجلش: " + arabic(x.message)); }
+  }
+  try { localStorage.setItem("toonMe", JSON.stringify({ name: profile?.full_name || auto?.name || "", phone: profile?.phone || auto?.phone || "" })); } catch (x) {}
+  const events = orders.length ? q(await db.from("events").select("order_id,public_token,is_active,design").in("order_id", orders.map(o => o.id))) : [];
   const pay = settings.find(s => s.key === "payment_info")?.value;
-  const [n, name] = input("الاسم", profile?.full_name), [ph, phone] = input("الموبايل", profile?.phone, "tel");
+  const [n, name] = input("الاسم", profile?.full_name), [ph, phone] = input("الموبايل", profile?.phone || user.user_metadata?.phone, "tel");
   const me = card(el("h2", "", "بياناتي"), n, ph, button("حفظ", async () =>
     q(await db.from("profiles").upsert({ id: user.id, full_name: name.value, phone: phone.value }))));
 
@@ -22,19 +48,19 @@ auth(async function render(user) {
   const [cu, level] = select("مستوى التصميم المخصوص", custom.map(p => [p.id, `${p.name} - ${p.price} ج.م`]));
   const [ap, anim] = select("باقة الفيديو", [["", "محتاج عرض سعر"], ...animPacks.map(p => [p.id, `${p.name} - ${p.price ?? "عرض سعر"}`])]);
   const [du, dur] = select("مدة الفيديو (دقائق)", [1, 2, 3, 4, 5].map(x => [x, x]));
-  const [nm, names] = input("الأسماء"), [dt, date] = input("تاريخ المناسبة", "", "date"), [vn, venue] = input("المكان"), [st, story] = input("القصة أو الملاحظات", "", "area");
+  const [nm, names] = input("الأسماء"), [dt, date] = input("تاريخ المناسبة", "", "date"), [vn, venue] = input("المكان"), [tm, time] = input("الساعة", "", "time"), [st, story] = input("القصة أو الملاحظات", "", "area");
   const extra = detailInputs({}, ["kind", "moments", "order", "music"]);
   const toggle = () => { const a = service.value === "animation"; extra.forEach(x => x.l.hidden = !a); co.hidden = service.value !== "invitation_template"; cu.hidden = service.value !== "invitation_custom"; vn.hidden = a; ap.hidden = du.hidden = !a; };
   service.onchange = toggle; toggle();
-  const form = card(el("h2", "", "طلب جديد"), sv, co, cu, ap, du, nm, dt, vn, st, ...extra.map(x => x.l), button("إرسال الطلب", async () => {
+  const form = card(el("h2", "", "طلب جديد"), sv, co, cu, ap, du, nm, dt, tm, vn, st, ...extra.map(x => x.l), button("إرسال الطلب", async () => {
     if (!names.value.trim()) throw new Error("اكتبي الأسماء");
-    const row = { service: service.value, details: { names: names.value, date: date.value, story: story.value } };
+    const row = { service: service.value, details: { names: names.value, date: date.value, time: time.value, story: story.value } };
     if (row.service === "animation") { row.package_id = anim.value || null; row.details = readDetails(row.details, extra); row.details.minutes = +dur.value; }
     else if (row.service === "invitation_custom") { row.package_id = level.value; row.details.venue = venue.value; }
     else { const x = opts[combo.value]; if (!x) throw new Error("مفيش قالب متاح");
       row.template_id = x.invitation_templates.id; row.package_id = x.packages.id; row.details.venue = venue.value; }
     if (draft?.world) Object.assign(row.details, { world: draft.world, world_slug: draft.world_slug, occasion: draft.occasion, product: draft.product });
-    q(await db.from("orders").insert(row)); try { localStorage.removeItem("toonDraft"); } catch (x) {} await render(user);
+    q(await db.from("orders").insert(row)); try { localStorage.removeItem("toonDraft"); localStorage.removeItem("toonNew"); } catch (x) {} await render(user);
     $("app").prepend(el("p", "", "طلبك وصل ✨"));
   }));
 
@@ -62,6 +88,15 @@ auth(async function render(user) {
       }));
     }
     updates.filter(u => u.order_id === o.id).forEach(u => c.append(el("p", "", `${new Date(u.created_at).toLocaleDateString("ar-EG")}: ${u.message}`)));
+    const info = Object.entries(o.details).filter(([k, v]) => v && !["world_slug"].includes(k)).map(([k, v]) => `${FIELDS[k] || k}: ${v}`);
+    const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => el("p", "", t))); c.append(more);
+    const ev = events.find(e => e.order_id === o.id);
+    if (ev?.is_active) {
+      const t = ev.design?.tpl || "invite";
+      const url = new URL((/^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`) + ev.public_token, location.href).href;
+      const open = link("افتحي دعوتك", url); open.target = "_blank";
+      c.append(open, " ", button("نسخ لينك الدعوة", () => navigator.clipboard.writeText(url), "btn alt"), " ", link("مناسبتي (الردود والمحتوى)", "couple.html", "btn alt"));
+    }
     if (o.delivery_url?.startsWith("https://")) { const d = link("مشاهدة الشغل", o.delivery_url); d.target = "_blank"; d.rel = "noopener"; c.append(d); }
     if (o.status === "awaiting_review") {
       const [l, t] = input(`ملاحظات التعديل (استخدمتي ${o.revisions_used || 0} من 2)`, "", "area");
@@ -84,5 +119,13 @@ auth(async function render(user) {
     return c;
   });
   const pausedNote = card(el("h2", "", "قيد التجهيز"), el("p", "", "استقبال الطلبات الجديدة والدفع متوقف مؤقتًا لحد ما نخلص التجهيز. للاستفسار كلمينا على واتساب 01114572182."));
-  $("app").replaceChildren(me, paused ? pausedNote : form, el("h2", "", "طلباتي"), ...(list.length ? list : [el("p", "", "مفيش طلبات لسه.")]));
+  [sv, nm, dt, tm, vn, st].forEach((l, i) => { const f = l.querySelector("input,select,textarea"); f.name = ["service", "names", "date", "time", "venue", "story"][i]; });
+  if (!draft) ttKeep(form, "toonNew"); toggle();
+  // أقسام الحساب
+  const panes = { orders: [...(list.length ? list : [el("p", "", "مفيش طلبات لسه.")])], new: [paused ? pausedNote : form], me: [me] };
+  const tabs = el("div", "actions"), body = el("div");
+  const show = k => { render.tab = k; body.replaceChildren(...panes[k]); [...tabs.children].forEach(b => b.className = b.dataset.k === k ? "btn" : "btn alt"); };
+  [["orders", `طلباتي (${list.length})`], ["new", "طلب جديد"], ["me", "بياناتي"]].forEach(([k, t]) => { const b = el("button", "btn alt", t); b.type = "button"; b.dataset.k = k; b.onclick = () => show(k); tabs.append(b); });
+  $("app").replaceChildren(tabs, body);
+  show(draft ? "new" : render.tab || (list.length ? "orders" : "new"));
 });

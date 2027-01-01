@@ -4,9 +4,19 @@ auth(async function render() {
   if (!q(await db.rpc("am_i_admin"))) { $("app").textContent = "الحساب ده مش إدارة."; return; }
   const redraw = () => render();
   const tabs = el("div", "actions");
-  [["orders", "الطلبات"], ["packages", "الباقات والأسعار"], ["templates", "القوالب"], ["worlds", "العوالم"], ["customers", "العملاء"], ["content", "المحتوى"], ["pages", "الصفحات والصور"], ["settings", "الإعدادات"]]
+  [["orders", "الطلبات"], ["reports", "التقارير"], ["packages", "الباقات والأسعار"], ["templates", "القوالب"], ["worlds", "العوالم"], ["customers", "العملاء"], ["content", "المحتوى"], ["pages", "الصفحات والصور"], ["settings", "الإعدادات"]]
     .forEach(([k, t]) => tabs.append(button(t, async () => { tab = k; await redraw(); }, k === tab ? "btn" : "btn alt")));
   const views = {
+    async reports() {
+      const orders = q(await db.from("orders").select("*,payments(status)"));
+      const paid = o => o.payments.some(p => p.status === "confirmed") || ["paid", "in_progress", "awaiting_review", "needs_changes", "ready", "completed"].includes(o.status);
+      const money = list => list.filter(o => paid(o) && o.status !== "cancelled").reduce((s, o) => s + (+o.price || 0), 0);
+      const block = (title, groups) => card(el("h2", "", title), ...Object.entries(groups).map(([k, v]) => el("p", "", `${k}: ${v.length} طلب | ${money(v)} ج.م`)));
+      const by = key => orders.reduce((m, o) => ((m[key(o)] ||= []).push(o), m), {});
+      const done = orders.filter(o => paid(o) && o.status !== "cancelled").length;
+      return [card(el("h2", "", "الملخص"), el("p", "", `كل الطلبات: ${orders.length}`), el("p", "", `طلبات اتأكدت: ${done} (${orders.length ? Math.round(done / orders.length * 100) : 0}%)`), el("p", "", `المبيعات المؤكدة: ${money(orders)} ج.م`)),
+        block("حسب الخدمة", by(o => SERVICE[o.service])), block("حسب الحالة", by(o => STATUS[o.status])), block("حسب الشهر", by(o => String(o.created_at).slice(0, 7)))];
+    },
     async orders() {
       const [orders, people] = await Promise.all([
         db.from("orders").select("*,payments(*)").order("created_at", { ascending: false }).then(q),
@@ -14,6 +24,7 @@ auth(async function render() {
       const head = card(el("p", "", `كل الطلبات: ${orders.length} | جديدة: ${orders.filter(o => o.status === "new").length} | دفع للمراجعة: ${orders.filter(o => o.status === "payment_review").length} | مؤكد: ${orders.reduce((s, o) => s + (o.payments.some(p => p.status === "confirmed") ? +o.price : 0), 0)} ج.م`));
       const events = q(await db.from("events").select("*"));
       const notes = q(await db.from("order_notes").select("*"));
+      const logs = (await db.from("order_log").select("*").order("at")).data || []; // لو الجدول لسه متعملش، القايمة بتبقى فاضية
       const [fs, find] = input("بحث (اسم، موبايل، رقم الطلب)", ""), [ft, filter] = select("الحالة", [["", "الكل"], ...Object.entries(STATUS)], "");
       const apply = () => cards.forEach(c => c.hidden = !(c.textContent.includes(find.value.trim()) && (!filter.value || c.dataset.status === filter.value)));
       find.oninput = apply; filter.onchange = apply;
@@ -46,7 +57,7 @@ auth(async function render() {
           if (ev?.is_active) c.append(link("فتح صفحة المعزوم", (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite") + ev.public_token, "btn alt"));
           if (ev) c.append(el("p", "", `المناسبة: ${ev.names} | ${ev.is_active ? "مفعلة" : "متوقفة"}`),
             button(ev.is_active ? "إيقاف الرابط" : "تفعيل الرابط", async () => { q(await db.from("events").update({ is_active: !ev.is_active }).eq("id", ev.id)); await redraw(); }, "btn alt"));
-          else if (["paid", "in_progress", "awaiting_review", "needs_changes", "completed"].includes(o.status)) {
+          else if (["paid", "in_progress", "awaiting_review", "needs_changes", "ready", "completed"].includes(o.status)) {
             const [a, names] = input("أسماء العروسين", o.details.names), [b, date] = input("موعد المناسبة", o.details.date ? o.details.date + "T20:00" : "", "datetime-local"), [v, venue] = input("المكان", o.details.venue);
             c.append(a, b, v, button("إنشاء المناسبة", async () => { q(await db.from("events").insert({ order_id: o.id, names: names.value, event_at: localISO(date.value), venue: venue.value })); await redraw(); }));
           }
@@ -57,6 +68,8 @@ auth(async function render() {
         const [dl, delivery] = input("رابط التسليم (https)", o.delivery_url), [ul, update] = input("تحديث يظهر للعميل", "", "area");
         c.append(box, dl, button("حفظ رابط التسليم", async () => { q(await db.from("orders").update({ delivery_url: delivery.value || null }).eq("id", o.id)); await redraw(); }, "btn alt"),
           ul, button("إرسال التحديث", async () => { q(await db.from("order_updates").insert({ order_id: o.id, message: update.value })); await redraw(); }, "btn alt"));
+        const mine = logs.filter(l => l.order_id === o.id);
+        if (mine.length) { const h = el("details"); h.append(el("summary", "", `سجل التغييرات (${mine.length})`), ...mine.map(l => el("p", "", `${new Date(l.at).toLocaleString("ar-EG")} — ${l.by_admin ? "الإدارة" : "العميل"}: ${l.what}`))); c.append(h); }
         notes.filter(n => n.order_id === o.id).forEach(n => c.append(el("p", "", "ملاحظة: " + n.note)));
         const [nl, note] = input("ملاحظة داخلية"), [ml, message] = input("رسالة للعميل", `مرحبًا ${who?.full_name || ""} ❤️ طلبك في TOON TALE حالته: ${STATUS[o.status]}`, "area");
         c.append(nl, button("إضافة ملاحظة", async () => { q(await db.from("order_notes").insert({ order_id: o.id, note: note.value })); await redraw(); }, "btn alt"), ml,

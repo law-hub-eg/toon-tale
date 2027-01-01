@@ -1,8 +1,8 @@
 // مشترك بين الحساب ولوحة الإدارة. الإعدادات في invites.js
 const db = SB_URL && window.supabase ? supabase.createClient(SB_URL, SB_KEY) : null;
-const STATUS = {new:"طلب جديد",awaiting_contact:"بانتظار التواصل",awaiting_payment:"بانتظار الدفع",
+const STATUS = {new:"طلب جديد",awaiting_contact:"قيد المراجعة",awaiting_payment:"بانتظار الدفع",
   payment_review:"مراجعة الدفع",paid:"مدفوع ومؤكد",in_progress:"قيد التنفيذ",awaiting_review:"بانتظار مراجعتك",
-  needs_changes:"يحتاج تعديلات",completed:"مكتمل",cancelled:"ملغي"};
+  needs_changes:"قيد التعديل",ready:"جاهز للتسليم",completed:"تم التسليم",cancelled:"ملغي"};
 const SERVICE = {animation:"فيديو أنيميشن",invitation_template:"دعوة بقالب",invitation_custom:"دعوة مخصوصة",addon:"إضافة"};
 const q = r => { if (r.error) throw r.error; return r.data; };
 const say = t => { const m = $("msg"); m.textContent = t; // الرسالة ثابتة تحت الشاشة عشان تبان جنب أي زرار
@@ -21,6 +21,10 @@ const select = (label, pairs, value) => {
   pairs.forEach(([v, t]) => { const o = el("option", "", t); o.value = v; s.append(o); });
   if (value != null) s.value = value; l.append(s); return [l, s]; };
 const card = (...kids) => { const c = el("div", "card"); c.append(...kids); c.style.marginBottom = "16px"; return c; };
+// الدخول برقم الموبايل من غير رسايل مدفوعة: الرقم بيتحول لاسم دخول داخلي
+const PHONE_DOMAIN = "@phone.toon-tale.esraasoltan0102625.workers.dev";
+const asPhone = v => { let p = String(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s-]/g, "").replace(/^(\+|00)?20(?=1)/, "0"); return /^01[0125]\d{8}$/.test(p) ? p : ""; };
+const asEmail = v => asPhone(v) ? asPhone(v) + PHONE_DOMAIN : String(v).trim();
 async function auth(render) {
   if (!db) { $("app").textContent = "الصفحة دي لسه متربطتش بقاعدة البيانات."; return; }
   const draw = async () => {
@@ -36,14 +40,17 @@ async function auth(render) {
       }
       return render(user).catch(x => say(x.message));
     }
-    const [n, name] = input("الاسم (للحساب الجديد)"), [m, mail] = input("الإيميل", "", "email"), [p, pass] = input("الباسورد (8 حروف على الأقل)", "", "password");
-    $("app").replaceChildren(card(el("h2", "", "الدخول"), n, m, p,
+    let draft; try { draft = JSON.parse(localStorage.getItem("toonDraft")); } catch (x) {}
+    const [n, name] = input("الاسم (للحساب الجديد)", draft?.name), [m, mail] = input("الإيميل أو رقم الموبايل", draft?.phone || ""), [p, pass] = input("الباسورد (8 حروف على الأقل)", "", "password");
+    $("app").replaceChildren(card(el("h2", "", "الدخول"), ...(draft?.auto ? [el("p", "", "بياناتك اتحفظت. ادخلي أو اعملي حساب بالإيميل أو رقم الموبايل، والطلب هيتسجل لوحده.")] : []), n, m, p,
       button("نسيت الباسورد", async () => { if (!mail.value) throw new Error("اكتبي الإيميل");
-        q(await db.auth.resetPasswordForEmail(mail.value, { redirectTo: location.href.split(/[?#]/)[0] })); alert("لو الإيميل مسجل هيوصلك رابط"); }, "btn alt"), " ",
-      button("دخول", async () => { q(await db.auth.signInWithPassword({ email: mail.value, password: pass.value })); draw(); }), " ",
+        if (asPhone(mail.value)) throw new Error("حساب الموبايل: كلمينا على واتساب 01114572182 لتغيير الباسورد");
+        q(await db.auth.resetPasswordForEmail(mail.value.trim(), { redirectTo: location.href.split(/[?#]/)[0] })); alert("لو الإيميل مسجل هيوصلك رابط"); }, "btn alt"), " ",
+      button("دخول", async () => { q(await db.auth.signInWithPassword({ email: asEmail(mail.value), password: pass.value })); draw(); }), " ",
       button("حساب جديد", async () => { if (pass.value.length < 8) throw new Error("الباسورد قصيرة");
-        q(await db.auth.signUp({ email: mail.value, password: pass.value, options: { data: { full_name: name.value }, emailRedirectTo: location.href.split(/[?#]/)[0] } }));
-        alert("افتحي إيميلك لتأكيد الحساب ثم سجلي الدخول"); }, "btn alt")));
+        const made = q(await db.auth.signUp({ email: asEmail(mail.value), password: pass.value, options: { data: { full_name: name.value, phone: asPhone(mail.value) }, emailRedirectTo: location.href.split(/[?#]/)[0] } }));
+        if (made?.session) return draw();
+        alert(asPhone(mail.value) ? "الدخول برقم الموبايل لسه مش متفعل. استخدمي الإيميل." : "افتحي إيميلك لتأكيد الحساب ثم سجلي الدخول"); }, "btn alt")));
   };
   draw();
   db.auth.onAuthStateChange?.(async event => {
@@ -57,9 +64,9 @@ const FEATURES = {link:"رابط خاص",template:"القالب وحركة ال�
   wa_rsvp:"تأكيد الحضور على واتساب",instapay:"رابط إنستاباي الخاص بكم",rsvp_log:"سجل الحضور",wishes:"كلام من القلب",
   guest_links:"رابط لكل معزوم",export:"تصدير الردود والتهاني"};
 const localISO = v => v ? new Date(v).toISOString() : null;
-const FIELDS = {world:"العالم",product:"المنتج",occasion:"المناسبة",names:"أسماء الشخصيات",date:"تاريخ المناسبة",venue:"المكان",kind:"نوع الفيديو",minutes:"المدة بالدقائق",
+const FIELDS = {world:"العالم",product:"المنتج",occasion:"المناسبة",names:"أسماء الشخصيات",date:"تاريخ المناسبة",venue:"المكان",time:"الساعة",kind:"نوع الفيديو",minutes:"المدة بالدقائق",
   story:"القصة أو الملاحظات",moments:"أهم المواقف",order:"ترتيب الأحداث",music:"الموسيقى (اختيارية)"};
 const AREA = ["story","moments","order"];
 const detailInputs = (details, keys) => keys.map(k => { const [l, i] = input(FIELDS[k] || k, details[k], AREA.includes(k) ? "area" : "text"); return { k, l, i }; });
 const readDetails = (details, fields) => ({ ...details, ...Object.fromEntries(fields.map(f => [f.k, f.i.value])) });
-const keysFor = o => o.service === "animation" ? ["names","kind","minutes","story","moments","order","music","date"] : ["names","date","venue","story"];
+const keysFor = o => o.service === "animation" ? ["names","kind","minutes","story","moments","order","music","date"] : ["names","date","time","venue","story"];

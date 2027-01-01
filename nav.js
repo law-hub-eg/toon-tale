@@ -8,13 +8,13 @@ if (!location.pathname.endsWith("invite.html")) {
   const n = document.querySelector("header nav");
   if (n && !document.body.classList.contains("pkg")) {
     const on = sec || "";
-    const items = [["index.html", "الرئيسية", ""], ["invitations.html", "INVITES", "invites"], ["video.html", "MOTION", "motion"], ["#contact", "تواصلوا معنا", null]];
-    if (!document.getElementById("contact")) items[3][0] = "index.html#contact";
+    const items = [["index.html", "الرئيسية", ""], ["invitations.html", "INVITES", "invites"], ["video.html", "MOTION", "motion"], ["gallery.html", "أعمالنا", null], ["about.html", "من نحن", null], ["#contact", "تواصلوا معنا", null]];
+    if (!document.getElementById("contact")) items[5][0] = "index.html#contact";
     if (typeof SB_URL === "string" && SB_URL) items.push(["account.html", "حسابي", null, "acc"]);
     n.replaceChildren(...items.map(([h, t, k, c]) => { const a = document.createElement("a"); a.href = h; a.textContent = t; a.className = c || (k && k === on ? "active" : ""); return a; }));
   }
 }
-if (typeof SB_URL === "string" && SB_URL) document.querySelectorAll("form[data-t] button.btn").forEach(b => b.textContent = "متابعة الطلب من حسابي");
+if (typeof SB_URL === "string" && SB_URL) document.querySelectorAll("form[data-t] button.btn").forEach(b => b.textContent = "سجّل الطلب");
 // زرار الطلب الثابت + «اطلب ده» تحت كل قالب (الطلب بيتسجل جوه الموقع)
 if (/(invitations|templates|video|worlds|gallery)(\.html)?$/.test(location.pathname)) {
   const st = document.createElement("style");
@@ -28,13 +28,40 @@ if (/(invitations|templates|video|worlds|gallery)(\.html)?$/.test(location.pathn
     if (!w) { w = document.createElement("div"); w.className = "it"; a.replaceWith(w); w.append(a); }
     const o = w.querySelector('a[href*="wa.me"]') || w.appendChild(document.createElement("a"));
     const name = a.querySelector("b")?.textContent || "";
-    o.className = "ord"; o.textContent = "اطلب ده"; o.href = "account.html"; o.removeAttribute("target");
-    o.onclick = () => { try { localStorage.setItem("toonDraft", JSON.stringify({ service: "invitation_template", names: "", story: "القالب: " + name })); } catch (x) {} };
+    o.className = "ord"; o.textContent = "اطلب ده"; o.removeAttribute("target");
+    o.href = "invitations.html?t=" + encodeURIComponent(name) + "#order";
+    if (document.getElementById("order")) o.onclick = e => { e.preventDefault(); pick(name); };
   });
-  document.querySelectorAll('a[href*="wa.me/201114572182?text"]').forEach(a => {
-    const t = a.closest(".card")?.querySelector("h3")?.textContent || "";
-    a.href = "account.html"; a.removeAttribute("target");
-    a.onclick = () => { try { localStorage.setItem("toonDraft", JSON.stringify({ service: "animation", names: "", story: "باقة فيديو: " + t })); } catch (x) {} };
+  const lib = document.querySelector(".lib"), occ = lib?.querySelector(".flt");
+  if (occ) {
+    const STYLE = { toon: /cinderella|eng-ring|bd-candles|baby-book|grad-mirror|hero/, cine: /^(sea|tower|nile|midnight)\.|eng-sea/ };
+    const cards = [...lib.querySelectorAll("a[data-o]")];
+    cards.forEach(a => { const h = a.getAttribute("href"); a.dataset.s = STYLE.toon.test(h) ? "toon" : STYLE.cine.test(h) ? "cine" : "fancy"; });
+    const row = document.createElement("div"); row.className = "flt"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "الستايل");
+    [["", "كل الأشكال"], ["fancy", "فاخر"], ["cine", "سينمائي"], ["toon", "كرتوني"]].forEach(([k, t]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.st = k; b.textContent = t; if (!k) b.className = "on"; row.append(b); });
+    occ.after(row);
+    let o = "", st = "";
+    const apply = () => { cards.forEach(a => { (a.closest(".it") || a).hidden = (!!o && a.dataset.o !== o) || (!!st && a.dataset.s !== st); });
+      lib.querySelectorAll(".lg").forEach(g => g.hidden = ![...g.querySelectorAll("a[data-o]")].some(a => !(a.closest(".it") || a).hidden)); };
+    [...occ.querySelectorAll("button"), ...row.children].forEach(b => b.onclick = () => {
+      if ("st" in b.dataset) st = b.dataset.st; else o = b.dataset.f;
+      [...b.parentNode.children].forEach(x => x.classList.toggle("on", x === b)); apply(); });
+  }
+  const sel = document.querySelector('select[name="الدعوة"]');
+  function pick(name) {
+    if (!sel || !name) return;
+    const found = [...sel.options].find(x => x.text.endsWith(name));
+    if (found) sel.value = found.value; else sel.add(new Option(name, name, true, true));
+    document.getElementById("order").scrollIntoView({ behavior: "smooth" });
+  }
+  const want = new URLSearchParams(location.search);
+  if (want.get("t")) pick(want.get("t"));
+  const len = document.querySelector('select[name="minutes"]');
+  if (len && want.get("m")) len.value = want.get("m");
+  document.querySelectorAll('a[href*="wa.me/201114572182?text"]').forEach((a, i) => {
+    const m = Math.min(i % 6 + 1, 5);
+    a.href = "video.html?m=" + m + "#order"; a.removeAttribute("target");
+    if (len) a.onclick = e => { e.preventDefault(); len.value = m; document.getElementById("order").scrollIntoView({ behavior: "smooth" }); };
   });
 }
 

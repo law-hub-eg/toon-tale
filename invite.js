@@ -33,6 +33,11 @@ const box = $("app");
     if (has("wishes")) { const [ml, msg] = field("تهنئتك", "area"), [wl, who] = field("اسمك على التهنئة"), note = el("p"); who.value = d.guest_name || ""; msg.maxLength = 500;
       w.push(el("h2", "", "كلام من القلب"), wl, ml, send("ابعت", () => db.rpc("submit_wish", { p_token: token, p_name: who.value, p_body: msg.value }), note), note,
         ...d.wishes.map(x => el("p", "", `${x.name}: ${x.body}`))); }
+    if (d.event_at) { const cal = el("button", "btn alt", "ضيفوها للتقويم"); cal.type = "button"; cal.onclick = () => {
+      const f = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, ""), esc = v => String(v || "").replace(/[\\;,]/g, "\\$&").replace(/\n/g, " ");
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TOON TALE//AR", "BEGIN:VEVENT", "UID:" + token + "@toontale", "DTSTAMP:" + f(Date.now()), "DTSTART:" + f(d.event_at), "DTEND:" + f(+new Date(d.event_at) + 3 * 36e5), "SUMMARY:" + esc(d.names), "LOCATION:" + esc(d.venue), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      const a = el("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "invitation.ics"; document.body.append(a); a.click(); a.remove(); }; w.push(cal); }
+    if (!d.guest_name) { const sh = el("button", "btn alt", "شاركوا الدعوة"); sh.type = "button"; sh.onclick = async () => { try { if (navigator.share) await navigator.share({ title: d.names, url: location.href }); else { await navigator.clipboard.writeText(location.href); sh.textContent = "اللينك اتنسخ ✓"; } } catch (x) {} }; w.push(sh); }
     box.replaceChildren(...w);
   }
 })();

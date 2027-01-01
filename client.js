@@ -286,9 +286,29 @@
     root.style.visibility = "";
   }
 
+  // «ضيفوها للتقويم» و«شاركوا الدعوة»
+  function guestTools(d) {
+    const bar = mk("div", { id: "tt-tools" });
+    bar.style.cssText = "position:fixed;z-index:60;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap";
+    const pill = (text, onclick) => { const b = mk("button", { type: "button", textContent: text, onclick }); b.style.cssText = "width:auto;margin:0;font:700 13px Alexandria,Tahoma,sans-serif;padding:7px 14px;border-radius:99px;border:1px solid #0003;background:#fffd;color:#1E1F3F;cursor:pointer"; return b; };
+    if (d.event_at) bar.append(pill("ضيفوها للتقويم", () => {
+      const f = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, ""), esc = v => String(v || "").replace(/[\\;,]/g, "\\$&").replace(/\n/g, " ");
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TOON TALE//AR", "BEGIN:VEVENT", "UID:" + token + "@toontale", "DTSTAMP:" + f(Date.now()), "DTSTART:" + f(d.event_at),
+        "DTEND:" + f(+new Date(d.event_at) + 3 * 36e5), "SUMMARY:" + esc(d.names), "LOCATION:" + esc(d.venue), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      const a = mk("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar" })), download: "invitation.ics" }); document.body.append(a); a.click(); a.remove();
+    }));
+    // اللينك الشخصي للمعزوم مايتشاركش
+    if (!d.guest_name) bar.append(pill("شاركوا الدعوة", async e => {
+      const b = e.currentTarget;
+      try { if (navigator.share) await navigator.share({ title: d.names, url: location.href }); else { await navigator.clipboard.writeText(location.href); b.textContent = "اللينك اتنسخ ✓"; } } catch (x) {}
+    }));
+    if (bar.children.length) document.body.append(bar);
+  }
+
   async function start() {
     const d = await rpc("get_invitation", { p_token: token });
     if (!d) return fail("الدعوة غير متاحة.");
+    ready().then(() => guestTools(d));
     if (story) return startStory(d);
     if (page === "wedding-preview") return startGate(d);
     if (page === "templates-preview") return startCards(d);
