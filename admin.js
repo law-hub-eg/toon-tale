@@ -33,7 +33,7 @@ auth(async function render() {
         const [pl, price] = input("السعر", o.price, "number"), [sl, status] = select("الحالة", Object.entries(STATUS), o.status);
         const c = card(el("h3", "", `${SERVICE[o.service]} — ${who?.full_name || "عميل"} ${who?.phone || ""}`),
           el("p", "", `رقم الطلب: ${o.id.slice(0, 8)} | ${o.package_snapshot?.name || ""}`),
-          el("p", "", Object.entries(o.details).filter(([k, v]) => v && k !== "world_slug").map(([k, v]) => `${FIELDS[k] || k}: ${v}`).join(" | ")), pl, sl,
+          el("p", "", Object.entries(o.details).filter(([k, v]) => v && k !== "world_slug").map(([k, v]) => `${FIELDS[k] || k}: ${noFilm(v)}`).join(" | ")), filmLink(o), pl, sl,
           button("حفظ", async () => { q(await db.from("orders").update({ price: price.value === "" ? null : +price.value, status: status.value }).eq("id", o.id)); await redraw(); }));
         o.payments.forEach(p => {
           const row = el("p", "", `إثبات: ${p.status} `);

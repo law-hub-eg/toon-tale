@@ -92,7 +92,8 @@ auth(async function render(user) {
     }
     updates.filter(u => u.order_id === o.id).forEach(u => c.append(el("p", "", `${new Date(u.created_at).toLocaleDateString("ar-EG")}: ${u.message}`)));
     const info = Object.entries(o.details).filter(([k, v]) => v && !["world_slug"].includes(k)).map(([k, v]) => `${FIELDS[k] || k}: ${v}`);
-    const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => el("p", "", t))); c.append(more);
+    const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => { const p = el("p", "", noFilm(t)); p.style.whiteSpace = "pre-line"; return p; })); c.append(more);
+    if (filmLink(o)) c.append(filmLink(o));
     const ev = events.find(e => e.order_id === o.id);
     if (ev?.is_active) {
       const t = ev.design?.tpl || "invite";

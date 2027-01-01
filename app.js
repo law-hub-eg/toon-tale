@@ -70,3 +70,6 @@ const AREA = ["story","moments","order"];
 const detailInputs = (details, keys) => keys.map(k => { const [l, i] = input(FIELDS[k] || k, details[k], AREA.includes(k) ? "area" : "text"); return { k, l, i }; });
 const readDetails = (details, fields) => ({ ...details, ...Object.fromEntries(fields.map(f => [f.k, f.i.value])) });
 const keysFor = o => o.service === "animation" ? ["names","kind","minutes","story","moments","order","music","date"] : ["names","date","time","venue","story"];
+// لينك الفيلم اللي العميل صممه في صفحة MOTION
+const filmLink = o => { const m = String(o.details?.story || "").match(/#f=([\w-]+)/); if (!m) return ""; const a = link("افتح تصميم الفيلم", "video.html#f=" + m[1], "btn alt"); a.target = "_blank"; return a; };
+const noFilm = v => String(v).replace(/\n?لينك الفيلم: \S+/, "");
