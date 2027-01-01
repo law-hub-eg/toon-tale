@@ -120,4 +120,4 @@ const fold = (title, ...kids) => { const d = el("details"); d.append(el("summary
     if (max) { const up = s.upload.bind(s); s.upload = async (path, file, o) => { const f = await fit(file, max); return up(path, f, { ...o, contentType: f.type }); }; }
     return s;
   };
-})();ُ
+})()
