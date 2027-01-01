@@ -424,7 +424,7 @@ function frame(){
 // «القالب: كتب كتاب - ورد وشموع» ← نفس شكل كتاب القالب
 const BYNAME={'سحر سندريلا':'cinderella','البوابة':'wedding-preview','خاتم وكروت':'eng-ring','طفّي الشمع':'bd-candles','كتاب الحكاية':'baby-book','احفظوا التاريخ':'save-date','ظرف الدانتيل':'lace','ورد وشموع':'roses','علبة الخاتم':'eng-velvet','غروب على البحر':'eng-sea','قوس الورد':'grad-arch','البنت والمراية':'grad-mirror','غوصة في حكايتكم':'sea','البرج المسحور':'tower','رحلة على النيل':'nile','قصر منتصف الليل':'midnight','مركبنا':'nile-hero','طالعين سوا':'tower-hero'};
 async function start(){
- if(!LIVE){ready.then(()=>{if(!$('shelf').hidden)return;again()});return}
+ if(!LIVE){const k=O.findIndex(x=>x.id===new URLSearchParams(location.search).get('k'));ready.then(()=>{if(k>=0)show(k);else if(!$('shelf').hidden)return;else again()});return}
  $('shelf').hidden=true;const stop=x=>{$('empty').textContent=x;$('empty').hidden=false};
  try{B=await rpc('get_book',{p_token:TOKEN})}catch{return stop('الكتاب ما فتحش. اتأكدوا من النت وجربوا تاني')}
  if(!B)return stop('الرابط ده مش شغال');
