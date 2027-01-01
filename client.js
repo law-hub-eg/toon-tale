@@ -412,3 +412,5 @@
   }
   start().catch(() => fail("تعذر فتح الدعوة، جربوا تاني."));
 })();
+// المعاينة: زرار «اطلبوا الدعوة دي». الألعاب: في المعاينة، وعند المعازيم لو العميل مفعّلها
+(() => { const add = f => { const s = document.createElement("script"); s.src = f; document.head.append(s); }; if (!new URLSearchParams(location.search).get("t")) add("cta.js"); add("games.js"); })();

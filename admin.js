@@ -178,7 +178,7 @@ auth(async function render() {
     },
     async settings() {
       const rows = q(await db.from("settings").select("*"));
-      return [["payment_info", "بيانات الدفع (إنستاباي / المحفظة)"], ["terms", "الشروط"], ["privacy", "الخصوصية"], ["refunds", "الاسترجاع"]].map(([k, t]) => {
+      return [["payment_info", "بيانات التحويل (بتظهر للعميل وقت الدفع، غير رقم الواتساب)"], ["terms", "الشروط"], ["privacy", "الخصوصية"], ["refunds", "الاسترجاع"]].map(([k, t]) => {
         const [l, x] = input(t, rows.find(r => r.key === k)?.value, "area"); x.rows = 8;
         return card(l, button("حفظ", async () => q(await db.from("settings").upsert({ key: k, value: x.value }))));
       });

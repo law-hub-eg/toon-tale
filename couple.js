@@ -30,7 +30,7 @@ auth(async function render(user) {
       add("رقم الهدية", g); read.gift = () => g[1].value.trim();
     }
     if (has.includes("quiz")) {
-      const qs = [0, 1, 2].map(i => [input(`سؤال ${i + 1}`, x.quiz?.[i]?.q), input("الإجابة الصح", x.quiz?.[i]?.o?.[0]),
+      const qs = [0, 1, 2, 3, 4, 5].map(i => [input(`سؤال ${i + 1}`, x.quiz?.[i]?.q), input("الإجابة الصح", x.quiz?.[i]?.o?.[0]),
         input("إجابة غلط", x.quiz?.[i]?.o?.[1]), input("إجابة غلط", x.quiz?.[i]?.o?.[2])]);
       add("لعبة: تعرفوا العروسين قد إيه؟", ...qs.flat());
       read.quiz = () => qs.map(([q_, ...o]) => ({ q: q_[1].value.trim(), o: o.map(a => a[1].value.trim()) }));
@@ -49,6 +49,7 @@ auth(async function render(user) {
       await render(user);
     })));
     if (parts.length) nodes.push(card(...parts));
+    nodes.push(await funCard(ev, () => render(user), has.includes("quiz")));
     const st = db.storage.from("couple-photos"), files = q(await st.list(ev.id));
     const [fl, file] = input(`صور العروسين (${files.length})`, "", "file"); file.accept = "image/jpeg,image/png,image/webp";
     const photos = card(fl, button("رفع", async () => {
@@ -87,3 +88,23 @@ auth(async function render(user) {
   if (!events.length) nodes.push(el("p", "", "مفيش مناسبة على حسابك لسه."));
   $("app").replaceChildren(...nodes);
 });
+
+// الألعاب والمفاجآت: تشغيل، جايزة، أسئلة العميل، والنتايج
+async function funCard(ev, again, quiz) {
+  const g = ev.design?.game || {}, [ol, on] = input("الألعاب والمفاجآت شغالة للمعازيم", "", "checkbox"), [pl, prize] = input("جايزة الأول (اختياري)", g.prize);
+  on.checked = g.on !== false; on.style.width = "auto"; prize.maxLength = 60; prize.placeholder = "مثلًا: أول حتة من التورتة";
+  const box = el("details"), rows = Array.from({ length: 8 }, (_, i) => {
+    const x = g.qs?.[i] || {}, [ql, qq] = input(`السؤال ${i + 1}`, x.q), as = [0, 1, 2].map(k => input(`اختيار ${k + 1}`, x.a?.[k])), [kl, ok] = select("الإجابة الصح", [[0, "اختيار 1"], [1, "اختيار 2"], [2, "اختيار 3"]], x.ok ?? 0), [rl, r] = input("تعليق مضحك بعد الإجابة (اختياري)", x.r);
+    [qq, r, ...as.map(a => a[1])].forEach(f => f.maxLength = 80); box.append(ql, ...as.map(a => a[0]), kl, rl, el("hr")); return { qq, as, ok, r }; });
+  box.prepend(el("summary", "", `أسئلة «مين يعرفنا أكتر؟» (${g.qs?.length || 0})`), el("p", "", "اكتبوا 3 أسئلة على الأقل، والأحسن 5 أو أكتر. اللعبة بتختار 5 كل مرة."));
+  const c = card(el("h3", "", "الألعاب والمفاجآت"), ol, pl, quiz ? el("p", "", "لعبة «مين يعرفنا أكتر؟» بتاخد الأسئلة من «تعرفوا العروسين قد إيه؟» فوق. اكتبوا 3 على الأقل.") : box, button("حفظ الألعاب", async () => {
+    const qs = rows.filter(x => x.qq.value.trim()).map((x, i) => { const a = x.as.map(y => y[1].value.trim()), k = +x.ok.value; if (a.filter(Boolean).length < 2 || !a[k]) throw new Error(`السؤال ${i + 1}: محتاج اختيارين على الأقل، والإجابة الصح تكون مكتوبة`); const keep = a.map((t, j) => ({ t, j })).filter(z => z.t); return { q: x.qq.value.trim(), a: keep.map(z => z.t), ok: keep.findIndex(z => z.j === k), r: x.r.value.trim() }; });
+    if (qs.length && qs.length < 3) throw new Error("اكتبي 3 أسئلة على الأقل، أو امسحيهم كلهم");
+    q(await db.from("events").update({ design: { ...ev.design, game: { on: on.checked, prize: prize.value.trim(), qs: quiz ? g.qs || [] : qs } } }).eq("id", ev.id)); await again(); }));
+  const r = await db.rpc("couple_fun", { p_event: String(ev.id) }); if (r.error) return c;
+  const d = r.data, del = (x, t) => { const p = el("p", "", t + " "); p.append(button("مسح", async () => { q(await db.rpc("delete_fun", { p_id: x.id })); await again(); }, "btn alt")); return p; };
+  const list = (t, a) => { const b = el("details"); b.append(el("summary", "", t), ...a); return b; };
+  c.append(list(`أبطال اللعبة (${d.scores.length})`, d.scores.map(x => del(x, `${x.n}: ${x.s}`))), list(`الفوانيس (${d.lanterns.length})`, d.lanterns.map(x => del(x, x.n))),
+    d.ready ? list(`كبسولة الزمن اتفتحت (${d.capsule.length})`, d.capsule.map(x => del(x, `${x.n}: ${x.b}`))) : el("p", "", `كبسولة الزمن: ${d.capsule_count} رسالة مقفولة${d.opens_at ? "، وهتتفتح " + new Date(d.opens_at).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) : ""}.`));
+  return c;
+}
