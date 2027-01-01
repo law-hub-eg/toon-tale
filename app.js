@@ -75,3 +75,16 @@ const filmLink = o => { const m = String(o.details?.story || "").match(/#f=([\w-
 const noFilm = v => String(v).replace(/\n?لينك الفيلم: \S+/, "");
 // المناسبات اللي الدعوة بتتكتب لها
 const OCCS = [["", "حسب التصميم"], ["wed", "فرح"], ["kk", "كتب كتاب"], ["eng", "خطوبة"], ["hen", "حنة"], ["ann", "عيد جواز"], ["grad", "تخرج"], ["bd", "عيد ميلاد"], ["baby", "سبوع"]];
+// القالب والمناسبة من كلام الطلب نفسه («القالب: كتب كتاب - ورد وشموع»)
+const TPL_BY_NAME = { "سحر سندريلا": "cinderella", "البوابة": "wedding-preview", "خاتم وكروت": "eng-ring", "طفّي الشمع": "bd-candles", "كتاب الحكاية": "baby-book", "احفظوا التاريخ": "save-date",
+  "ظرف الدانتيل": "lace", "ورد وشموع": "roses", "علبة الخاتم": "eng-velvet", "غروب على البحر": "eng-sea", "قوس الورد": "grad-arch", "البنت والمراية": "grad-mirror", "غوصة في حكايتكم": "sea",
+  "البرج المسحور": "tower", "رحلة على النيل": "nile", "قصر منتصف الليل": "midnight", "مركبنا": "nile-hero", "طالعين سوا": "tower-hero" };
+const orderTpl = d => { const m = String(d?.story || "").match(/القالب: ([^|\n]+)/), n = m && m[1].split(" - ").pop().trim(); return TPL_BY_NAME[n] || ""; };
+const orderOcc = d => { const t = String(d?.occasion || ""); return (/كتب/.test(t) ? "kk" : /خطوب/.test(t) ? "eng" : /حن[ةه]/.test(t) ? "hen" : /عيد جواز/.test(t) ? "ann" : /تخرج/.test(t) ? "grad" : /عيد ميلاد/.test(t) ? "bd" : /مولود|سبوع/.test(t) ? "baby" : /زفاف|فرح/.test(t) ? "wed" : ""); };
+const tplOf = ev => { const t = ev?.design?.tpl; return !t || t === "invite" ? "wedding-preview" : t; };
+const inviteUrl = (ev, token) => new URL((t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(tplOf(ev)) + (token || ev.public_token), location.href).href;
+// تبويبات صغيرة: [[مفتاح، اسم، عناصر]]
+const tabsOf = (list, now, save) => { const bar = el("div", "actions"), body = el("div"), show = k => { save(k); body.replaceChildren(...list.find(x => x[0] === k)[2]); [...bar.children].forEach(b => { const on = b.dataset.k === k; b.className = on ? "btn" : "btn alt"; b.setAttribute("aria-pressed", on); }); };
+  list.forEach(([k, t]) => { const b = el("button", "btn alt", t); b.type = "button"; b.dataset.k = k; b.onclick = () => show(k); bar.append(b); });
+  show(list.some(x => x[0] === now) ? now : list[0][0]); return [bar, body]; };
+const fold = (title, ...kids) => { const d = el("details"); d.append(el("summary", "", title), ...kids); return d; };

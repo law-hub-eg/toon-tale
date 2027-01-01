@@ -51,8 +51,48 @@ window.ttWords = (() => {
     const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const t = await r.text(), j = t ? JSON.parse(t) : null;
     if (!r.ok) throw new Error(j?.message || "error");
+    if (fn === "get_invitation") info = j;
+    if (fn === "submit_rsvp" && body.p_attending) setTimeout(() => { try { pass(info, body.p_name); } catch (e) {} }, 1100);
     return j;
   };
+  let info = null;
+  // كارت الحضور: بعد «هحضر» يطلع للمعزوم تذكرة باسمه ينزّلها ستوري
+  function pass(d, who) {
+    if (!d || document.getElementById("ttpass")) return;
+    const host = document.createElement("div"); host.id = "ttpass"; const r = host.attachShadow({ mode: "open" });
+    r.innerHTML = `<style>:host{position:fixed;inset:0;z-index:2147483000}.b{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#4b2fa3f2,#120b2bf7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;direction:rtl;font-family:Alexandria,Cairo,Tahoma,sans-serif;perspective:1100px;overflow:hidden}
+      .c{height:min(68vh,620px);aspect-ratio:9/16;animation:in 1.1s cubic-bezier(.2,1.2,.3,1) both;transform-style:preserve-3d}canvas.k{width:100%;height:100%;border-radius:22px;display:block;box-shadow:0 24px 70px #0009,0 0 60px #ffcb4f55}.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+      .a{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative}button,a{font:800 15px Alexandria,Cairo,Tahoma,sans-serif;border:2px solid #1E1F3F;border-radius:99px;padding:12px 20px;background:#FFCB4F;color:#1E1F3F;cursor:pointer;text-decoration:none}.s{background:#F9F5EE}@keyframes in{from{transform:rotateY(200deg) scale(.3);opacity:0}}@media(prefers-reduced-motion:reduce){.c{animation:none}.fx{display:none}}</style>
+      <div class="b" role="dialog" aria-modal="true" aria-label="كارت حضورك"><canvas class="fx"></canvas><div class="c"><canvas class="k" width="1080" height="1920" role="img"></canvas></div><div class="a"><button class="g">نزّلوها ستوري</button><button class="s x">تمام</button></div></div>`;
+    document.body.append(host);
+    const k = r.querySelector(".k"), g = k.getContext("2d"), F = "Alexandria,Cairo,Tahoma,sans-serif", close = () => { host.remove(); removeEventListener("keydown", esc); }, esc = e => { if (e.key === "Escape") close(); };
+    r.querySelector(".x").onclick = close; addEventListener("keydown", esc); r.querySelector(".g").focus({ preventScroll: true });
+    k.setAttribute("aria-label", `كارت حضور ${who} في مناسبة ${d.names}`);
+    const fit = (t, y, max, size, w, c) => { do { g.font = `${w} ${size}px ${F}`; size -= 4; } while (g.measureText(t).width > max && size > 26); g.fillStyle = c; g.fillText(t, 540, y); };
+    const draw = () => {
+      const bg = g.createLinearGradient(0, 0, 300, 1920); bg.addColorStop(0, "#7B5CD6"); bg.addColorStop(.55, "#39258f"); bg.addColorStop(1, "#1E1F3F"); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+      g.save(); g.translate(540, 760); g.fillStyle = "#FFCB4F14"; for (let i = 0; i < 18; i++) { g.rotate(Math.PI / 9); g.beginPath(); g.moveTo(0, 0); g.lineTo(-110, -1700); g.lineTo(110, -1700); g.fill(); } g.restore();
+      for (let i = 0; i < 90; i++) { const x = (i * 397) % 1080, y = (i * 811) % 1920; g.fillStyle = ["#FFCB4F", "#F58A2C", "#FF8FA3", "#fff"][i % 4] + "aa"; g.beginPath(); g.arc(x, y, 2 + i % 5, 0, 7); g.fill(); }
+      // جسم التذكرة
+      g.save(); g.shadowColor = "#0008"; g.shadowBlur = 60; g.shadowOffsetY = 24; g.fillStyle = "#FFF9EC"; g.beginPath(); const X = 90, Y = 300, W = 900, H = 1240, cut = Y + 880, q = 44;
+      g.moveTo(X + 50, Y); g.lineTo(X + W - 50, Y); g.quadraticCurveTo(X + W, Y, X + W, Y + 50); g.lineTo(X + W, cut - q); g.arc(X + W, cut, q, -Math.PI / 2, Math.PI / 2, true); g.lineTo(X + W, Y + H - 50); g.quadraticCurveTo(X + W, Y + H, X + W - 50, Y + H); g.lineTo(X + 50, Y + H); g.quadraticCurveTo(X, Y + H, X, Y + H - 50); g.lineTo(X, cut + q); g.arc(X, cut, q, Math.PI / 2, -Math.PI / 2, true); g.lineTo(X, Y + 50); g.quadraticCurveTo(X, Y, X + 50, Y); g.fill(); g.restore();
+      g.strokeStyle = "#1E1F3F55"; g.lineWidth = 5; g.setLineDash([18, 16]); g.beginPath(); g.moveTo(X + 70, cut); g.lineTo(X + W - 70, cut); g.stroke(); g.setLineDash([]);
+      g.textAlign = "center"; g.direction = "rtl";
+      g.fillStyle = "#F58A2C"; g.beginPath(); g.roundRect(330, 262, 420, 92, 46); g.fill(); fit("تذكرة حضور", 326, 380, 48, 800, "#1E1F3F");
+      fit("أنا جاي.. واحجزولي مكان", 490, 780, 54, 700, "#7B5CD6"); fit(String(who).trim().slice(0, 40), 660, 780, 130, 900, "#1E1F3F");
+      const s = 1.5; g.save(); g.translate(540, 770); g.scale(s, s); g.fillStyle = "#E8505B"; g.beginPath(); g.moveTo(0, 50); g.bezierCurveTo(-80, 0, -55, -55, 0, -18); g.bezierCurveTo(55, -55, 80, 0, 0, 50); g.fill(); g.restore();
+      fit("مع", 920, 300, 44, 600, "#1E1F3F"); fit(String(d.names), 1060, 780, 104, 900, "#F58A2C");
+      const at = d.event_at && new Date(d.event_at); if (at && !isNaN(at)) fit(at.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo" }), 1300, 780, 62, 800, "#1E1F3F");
+      if (d.venue) fit(String(d.venue), at ? 1400 : 1340, 780, 48, 600, "#1E1F3Fcc"); g.font = `900 46px Montserrat,${F}`; g.direction = "ltr"; g.fillStyle = "#FFF9EC"; g.fillText("TOON TALE", 540, 1700);
+    };
+    draw(); document.fonts?.ready.then(draw);
+    r.querySelector(".g").onclick = () => k.toBlob(async b => { const f = new File([b], "my-ticket.jpg", { type: "image/jpeg" });
+      if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }).catch(() => {}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/jpeg", .92);
+    const at = d.event_at && new Date(d.event_at); if (at && !isNaN(at) && at > Date.now()) { const z = x => x.toISOString().replace(/[-:]|\.\d+/g, ""), a = document.createElement("a"); a.className = "s"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "فكّروني بالميعاد"; a.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(d.names)}&dates=${z(at)}/${z(new Date(+at + 144e5))}&location=${encodeURIComponent(d.venue || "")}`; r.querySelector(".g").after(a); }
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    const fx = r.querySelector(".fx"), h = fx.getContext("2d"); fx.width = innerWidth; fx.height = innerHeight; const P = Array.from({ length: 110 }, (_, i) => ({ x: innerWidth / 2, y: innerHeight * .45, a: Math.random() * 6.3, v: 3 + Math.random() * 11, c: ["#FFCB4F", "#F58A2C", "#FF8FA3", "#8ED1FC", "#fff"][i % 5], s: 5 + Math.random() * 7 })); let n = 0;
+    (function go() { if (!host.isConnected || n++ > 230) return h.clearRect(0, 0, fx.width, fx.height); h.clearRect(0, 0, fx.width, fx.height); P.forEach(p => { p.x += Math.cos(p.a) * p.v; p.y += Math.sin(p.a) * p.v + n * .035; p.v *= .97; h.save(); h.translate(p.x, p.y); h.rotate(n * .08 + p.a); h.fillStyle = p.c; h.globalAlpha = Math.max(0, 1 - n / 230); h.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); h.restore(); }); requestAnimationFrame(go); })();
+  }
   const ERR = { "phone required": "اكتبوا رقم الموبايل", "invalid phone": "رقم الموبايل مش صحيح", "too many companions": "عدد المرافقين أكبر من المسموح",
     "try later": "جربوا تاني بعد شوية", "invalid text": "اكتبوا من غير روابط أو رموز", duplicate: "التهنئة دي اتبعتت قبل كده", "invalid link": "الرابط متوقف", demo: "دي معاينة بأساميكم، مفيش حاجة بتتحفظ." };
   const why = e => ERR[e.message] || "محصلش إرسال، جربوا تاني";

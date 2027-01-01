@@ -1,8 +1,13 @@
-const TPLS = [["invite", "التصميم القديم"], ["save-date", "احفظوا التاريخ"], ["lace", "ظرف الدانتيل"], ["roses", "ورد وشموع"], ["eng-velvet", "علبة الخاتم"], ["eng-sea", "غروب على البحر"], ["grad-arch", "قوس الورد"], ["grad-mirror", "البنت والمراية"], ["wedding-preview", "بوابة الزفاف"], ["eng-ring", "خاتم وكروت (خطوبة)"], ["bd-candles", "طفّي الشمع (عيد ميلاد)"], ["baby-book", "كتاب الحكاية (مولود)"], ["cinderella", "سحر سندريلا"], ["midnight", "قصر منتصف الليل"], ["nile", "مراكبي على النيل"], ["nile-hero", "النيل مع العريس"], ["sea", "تحت البحر"], ["tower", "البرج المسحور"], ["tower-hero", "البرج مع العريس"]];
+const TPLS = [["save-date", "احفظوا التاريخ"], ["lace", "ظرف الدانتيل"], ["roses", "ورد وشموع"], ["eng-velvet", "علبة الخاتم"], ["eng-sea", "غروب على البحر"], ["grad-arch", "قوس الورد"], ["grad-mirror", "البنت والمراية"], ["wedding-preview", "بوابة الزفاف"], ["eng-ring", "خاتم وكروت (خطوبة)"], ["bd-candles", "طفّي الشمع (عيد ميلاد)"], ["baby-book", "كتاب الحكاية (مولود)"], ["cinderella", "سحر سندريلا"], ["midnight", "قصر منتصف الليل"], ["nile", "مراكبي على النيل"], ["nile-hero", "النيل مع العريس"], ["sea", "تحت البحر"], ["tower", "البرج المسحور"], ["tower-hero", "البرج مع العريس"]];
 let tab = "orders";
 auth(async function render() {
   if (!q(await db.rpc("am_i_admin"))) { $("app").textContent = "الحساب ده مش إدارة."; return; }
   const redraw = () => render();
+  if (!$("adcss")) { const st = el("style", "", `.step{border:2.5px dashed var(--navy);border-radius:18px;padding:14px;margin:12px 0;background:#fff}.step.mine{border-style:solid;background:var(--yellow)}.step b{display:block;font-size:18px;margin-bottom:10px}.step .row .btn{margin:0!important}.step .row{display:flex;flex-wrap:wrap;gap:10px}.chip{display:inline-block;font-size:13px;font-weight:700;margin-inline-start:8px;padding:2px 12px;border-radius:99px;background:var(--lav)}.card details{margin:10px 0}summary{cursor:pointer;padding:8px 0;font-weight:700}#newo{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:98}#app>.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px}`); st.id = "adcss"; document.head.append(st);
+    // كل دقيقة بنشوف لو فيه طلب أو إثبات دفع جديد واللوحة مفتوحة
+    let last = null; const look = async () => { const a = await db.from("orders").select("id").order("created_at", { ascending: false }).limit(1), b = await db.from("payments").select("id").eq("status", "pending"); if (a.error || b.error) return;
+      const key = (a.data[0]?.id || "") + "|" + b.data.map(x => x.id).sort().join(); if (last !== null && key !== last && !$("newo")) { document.title = "🔔 جديد | TOON TALE"; const n = el("button", "btn", "فيه جديد 🔔 دوسي للتحديث"); n.id = "newo"; n.type = "button"; n.onclick = () => { n.remove(); document.title = "لوحة الإدارة | TOON TALE"; tab = "orders"; redraw(); }; document.body.append(n); } last = key; };
+    look(); setInterval(() => look().catch(() => {}), 60000); }
   const tabs = el("div", "actions");
   [["orders", "الطلبات"], ["reports", "التقارير"], ["packages", "الباقات والأسعار"], ["templates", "القوالب"], ["worlds", "العوالم"], ["customers", "العملاء"], ["content", "المحتوى"], ["pages", "الصفحات والصور"], ["settings", "الإعدادات"]]
     .forEach(([k, t]) => tabs.append(button(t, async () => { tab = k; await redraw(); }, k === tab ? "btn" : "btn alt")));
@@ -26,13 +31,40 @@ auth(async function render() {
       const notes = q(await db.from("order_notes").select("*"));
       const logs = (await db.from("order_log").select("*").order("at")).data || []; // لو الجدول لسه متعملش، القايمة بتبقى فاضية
       const [fs, find] = input("بحث (اسم، موبايل، رقم الطلب)", ""), [ft, filter] = select("الحالة", [["", "الكل"], ...Object.entries(STATUS)], "");
-      const apply = () => cards.forEach(c => c.hidden = !(c.textContent.includes(find.value.trim()) && (!filter.value || c.dataset.status === filter.value)));
+      let pick = () => true; const apply = () => cards.forEach(c => c.hidden = !(pick(c) && c.textContent.includes(find.value.trim()) && (!filter.value || c.dataset.status === filter.value)));
       find.oninput = apply; filter.onchange = apply;
+      // الخطوة الجاية لكل طلب: حاجة واحدة واضحة، والباقي جوه «كل التفاصيل»
+      const activate = async o => { q(await db.rpc("admin_activate", { p_order: o.id }));
+        const ev = q(await db.from("events").select("*").eq("order_id", o.id).maybeSingle()); if (!ev) return;
+        const t = orderTpl(o.details), c = orderOcc(o.details), x = ev.design?.extra || {}, old = !ev.design?.tpl || ev.design.tpl === "invite";
+        if ((t && old) || (c && !x.occ)) q(await db.from("events").update({ design: { ...ev.design, tpl: old && t ? t : tplOf(ev), extra: { ...x, occ: x.occ || c } } }).eq("id", ev.id)); };
+      const chat = (who, text) => { const n = (who?.phone || "").replace(/\D/g, "").replace(/^0(?=1)/, "20"); if (!n) throw new Error("العميل ملوش رقم"); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank"); };
+      const setTo = (o, x) => async () => { q(await db.from("orders").update(x).eq("id", o.id)); await redraw(); };
+      const nextStep = (o, who, ev) => {
+        const inv = o.service.startsWith("invitation"), proof = o.payments.find(p => p.status === "pending"), hi = `أهلًا ${who?.full_name || ""} ❤️ `, B = (mine, title, ...k) => ({ mine, title, k });
+        if (["completed", "cancelled"].includes(o.status)) return null;
+        if (proof) return B(1, "العميل بعت إثبات الدفع. راجعيه", button("شوفي الإثبات", async () => { const u = q(await db.storage.from("payment-proofs").createSignedUrl(proof.proof_path, 120)); window.open(u.signedUrl, "_blank"); }, "btn alt"),
+          button("الفلوس وصلت ✓", async () => { if (!confirm("متأكدة إن الفلوس وصلت؟")) return; q(await db.from("payments").update({ status: "confirmed" }).eq("id", proof.id)); if (inv && !ev?.is_active) await activate(o); await redraw(); }),
+          button("مش مظبوط", async () => { if (!confirm("ترفضي الإثبات؟")) return; q(await db.from("payments").update({ status: "rejected" }).eq("id", proof.id)); await redraw(); }, "btn alt"));
+        if (inv && ev?.is_active) return B(1, "الدعوة جاهزة. ابعتيها وقفّلي الطلب", button("ابعتي اللينك واتساب", async () => chat(who, `${hi}دعوتكم جاهزة 🎉\n${inviteUrl(ev)}\n\nوالردود والمعازيم والألعاب من هنا:\n${new URL("couple.html", location.href).href}`)),
+          link("شوفيها الأول", inviteUrl(ev), "btn alt"), button("خلصت ✓", setTo(o, { status: "completed" }), "btn alt"));
+        if (o.price == null) { const [l, i] = input("السعر بالجنيه", "", "number"); i.min = 1;
+          return B(1, "حددي السعر علشان العميل يدفع", l, button("حفظ السعر", async () => { if (!(+i.value > 0)) throw new Error("اكتبي السعر"); await setTo(o, { price: +i.value, status: "awaiting_payment" })(); })); }
+        if (["new", "awaiting_contact"].includes(o.status)) return B(1, `طلب جديد بـ ${o.price} ج.م. كلّميه وافتحيله الدفع`, button("كلّميه واتساب", async () => chat(who, `${hi}طلبك وصل TOON TALE ✨ السعر ${o.price} ج.م، ورقم التحويل هتلاقيه في حسابك على الموقع.`), "btn alt"),
+          button("افتحي الدفع", setTo(o, { status: "awaiting_payment" })));
+        if (["awaiting_payment", "payment_review"].includes(o.status)) return B(0, "مستنيين العميل يدفع", button("فكّريه واتساب", async () => chat(who, `${hi}مستنيين التحويل علشان نبدأ. ${o.price} ج.م، وارفعي صورة الإثبات من حسابك على الموقع.`), "btn alt"),
+          ...(inv ? [button("دفع بره الموقع؟ اعملي الدعوة", async () => { if (!confirm("متأكدة إن الفلوس وصلت؟ هيتعمل لينك الدعوة ويتفعّل.")) return; await activate(o); await redraw(); }, "btn alt")] : []));
+        if (inv) return B(1, "الدفع متأكد. اعملي لينك الدعوة", button("اعملي الدعوة", async () => { await activate(o); await redraw(); }));
+        if (o.status === "paid") return B(1, "الدفع متأكد. ابدأي الفيديو", button("بدأت الشغل", setTo(o, { status: "in_progress" })));
+        if (["in_progress", "needs_changes"].includes(o.status)) { const [l, i] = input("لينك الفيديو (https)", o.delivery_url || "", "url"); i.dir = "ltr";
+          return B(1, o.status === "needs_changes" ? "العميل طالب تعديل. ابعتي النسخة الجديدة" : "الفيديو في الشغل. لما يخلص حطي لينكه", l, button("ابعتيه للعميل يراجعه", async () => { if (!/^https:\/\//.test(i.value.trim())) throw new Error("اللينك لازم يبدأ بـ https"); await setTo(o, { delivery_url: i.value.trim(), status: "awaiting_review" })(); })); }
+        if (o.status === "awaiting_review") return B(0, "مستنيين رأي العميل في الفيديو", button("فكّريه واتساب", async () => chat(who, `${hi}الفيديو جاهز للمراجعة في حسابك على الموقع.`), "btn alt"));
+        return B(1, "العميل وافق. سلّمي الفيديو وقفّلي الطلب", button("خلصت ✓", setTo(o, { status: "completed" }))); };
       const cards = orders.map(o => {
         const who = people.find(p => p.id === o.customer_id);
         const [pl, price] = input("السعر", o.price, "number"), [sl, status] = select("الحالة", Object.entries(STATUS), o.status);
         const c = card(el("h3", "", `${SERVICE[o.service]} — ${who?.full_name || "عميل"} ${who?.phone || ""}`),
-          el("p", "", `رقم الطلب: ${o.id.slice(0, 8)} | ${o.package_snapshot?.name || ""}`),
+          el("p", "", `رقم الطلب: ${o.id.slice(0, 8)} | ${o.package_snapshot?.name || ""}${o.details.names ? " | " + o.details.names : ""}`),
           el("p", "", Object.entries(o.details).filter(([k, v]) => v && k !== "world_slug").map(([k, v]) => `${FIELDS[k] || k}: ${noFilm(v)}`).join(" | ")), filmLink(o), pl, sl,
           button("حفظ", async () => { q(await db.from("orders").update({ price: price.value === "" ? null : +price.value, status: status.value }).eq("id", o.id)); await redraw(); }));
         o.payments.forEach(p => {
@@ -45,8 +77,8 @@ auth(async function render() {
         if (o.service.startsWith("invitation")) {
           const ev = events.find(x => x.order_id === o.id);
           if (ev?.is_active) {
-            const url = () => new URL((t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite") + ev.public_token, location.href).href;
-            const [tl, tpl] = select("قالب الدعوة", TPLS, ev.design?.tpl || "invite");
+            const url = () => inviteUrl(ev);
+            const [tl, tpl] = select("قالب الدعوة", TPLS, tplOf(ev));
             const [l, i] = input("لينك الدعوة (ابعتيه للعميلة)", url()); i.readOnly = true; i.dir = "ltr";
             tpl.onchange = async () => { q(await db.from("events").update({ design: { ...ev.design, tpl: tpl.value } }).eq("id", ev.id)); await redraw(); };
             const [ol2, occ2] = select(`الدعوة دي لإيه؟${o.details.occasion ? " (العميل طلب: " + o.details.occasion + ")" : ""}`, OCCS, ev.design?.extra?.occ || "");
@@ -55,8 +87,8 @@ auth(async function render() {
             c.append(l, button("نسخ اللينك", async () => navigator.clipboard.writeText(i.value)));
           } else if (!ev && o.status !== "cancelled") c.append(button("تأكيد الدفع وعمل لينك الدعوة", async () => {
             if (!confirm("متأكدة إن الفلوس وصلت؟ هيتعمل لينك الدعوة ويتفعّل.")) return;
-            q(await db.rpc("admin_activate", { p_order: o.id })); await redraw(); }));
-          if (ev?.is_active) c.append(link("فتح صفحة المعزوم", (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite") + ev.public_token, "btn alt"));
+            await activate(o); await redraw(); }));
+          if (ev?.is_active) c.append(link("فتح صفحة المعزوم", inviteUrl(ev), "btn alt"));
           if (ev) c.append(el("p", "", `المناسبة: ${ev.names} | ${ev.is_active ? "مفعلة" : "متوقفة"}`),
             button(ev.is_active ? "إيقاف الرابط" : "تفعيل الرابط", async () => { q(await db.from("events").update({ is_active: !ev.is_active }).eq("id", ev.id)); await redraw(); }, "btn alt"));
           else if (["paid", "in_progress", "awaiting_review", "needs_changes", "ready", "completed"].includes(o.status)) {
@@ -78,9 +110,19 @@ auth(async function render() {
           button("فتح واتساب", async () => { const n = (who?.phone || "").replace(/\D/g, "").replace(/^0(?=1)/, "20"); if (!n) throw new Error("العميل ملوش رقم"); window.open(`https://wa.me/${n}?text=${encodeURIComponent(message.value)}`, "_blank"); }, "btn alt"),
           button("صور الطلب", async () => { const st = db.storage.from("order-files"), dir = `${o.customer_id}/${o.id}`, list = q(await st.list(dir)); if (!list.length) throw new Error("مفيش صور");
             for (const f of list) { const u = q(await st.createSignedUrl(`${dir}/${f.name}`, 300)), im = el("img"); im.src = u.signedUrl; im.alt = ""; im.style.width = "110px"; c.append(im); } }, "btn alt"));
+        // ترتيب الكارت: العنوان، الخطوة الجاية، والباقي مطوي
+        const kids = [...c.children], step = nextStep(o, who, events.find(x => x.order_id === o.id)), rest = fold("كل التفاصيل والأدوات", ...kids.slice(2));
+        kids[0].append(el("small", "", STATUS[o.status])); kids[0].querySelector("small").className = "chip";
+        if (step) { const b = el("div", "step" + (step.mine ? " mine" : "")), row = el("div", "row"); b.append(el("b", "", step.title), ...step.k.filter(x => x.tagName === "LABEL"), row); row.append(...step.k.filter(x => x.tagName !== "LABEL")); c.append(b); }
+        c.append(rest); c.dataset.act = step ? (step.mine ? "me" : "wait") : "done";
         return c;
       });
-      return [head, card(fs, ft), ...cards];
+      const rank = { me: 0, wait: 1, done: 2 }, count = k => cards.filter(c => c.dataset.act === k).length, chips = el("div", "actions");
+      cards.sort((a, b) => rank[a.dataset.act] - rank[b.dataset.act]);
+      let only = ""; [["", `الكل (${cards.length})`], ["me", `محتاج منك (${count("me")})`], ["wait", `مستنيين العميل (${count("wait")})`], ["done", `خلص (${count("done")})`]].forEach(([k, t]) => { const b = el("button", k ? "btn alt" : "btn", t); b.type = "button";
+        b.onclick = () => { only = k; [...chips.children].forEach(x => x.className = x === b ? "btn" : "btn alt"); apply(); }; chips.append(b); });
+      pick = c => !only || c.dataset.act === only;
+      return [chips, fold("بحث وأرقام", head, card(fs, ft)), ...(cards.length ? cards : [el("p", "", "مفيش طلبات لسه.")])];
     },
     async packages() {
       const rows = q(await db.from("packages").select("*").order("sort"));

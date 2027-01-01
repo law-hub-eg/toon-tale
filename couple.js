@@ -2,10 +2,11 @@ auth(async function render(user) {
   const members = q(await db.from("event_members").select("event_id").eq("user_id", user.id));
   const events = members.length ? q(await db.from("events").select("*").in("id", members.map(m => m.event_id))) : [];
   const [cl, code] = input("عندك كود دعوة من شريكك؟");
-  const nodes = [card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt"))];
+  const join = card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt")), all = [];
   for (const ev of events) {
+    const G = { inv: [], txt: [], ppl: [], fun: [], say: [] }; let guests = [];
     const has = q(await db.rpc("event_features", { p_event: ev.id }));
-    const base = location.href.replace(/couple(\.html)?([?#].*)?$/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite"));
+    const base = inviteUrl(ev, "-").slice(0, -1);
     const copy = t => { const s = el("span"), w = el("select"); w.setAttribute("aria-label", "رايحة لمين؟"); w.style.cssText = "width:auto;display:inline-block;margin:0 8px";
       [["", "لأي حد"], ["friend", "لصحابنا"], ["aunt", "لطنط"], ["boss", "للمدير"], ["kid", "للأطفال"], ["far", "للمسافرين"]].forEach(([v, x]) => { const o = el("option", "", x); o.value = v; w.append(o); });
       s.append(button("نسخ الرابط", async () => navigator.clipboard.writeText(base + t + (w.value ? "&w=" + w.value : "")), "btn alt"), w); return s; };
@@ -15,12 +16,12 @@ auth(async function render(user) {
     mod.checked = ev.admin_moderation; mod.style.width = "auto"; e.hidden = !has.includes("instapay");
     // محتوى الدعوة: حكايتنا والبرنامج ورقم الهدية ولعبة العروسين
     const x = ev.design?.extra || {}, parts = [], read = {};
-    const add = (title, ...fields) => parts.push(el("h3", "", title), ...fields.map(f => f[0]));
+    const add = (title, ...fields) => parts.push(el("h3", "", title), ...fields.map(f => Array.isArray(f) ? f[0] : f));
     if (has.includes("story")) {
       const rows = ["أول مقابلة", "الخطوبة", "كتب الكتاب"].map((t, i) => [
         input(`محطة ${i + 1}: العنوان`, x.story?.[i]?.t ?? "", "text"), input("التاريخ", x.story?.[i]?.d), input("جملة قصيرة (اختياري)", x.story?.[i]?.x)]);
       rows.forEach((r, i) => r[0][1].placeholder = ["أول مقابلة", "الخطوبة", "كتب الكتاب"][i]);
-      add("حكايتنا", ...rows.flat());
+      add("حكايتنا", ...rows.map((r, i) => fold(r[0][1].value || ["أول مقابلة", "الخطوبة", "كتب الكتاب"][i], ...r.map(f => f[0]))));
       read.story = () => rows.map(([t, d, l]) => ({ t: t[1].value.trim(), d: d[1].value.trim(), x: l[1].value.trim() }));
     }
     if (has.includes("program")) {
@@ -34,7 +35,7 @@ auth(async function render(user) {
     if (has.includes("quiz")) {
       const qs = [0, 1, 2, 3, 4, 5].map(i => [input(`سؤال ${i + 1}`, x.quiz?.[i]?.q), input("الإجابة الصح", x.quiz?.[i]?.o?.[0]),
         input("إجابة غلط", x.quiz?.[i]?.o?.[1]), input("إجابة غلط", x.quiz?.[i]?.o?.[2])]);
-      add("لعبة: تعرفوا العروسين قد إيه؟", ...qs.flat());
+      add("لعبة: تعرفوا العروسين قد إيه؟", ...qs.map((r, i) => fold(r[0][1].value || `سؤال ${i + 1}`, ...r.map(f => f[0]))));
       read.quiz = () => qs.map(([q_, ...o]) => ({ q: q_[1].value.trim(), o: o.map(a => a[1].value.trim()) }));
     }
     if (parts.length) parts.push(el("p", "", "أي جزء تسيبوه فاضي مش هيظهر في الدعوة."), button("حفظ محتوى الدعوة", async () => {
@@ -43,19 +44,19 @@ auth(async function render(user) {
       await render(user); $("msg").textContent = "اتحفظ ✓";
     }));
 
-    nodes.push(el("h2", "", ev.names), card(el("p", "", ev.is_active ? "الدعوة مفعلة" : "لسه متفعلتش من الإدارة"), copy(ev.public_token), a, b, c, d, e, f, g, button("حفظ", async () => {
+    G.inv.push(card(el("h3", "", "بيانات الدعوة"), a, b, c, d, e, f, g, button("حفظ", async () => {
       if (gift.value && !gift.value.startsWith("https://")) throw new Error("رابط إنستاباي لازم يبدأ بـ https");
       const digits = phone.value.replace(/\D/g, "").replace(/^0(?=1)/, "20");
       q(await db.from("events").update({ welcome: welcome.value, venue: venue.value, map_url: map.value || null, design: { ...ev.design, phone: digits },
         gift: { url: gift.value }, gift_enabled: !!gift.value && has.includes("instapay"), max_companions: +max.value, admin_moderation: mod.checked }).eq("id", ev.id));
       await render(user);
     })));
-    if (parts.length) nodes.push(card(...parts));
+    if (parts.length) G.txt.push(card(...parts));
     // مناسبة الدعوة وجملها الخاصة
     const ex = ev.design?.extra || {}, wd = ex.words || {}, [o1, oc] = select("الدعوة دي لإيه؟", OCCS, ex.occ || ""), [w1, m1] = input("جملة الدعوة (سيبوها فاضية لجملتنا الجاهزة)", wd.msg, "area"), [w2, m2] = input("جملة تانية (اختياري)", wd.wish), [w3, m3] = input("جملة الختام (اختياري)", wd.bye);
     [m1, m2, m3].forEach(f => f.maxLength = 160);
-    nodes.push(card(el("h3", "", "المناسبة وكلام الدعوة"), o1, w1, w2, w3, button("حفظ الكلام", async () => { q(await db.from("events").update({ design: { ...ev.design, extra: { ...ex, occ: oc.value, words: { msg: m1.value.trim(), wish: m2.value.trim(), bye: m3.value.trim() } } } }).eq("id", ev.id)); await render(user); })));
-    nodes.push(await funCard(ev, () => render(user), has.includes("quiz")));
+    G.txt.unshift(card(el("h3", "", "المناسبة وكلام الدعوة"), o1, w1, w2, w3, button("حفظ الكلام", async () => { q(await db.from("events").update({ design: { ...ev.design, extra: { ...ex, occ: oc.value, words: { msg: m1.value.trim(), wish: m2.value.trim(), bye: m3.value.trim() } } } }).eq("id", ev.id)); await render(user); })));
+    G.fun.push(await funCard(ev, () => render(user), has.includes("quiz")));
     const st = db.storage.from("couple-photos"), files = q(await st.list(ev.id));
     const [fl, file] = input(`صور العروسين (${files.length})`, "", "file"); file.accept = "image/jpeg,image/png,image/webp";
     const photos = card(fl, button("رفع", async () => {
@@ -68,31 +69,40 @@ auth(async function render(user) {
     }));
     for (const x of files) { const u = q(await st.createSignedUrl(`${ev.id}/${x.name}`, 600)), im = el("img"); im.src = u.signedUrl; im.alt = ""; im.style.width = "90px";
       photos.append(el("p"), im, button("مسح", async () => { q(await st.remove([`${ev.id}/${x.name}`])); await render(user); }, "btn alt")); }
-    nodes.push(photos);
+    G.inv.push(photos);
     const rsvps = has.includes("rsvp_log") ? q(await db.from("rsvps").select("*").eq("event_id", ev.id)) : [];
     const wishes = has.includes("wishes") ? q(await db.from("wishes").select("*").eq("event_id", ev.id)) : [];
     if (has.includes("guest_links")) {
-      const guests = q(await db.from("guests").select("*").eq("event_id", ev.id));
+      guests = q(await db.from("guests").select("*").eq("event_id", ev.id));
       const [gn, name] = input("اسم المعزوم"), [gp, gphone] = input("موبايله", "", "tel"), [gm, gmax] = input("مرافقين مسموحين", 0, "number");
-      nodes.push(card(el("h3", "", "المعازيم"), gn, gp, gm, button("إضافة", async () => { q(await db.from("guests").insert({ event_id: ev.id, name: name.value, phone: gphone.value || null, max_companions: +gmax.value })); await render(user); }),
+      G.ppl.push(card(el("h3", "", "لينك باسم كل معزوم"), gn, gp, gm, button("إضافة", async () => { q(await db.from("guests").insert({ event_id: ev.id, name: name.value, phone: gphone.value || null, max_companions: +gmax.value })); await render(user); }),
         ...guests.map(x => { const r = el("p", "", `${x.name} | ${x.opened_at ? "فتح الدعوة" : "لسه مفتحش"} | ${rsvps.some(y => y.guest_id === x.id) ? "رد" : "مردش"} `);
           r.append(copy(x.token), button("مسح", async () => { q(await db.from("guests").delete().eq("id", x.id)); await render(user); }, "btn alt")); return r; })));
     }
-    if (has.includes("rsvp_log")) nodes.push(card(el("h3", "", `الحضور المتوقع: ${rsvps.filter(r => r.attending).reduce((s, r) => s + 1 + r.companions, 0)} | اعتذار: ${rsvps.filter(r => !r.attending).length}`),
+    if (has.includes("rsvp_log")) G.ppl.unshift(card(el("h3", "", `الحضور المتوقع: ${rsvps.filter(r => r.attending).reduce((s, r) => s + 1 + r.companions, 0)} | اعتذار: ${rsvps.filter(r => !r.attending).length}`),
       ...rsvps.map(r => el("p", "", `${r.name} | ${r.attending ? "حاضر +" + r.companions : "معتذر"} | ${r.phone || ""}`))));
-    if (has.includes("wishes")) nodes.push(card(el("h3", "", "كلام من القلب"), ...wishes.map(w => { const r = el("p", "", `${w.name}: ${w.body} (${w.status}) `);
+    if (has.includes("wishes")) G.say.push(card(el("h3", "", "كلام من القلب"), ...wishes.map(w => { const r = el("p", "", `${w.name}: ${w.body} (${w.status}) `);
       [["approved", "نشر"], ["hidden", "إخفاء"]].forEach(([s, t]) => r.append(button(t, async () => { q(await db.from("wishes").update({ status: s }).eq("id", w.id)); await render(user); }, "btn alt")));
       r.append(button("حذف", async () => { q(await db.from("wishes").delete().eq("id", w.id)); await render(user); }, "btn alt")); return r; })));
-    if (has.includes("export")) nodes.push(card(button("تصدير الردود والتهاني", async () => {
+    if (has.includes("export")) G.ppl.push(card(button("تصدير الردود والتهاني", async () => {
       const cell = v => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
       const rows = [["النوع", "الاسم", "الرد/الرسالة", "المرافقين", "الموبايل"], ...rsvps.map(r => ["حضور", r.name, r.attending ? "حاضر" : "معتذر", r.companions, r.phone]), ...wishes.map(w => ["تهنئة", w.name, w.body, "", ""])];
       const l = link("", URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }))); l.download = "toon-tale.csv"; l.click();
     })));
     const [pl, mail] = input("إيميل الشريك (لصاحب الطلب)", "", "email"), out = el("p");
-    nodes.push(card(pl, button("إنشاء كود دعوة", async () => { out.textContent = "الكود: " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: mail.value })); }, "btn alt"), out));
+    G.inv.push(card(el("h3", "", "شريكك يدخل معاك"), pl, button("إنشاء كود دعوة", async () => { out.textContent = "الكود: " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: mail.value })); }, "btn alt"), out));
+    // فوق: الدعوة والأرقام. تحت: تبويبات
+    const yes = rsvps.filter(r => r.attending), left = guests.filter(x => !rsvps.some(y => y.guest_id === x.id)).length, days = ev.event_at ? Math.ceil((new Date(ev.event_at) - Date.now()) / 864e5) : null;
+    const big = (n, t) => { const d = el("div", "big"); d.append(el("b", "", String(n)), el("span", "", t)); return d; }, nums = el("div", "bigs");
+    if (has.includes("rsvp_log")) nums.append(big(yes.reduce((s, r) => s + 1 + r.companions, 0), "جايين"), big(rsvps.length - yes.length, "اعتذروا")); if (guests.length) nums.append(big(left, "لسه مردوش")); if (days > 0) nums.append(big(days, "يوم فاضل"));
+    const see = link("شوفوا دعوتكم", inviteUrl(ev)); see.target = "_blank"; const top = card(el("h2", "", ev.names), ...(ev.is_active ? [nums, see, " ", copy(ev.public_token)] : [el("p", "", "الدعوة بتتفعّل أول ما الدفع يتأكد. تقدروا تجهزوا المحتوى من دلوقتي.")])); top.classList.add("top");
+    render.tabs = render.tabs || {};
+    const list = [["inv", "الدعوة"], ["ppl", `المعازيم (${rsvps.length})`], ["txt", "الكلام والحكاية"], ["fun", "الألعاب"], ["say", `التهاني (${wishes.length})`]].map(([k, t]) => [k, t, G[k]]).filter(x => x[2].length);
+    all.push(top, ...tabsOf(list, render.tabs[ev.id], k => render.tabs[ev.id] = k));
   }
-  if (!events.length) nodes.push(el("p", "", "مفيش مناسبة على حسابك لسه."));
-  $("app").replaceChildren(...nodes);
+  if (!$("cpcss")) { const st = el("style", "", `.bigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px;margin:14px 0}.big{background:#fff;border:2.5px solid var(--navy);border-radius:18px;padding:10px 4px;text-align:center}.big b,.big span{margin:0!important;padding:0!important;min-height:0!important;display:block!important}.big b{font-size:30px;line-height:1.2}.big span{font-size:13px}.card.top{background:var(--yellow);text-align:center}.card details{border-top:2px solid rgba(30,31,63,.15)}summary{cursor:pointer;padding:12px 0;font-weight:700}#app>.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 18px}`); st.id = "cpcss"; document.head.append(st); }
+  if (!events.length) all.push(card(el("h2", "", "لسه مفيش مناسبة"), el("p", "", "أول ما طلبكم يتأكد، دعوتكم وردود المعازيم هتظهر هنا."), link("اختاروا دعوة", "invitations.html")), join); else all.push(fold("معاك كود دعوة من شريكك؟", join));
+  $("app").replaceChildren(...all);
 });
 
 // الألعاب والمفاجآت: تشغيل، جايزة، أسئلة العميل، والنتايج

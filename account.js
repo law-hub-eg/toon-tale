@@ -1,5 +1,7 @@
 // المرحلة 1: الطلبات المدفوعة متوقفة مؤقتًا. للتشغيل تاني: false
 const ORDERS_PAUSED = false;
+// تسجيل الطلب في تيك توك، من غير أي بيانات شخصية
+const track = row => { try { window.ttq?.track("PlaceAnOrder", { content_type: "product", content_id: row.service, content_name: SERVICE[row.service], currency: "EGP" }); } catch (x) {} };
 auth(async function render(user) {
   if (q(await db.from("blocked_users").select("user_id").eq("user_id", user.id)).length) { $("app").textContent = "الحساب متوقف. كلمينا على واتساب 01114572182."; return; }
   const updates = q(await db.from("order_updates").select("*").order("created_at"));
@@ -25,7 +27,7 @@ auth(async function render(user) {
         row = { service: "invitation_template", template_id: x.invitation_templates.id, package_id: x.packages.id,
           details: { names: auto.names, date: String(auto.date || "").slice(0, 10), time: auto.time || "", venue: auto.venue, story: auto.story, occasion: auto.occasion } };
       }
-      const made = q(await db.from("orders").insert(row).select("id").single()); localStorage.removeItem("toonDraft");
+      const made = q(await db.from("orders").insert(row).select("id").single()); localStorage.removeItem("toonDraft"); track(row);
       localStorage.removeItem("toonForm:invitations"); localStorage.removeItem("toonForm:video");
       let sent = 0; const pics = await ttPhotos.get();
       for (const [i, img] of pics.entries()) { const r = await db.storage.from("order-files").upload(`${user.id}/${made.id}/${i + 1}`, img, { contentType: img.type }); if (!r.error) sent++; }
@@ -60,7 +62,7 @@ auth(async function render(user) {
     else { const x = opts[combo.value]; if (!x) throw new Error("مفيش قالب متاح");
       row.template_id = x.invitation_templates.id; row.package_id = x.packages.id; row.details.venue = venue.value; }
     if (draft?.world) Object.assign(row.details, { world: draft.world, world_slug: draft.world_slug, occasion: draft.occasion, product: draft.product });
-    q(await db.from("orders").insert(row)); try { localStorage.removeItem("toonDraft"); localStorage.removeItem("toonNew"); } catch (x) {} await render(user);
+    q(await db.from("orders").insert(row)); track(row); try { localStorage.removeItem("toonDraft"); localStorage.removeItem("toonNew"); } catch (x) {} await render(user);
     $("app").prepend(el("p", "", "طلبك وصل ✨"));
   }));
 
@@ -92,11 +94,11 @@ auth(async function render(user) {
     }
     updates.filter(u => u.order_id === o.id).forEach(u => c.append(el("p", "", `${new Date(u.created_at).toLocaleDateString("ar-EG")}: ${u.message}`)));
     const info = Object.entries(o.details).filter(([k, v]) => v && !["world_slug"].includes(k)).map(([k, v]) => `${FIELDS[k] || k}: ${v}`);
-    const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => el("p", "", t))); c.append(more);
+    const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => { const p = el("p", "", noFilm(t)); p.style.whiteSpace = "pre-line"; return p; })); c.append(more);
+    if (filmLink(o)) c.append(filmLink(o));
     const ev = events.find(e => e.order_id === o.id);
     if (ev?.is_active) {
-      const t = ev.design?.tpl || "wedding-preview";
-      const url = new URL((/^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`) + ev.public_token, location.href).href;
+      const url = inviteUrl(ev);
       const open = link("افتحي دعوتك", url); open.target = "_blank";
       c.append(open, " ", button("نسخ لينك الدعوة", () => navigator.clipboard.writeText(url), "btn alt"), " ", link("مناسبتي (الردود والمحتوى)", "couple.html", "btn alt"));
     }
