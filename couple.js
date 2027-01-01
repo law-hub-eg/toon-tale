@@ -5,7 +5,7 @@ auth(async function render(user) {
   const nodes = [card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt"))];
   for (const ev of events) {
     const has = q(await db.rpc("event_features", { p_event: ev.id }));
-    const base = location.href.replace(/couple\.html.*/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite"));
+    const base = location.href.replace(/couple(\.html)?([?#].*)?$/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite"));
     const copy = t => button("نسخ الرابط", async () => navigator.clipboard.writeText(base + t), "btn alt");
     const [a, welcome] = input("رسالة الترحيب", ev.welcome, "area"), [b, venue] = input("المكان", ev.venue), [c, map] = input("رابط الخريطة (https)", ev.map_url),
       [d, phone] = input("واتساب العروسين", ev.design?.phone, "tel"), [e, gift] = input("رابط إنستاباي (اختياري)", ev.gift?.url),
@@ -101,7 +101,7 @@ async function funCard(ev, again, quiz) {
     const qs = rows.filter(x => x.qq.value.trim()).map((x, i) => { const a = x.as.map(y => y[1].value.trim()), k = +x.ok.value; if (a.filter(Boolean).length < 2 || !a[k]) throw new Error(`السؤال ${i + 1}: محتاج اختيارين على الأقل، والإجابة الصح تكون مكتوبة`); const keep = a.map((t, j) => ({ t, j })).filter(z => z.t); return { q: x.qq.value.trim(), a: keep.map(z => z.t), ok: keep.findIndex(z => z.j === k), r: x.r.value.trim() }; });
     if (qs.length && qs.length < 3) throw new Error("اكتبي 3 أسئلة على الأقل، أو امسحيهم كلهم");
     q(await db.from("events").update({ design: { ...ev.design, game: { on: on.checked, prize: prize.value.trim(), qs: quiz ? g.qs || [] : qs } } }).eq("id", ev.id)); await again(); }));
-  const r = await db.rpc("couple_fun", { p_event: String(ev.id) }); if (r.error) return c;
+  const r = await db.rpc("couple_fun", { p_event: String(ev.id) }); if (r.error) { c.append(el("p", "", "النتايج هتظهر هنا أول ما ملف قاعدة البيانات يتشغّل.")); return c; }
   const d = r.data, del = (x, t) => { const p = el("p", "", t + " "); p.append(button("مسح", async () => { q(await db.rpc("delete_fun", { p_id: x.id })); await again(); }, "btn alt")); return p; };
   const list = (t, a) => { const b = el("details"); b.append(el("summary", "", t), ...a); return b; };
   c.append(list(`أبطال اللعبة (${d.scores.length})`, d.scores.map(x => del(x, `${x.n}: ${x.s}`))), list(`الفوانيس (${d.lanterns.length})`, d.lanterns.map(x => del(x, x.n))),

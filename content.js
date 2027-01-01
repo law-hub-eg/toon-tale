@@ -6,7 +6,7 @@
   const s = await fetch(`${SB_URL}/rest/v1/settings?select=key,value&or=(key.like.c:*,key.like.img:*)`, { headers: { apikey: SB_KEY } });
   const set = Object.fromEntries((s.ok ? await s.json() : []).map(x => [x.key, x.value]));
   document.querySelectorAll("[data-c]").forEach(e => { if (set["c:" + e.dataset.c]) e.textContent = set["c:" + e.dataset.c]; });
-  const page = location.pathname.split("/").pop() || "index.html";
+  const page = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") + ".html";
   if (page !== "index.html") return;
   const rows = await r.json(), main = document.querySelector("main"), end = document.getElementById("contact");
   [["portfolio", "من أعمالنا"], ["review", "آراء عملائنا"], ["faq", "أسئلة تانية"]].forEach(([kind, title]) => {
