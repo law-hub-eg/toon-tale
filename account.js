@@ -94,6 +94,7 @@ auth(async function render(user) {
     // واتساب للدفع والمتابعة، ورقم الطلب مكتوب في الرسالة
     if (["new", "awaiting_contact", "awaiting_payment"].includes(o.status)) { const w = link("كمّلوا على واتساب", wa(SHOP, `طلب رقم ${o.id.slice(0, 8)}\n${SERVICE[o.service]}\nالأسماء: ${o.details.names || "-"}\nعايزين نكمل الدفع والتفاصيل.`)); w.target = "_blank"; w.rel = "noopener"; c.append(el("p", "", `رقم الطلب: ${o.id.slice(0, 8)}`), w); }
     if (!paused && o.status === "awaiting_payment" && o.price != null) {
+      if (o.service === "animation") c.append(el("p", "", `المطلوب دلوقتي 50%: ${Math.ceil(o.price / 2)} ج.م، والباقي قبل التسليم.`));
       const [f, file] = input("صورة إثبات الدفع (أقل من 2 ميجا)", "", "file"); file.accept = "image/jpeg,image/png,image/webp";
       const box = el("p", "", pay || "رقم التحويل هيوصلك على واتساب."); box.style.cssText = "white-space:pre-line;font-weight:800;background:#FFCB4F;color:#1E1F3F;border-radius:14px;padding:12px";
       c.append(box, ...(pay ? [el("p", "", "حوّلوا على البيانات دي بس. رقم الواتساب للكلام والمتابعة، مش للتحويل.")] : []), f, button("رفع الإثبات", async () => {

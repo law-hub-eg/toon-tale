@@ -41,6 +41,7 @@ auth(async function render() {
       const matchOrder = async (o, ev) => { const x = ev.design?.extra || {}; q(await db.from("events").update({ design: { ...ev.design, tpl: orderTpl(o.details) || tplOf(ev), extra: { ...x, occ: x.occ || orderOcc(o.details) } } }).eq("id", ev.id)); };
       const tplName = k => TPLS.find(t => t[0] === k)?.[1] || k;
       const chat = (who, text) => { const n = (who?.phone || "").replace(/\D/g, "").replace(/^0(?=1)/, "20"); if (!n) throw new Error("العميل ملوش رقم"); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank"); };
+      const ask = o => o.service === "animation" ? `السعر ${o.price} ج.م، والمطلوب دلوقتي 50%: ${Math.ceil(o.price / 2)} ج.م` : `السعر ${o.price} ج.م`;
       const setTo = (o, x) => async () => { q(await db.from("orders").update(x).eq("id", o.id)); await redraw(); };
       // إلغاء الطلب بيقفل الدعوة، وبعده بس يظهر المسح النهائي (database-delete-orders.sql)
       const cancel = async o => { const ev = events.find(x => x.order_id === o.id); if (!confirm(ev?.is_active ? "نلغي الطلب؟ لينك الدعوة هيتقفل عند المعازيم." : "نلغي الطلب؟")) return;
@@ -55,20 +56,20 @@ auth(async function render() {
       const nextStep = (o, who, ev) => {
         if (o.status === "cancelled") return { dead: 1, title: "الطلب ملغي", k: [button("امسحيه نهائي", async () => { if (!confirm(`نمسح طلب ${who?.full_name || "العميل"}${o.details.names ? " (" + o.details.names + ")" : ""} نهائي؟\nهيتمسح معاه الدعوة والردود والصور، ومش هيرجع تاني.${paidOne(o) ? "\n\nخدي بالك: الطلب ده مدفوع، وهيختفي من الحسابات." : ""}`)) return; const l = await wipe(o); await redraw(); wiped(l); }),
           button("رجّعيه", async () => { q(await db.from("orders").update({ status: paidOne(o) ? "paid" : "new" }).eq("id", o.id)); await redraw(); }, "btn alt")] };
-        const inv = o.service.startsWith("invitation"), proof = o.payments.find(p => p.status === "pending"), hi = `أهلًا ${who?.full_name || ""} ❤️ `, B = (mine, title, ...k) => ({ mine, title, k });
+        const inv = o.service.startsWith("invitation"), isBook = kindOf(o.package_snapshot) === "book", proof = o.payments.find(p => p.status === "pending"), hi = `أهلًا ${who?.full_name || ""} ❤️ `, B = (mine, title, ...k) => ({ mine, title, k });
         if (["completed", "cancelled"].includes(o.status)) return null;
         if (proof) return B(1, "العميل بعت إثبات الدفع. راجعيه", button("شوفي الإثبات", async () => { const u = q(await db.storage.from("payment-proofs").createSignedUrl(proof.proof_path, 120)); window.open(u.signedUrl, "_blank"); }, "btn alt"),
           button("الفلوس وصلت ✓", async () => { if (!confirm("متأكدة إن الفلوس وصلت؟")) return; q(await db.from("payments").update({ status: "confirmed" }).eq("id", proof.id)); if (inv && !ev?.is_active) await activate(o); await redraw(); }),
           button("مش مظبوط", async () => { if (!confirm("ترفضي الإثبات؟")) return; q(await db.from("payments").update({ status: "rejected" }).eq("id", proof.id)); await redraw(); }, "btn alt"));
         if (inv && ev?.is_active && orderTpl(o.details) && orderTpl(o.details) !== tplOf(ev) && !ev.design?.extra?.tplok) return B(1, `العميل طالب «${tplName(orderTpl(o.details))}» والدعوة مفتوحة على «${tplName(tplOf(ev))}»`,
           button("خليها زي ما طلب", async () => { await matchOrder(o, ev); await redraw(); }), button("سيبيها كده", async () => { q(await db.from("events").update({ design: { ...ev.design, extra: { ...ev.design?.extra, tplok: true } } }).eq("id", ev.id)); await redraw(); }, "btn alt"));
-        if (inv && ev?.is_active) return B(1, "الدعوة جاهزة. ابعتيها وقفّلي الطلب", button("ابعتي اللينك واتساب", async () => chat(who, `${hi}دعوتكم جاهزة 🎉\n${inviteUrl(ev)}\n\nوالردود والمعازيم والألعاب من هنا:\n${new URL("couple.html", location.href).href}`)),
-          link("شوفيها الأول", inviteUrl(ev), "btn alt"), button("خلصت ✓", setTo(o, { status: "completed" }), "btn alt"));
+        if (inv && ev?.is_active) return B(1, isBook ? "الكتاب جاهز. ابعتيه وقفّلي الطلب" : "الدعوة جاهزة. ابعتيها وقفّلي الطلب", button("ابعتي اللينك واتساب", async () => chat(who, `${hi}${isBook ? "كتابكم جاهز 🎉 ضيفوا صوركم وصوتكم من «مناسبتي»" : "دعوتكم جاهزة 🎉"}\n${isBook ? bookUrl(ev) : inviteUrl(ev)}\n\nوالردود والمعازيم والألعاب من هنا:\n${new URL("couple.html", location.href).href}`)),
+          link(isBook ? "شوفيه الأول" : "شوفيها الأول", isBook ? bookUrl(ev) : inviteUrl(ev), "btn alt"), button("خلصت ✓", setTo(o, { status: "completed" }), "btn alt"));
         if (o.price == null) { const [l, i] = input("السعر بالجنيه", "", "number"); i.min = 1;
           return B(1, "حددي السعر علشان العميل يدفع", l, button("حفظ السعر", async () => { if (!(+i.value > 0)) throw new Error("اكتبي السعر"); await setTo(o, { price: +i.value, status: "awaiting_payment" })(); })); }
-        if (["new", "awaiting_contact"].includes(o.status)) return B(1, `طلب جديد بـ ${o.price} ج.م. كلّميه وافتحيله الدفع`, button("كلّميه واتساب", async () => chat(who, `${hi}طلبك وصل TOON TALE ✨ السعر ${o.price} ج.م، ورقم التحويل هتلاقيه في حسابك على الموقع.`), "btn alt"),
+        if (["new", "awaiting_contact"].includes(o.status)) return B(1, `طلب جديد بـ ${o.price} ج.م. كلّميه وافتحيله الدفع`, button("كلّميه واتساب", async () => chat(who, `${hi}طلبك وصل TOON TALE ✨ ${ask(o)}، ورقم التحويل هتلاقيه في حسابك على الموقع.`), "btn alt"),
           button("افتحي الدفع", setTo(o, { status: "awaiting_payment" })));
-        if (["awaiting_payment", "payment_review"].includes(o.status)) return B(0, "مستنيين العميل يدفع", button("فكّريه واتساب", async () => chat(who, `${hi}مستنيين التحويل علشان نبدأ. ${o.price} ج.م، وارفعي صورة الإثبات من حسابك على الموقع.`), "btn alt"),
+        if (["awaiting_payment", "payment_review"].includes(o.status)) return B(0, "مستنيين العميل يدفع", button("فكّريه واتساب", async () => chat(who, `${hi}مستنيين التحويل علشان نبدأ. ${ask(o)}، وارفعي صورة الإثبات من حسابك على الموقع.`), "btn alt"),
           ...(inv ? [button("دفع بره الموقع؟ اعملي الدعوة", async () => { if (!confirm("متأكدة إن الفلوس وصلت؟ هيتعمل لينك الدعوة ويتفعّل.")) return; await activate(o); await redraw(); }, "btn alt")] : []));
         if (inv) return B(1, "الدفع متأكد. اعملي لينك الدعوة", button("اعملي الدعوة", async () => { await activate(o); await redraw(); }));
         if (o.status === "paid") return B(1, "الدفع متأكد. ابدأي الفيديو", button("بدأت الشغل", setTo(o, { status: "in_progress" })));
