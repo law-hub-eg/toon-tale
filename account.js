@@ -44,11 +44,13 @@ auth(async function render(user) {
     form.prepend(el("p", "", "بياناتك اتنقلت. راجعيها ودوسي «إرسال الطلب» تحت.")); }
   if (draft?.world) form.prepend(card(el("p", "", `العالم: ${draft.world} | المناسبة: ${draft.occasion} | المنتج: ${draft.product}`),
     button("إلغاء اختيار العالم", async () => { localStorage.removeItem("toonDraft"); await render(user); }, "btn alt")));
+  // الإيقاف المؤقت على العملاء بس، حساب الإدارة يقدر يعمل طلب تجريبي
+  const paused = ORDERS_PAUSED && !(await db.rpc("am_i_admin")).data;
   const list = orders.map(o => {
     const c = card(el("h3", "", `${SERVICE[o.service]} — ${STATUS[o.status]}`),
       el("p", "", `${o.details.names || ""} | ${o.package_snapshot?.name || ""} | السعر: ${o.price ?? "لسه متحددش"}`));
     if (o.payments?.some(p => p.status === "rejected") && o.status === "awaiting_payment") c.append(el("p", "", "الإثبات السابق اترفض. ارفعي إثبات جديد."));
-    if (!ORDERS_PAUSED && o.status === "awaiting_payment" && o.price != null) {
+    if (!paused && o.status === "awaiting_payment" && o.price != null) {
       const [f, file] = input("صورة إثبات الدفع (أقل من 2 ميجا)", "", "file"); file.accept = "image/jpeg,image/png,image/webp";
       c.append(el("p", "", pay || "بيانات الدفع هتتبعتلك من الإدارة."), f, button("رفع الإثبات", async () => {
         const img = file.files[0]; if (!img) throw new Error("اختاري صورة");
@@ -83,5 +85,5 @@ auth(async function render(user) {
     return c;
   });
   const pausedNote = card(el("h2", "", "قيد التجهيز"), el("p", "", "استقبال الطلبات الجديدة والدفع متوقف مؤقتًا لحد ما نخلص التجهيز. للاستفسار كلمينا على واتساب 01114572182."));
-  $("app").replaceChildren(me, ORDERS_PAUSED ? pausedNote : form, el("h2", "", "طلباتي"), ...(list.length ? list : [el("p", "", "مفيش طلبات لسه.")]));
+  $("app").replaceChildren(me, paused ? pausedNote : form, el("h2", "", "طلباتي"), ...(list.length ? list : [el("p", "", "مفيش طلبات لسه.")]));
 });
