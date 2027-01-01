@@ -4,8 +4,10 @@ auth(async function render(user) {
   const [cl, code] = input("عندك كود دعوة من شريكك؟");
   const join = card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt")), all = [];
   for (const ev of events) {
-    const G = { inv: [], txt: [], ppl: [], fun: [], say: [] }; let guests = [];
+    const G = { inv: [], book: [], txt: [], ppl: [], fun: [], say: [] }; let guests = [];
     const has = q(await db.rpc("event_features", { p_event: ev.id }));
+    const bookOnly = has.includes("book") && !has.includes("template");
+    if (has.includes("book")) G.book.push(await bookCard(ev, () => render(user)));
     const base = inviteUrl(ev, "-").slice(0, -1);
     const copy = t => { const s = el("span"), w = el("select"); w.setAttribute("aria-label", "رايحة لمين؟"); w.style.cssText = "width:auto;display:inline-block;margin:0 8px";
       [["", "لأي حد"], ["friend", "لصحابنا"], ["aunt", "لطنط"], ["boss", "للمدير"], ["kid", "للأطفال"], ["far", "للمسافرين"]].forEach(([v, x]) => { const o = el("option", "", x); o.value = v; w.append(o); });
@@ -89,15 +91,19 @@ auth(async function render(user) {
       const rows = [["النوع", "الاسم", "الرد/الرسالة", "المرافقين", "الموبايل"], ...rsvps.map(r => ["حضور", r.name, r.attending ? "حاضر" : "معتذر", r.companions, r.phone]), ...wishes.map(w => ["تهنئة", w.name, w.body, "", ""])];
       const l = link("", URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }))); l.download = "toon-tale.csv"; l.click();
     })));
-    const [pl, mail] = input("إيميل الشريك (لصاحب الطلب)", "", "email"), out = el("p");
-    G.inv.push(card(el("h3", "", "شريكك يدخل معاك"), pl, button("إنشاء كود دعوة", async () => { out.textContent = "الكود: " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: mail.value })); }, "btn alt"), out));
+    const [pl, mail] = input("إيميل أو موبايل خطيبك أو مراتك"), out = el("p");
+    if (bookOnly) { G.inv = []; G.txt = []; G.ppl = []; G.fun = []; }
+    G.inv.push(card(el("h3", "", "خطيبك أو مراتك (شخص واحد بس)"), pl, button("إنشاء كود دعوة", async () => {
+      const to = asEmail(mail.value); if (!to.includes("@")) throw new Error("اكتبي إيميل أو رقم موبايل صحيح");
+      out.textContent = "الكود (لشخص واحد، صالح 3 أيام): " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: to }));
+    }, "btn alt"), out));
     // فوق: الدعوة والأرقام. تحت: تبويبات
     const yes = rsvps.filter(r => r.attending), left = guests.filter(x => !rsvps.some(y => y.guest_id === x.id)).length, days = ev.event_at ? Math.ceil((new Date(ev.event_at) - Date.now()) / 864e5) : null;
     const big = (n, t) => { const d = el("div", "big"); d.append(el("b", "", String(n)), el("span", "", t)); return d; }, nums = el("div", "bigs");
     if (has.includes("rsvp_log")) nums.append(big(yes.reduce((s, r) => s + 1 + r.companions, 0), "جايين"), big(rsvps.length - yes.length, "اعتذروا")); if (guests.length) nums.append(big(left, "لسه مردوش")); if (days > 0) nums.append(big(days, "يوم فاضل"));
-    const see = link("شوفوا دعوتكم", inviteUrl(ev)); see.target = "_blank"; const top = card(el("h2", "", ev.names), ...(ev.is_active ? [nums, see, " ", copy(ev.public_token)] : [el("p", "", "الدعوة بتتفعّل أول ما الدفع يتأكد. تقدروا تجهزوا المحتوى من دلوقتي.")])); top.classList.add("top");
+    const see = link(bookOnly ? "شوفوا كتابكم" : "شوفوا دعوتكم", bookOnly ? bookUrl(ev) : inviteUrl(ev)); see.target = "_blank"; const top = card(el("h2", "", ev.names), ...(ev.is_active ? [nums, see, " ", bookOnly ? button("نسخ لينك الكتاب", () => navigator.clipboard.writeText(bookUrl(ev)), "btn alt") : copy(ev.public_token)] : [el("p", "", "الرابط بيتفعّل أول ما الدفع يتأكد. تقدروا تجهزوا المحتوى من دلوقتي.")])); top.classList.add("top");
     render.tabs = render.tabs || {};
-    const list = [["inv", "الدعوة"], ["ppl", `المعازيم (${rsvps.length})`], ["txt", "الكلام والحكاية"], ["fun", "الألعاب"], ["say", `التهاني (${wishes.length})`]].map(([k, t]) => [k, t, G[k]]).filter(x => x[2].length);
+    const list = [["book", "الكتاب"], ["inv", bookOnly ? "الشريك" : "الدعوة"], ["ppl", `المعازيم (${rsvps.length})`], ["txt", "الكلام والحكاية"], ["fun", "الألعاب"], ["say", `التهاني (${wishes.length})`]].map(([k, t]) => [k, t, G[k]]).filter(x => x[2].length);
     all.push(top, ...tabsOf(list, render.tabs[ev.id], k => render.tabs[ev.id] = k));
   }
   if (!$("cpcss")) { const st = el("style", "", `.bigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px;margin:14px 0}.big{background:#fff;border:2.5px solid var(--navy);border-radius:18px;padding:10px 4px;text-align:center}.big b,.big span{margin:0!important;padding:0!important;min-height:0!important;display:block!important}.big b{font-size:30px;line-height:1.2}.big span{font-size:13px}.card.top{background:var(--yellow);text-align:center}.card details{border-top:2px solid rgba(30,31,63,.15)}summary{cursor:pointer;padding:12px 0;font-weight:700}#app>.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 18px}`); st.id = "cpcss"; document.head.append(st); }
@@ -123,4 +129,52 @@ async function funCard(ev, again, quiz) {
   c.append(list(`أبطال اللعبة (${d.scores.length})`, d.scores.map(x => del(x, `${x.n}: ${x.s}`))), list(`الفوانيس (${d.lanterns.length})`, d.lanterns.map(x => del(x, x.n))),
     d.ready ? list(`كبسولة الزمن اتفتحت (${d.capsule.length})`, d.capsule.map(x => del(x, `${x.n}: ${x.b}`))) : el("p", "", `كبسولة الزمن: ${d.capsule_count} رسالة مقفولة${d.opens_at ? "، وهتتفتح " + new Date(d.opens_at).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) : ""}.`));
   return c;
+}
+
+// كتاب حكايتنا: الشكل والاسم والكلمتين والصوت والصور والرسالة المقفولة
+async function bookCard(ev, again) {
+  const a = await db.from("books").select("*").eq("event_id", ev.id).maybeSingle(), m = await db.from("book_media").select("slot,data").eq("event_id", ev.id);
+  if (a.error || m.error) return card(el("p", "", "الكتاب لسه متجهزش في قاعدة البيانات."));
+  const b = a.data || {}, media = Object.fromEntries(m.data.map(x => [x.slot, x.data]));
+  const put = async (slot, data) => {
+    if (data.length > 690000) throw new Error("الملف كبير. التسجيل يكون أقل من دقيقة");
+    q(await db.from("book_media").upsert({ event_id: ev.id, slot, data })); await again(); };
+  const drop = slot => async () => { q(await db.from("book_media").delete().eq("event_id", ev.id).eq("slot", slot)); await again(); };
+  const readUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+  const shrink = async f => { const im = new Image(); im.src = await readUrl(f); await im.decode(); const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .78); };
+  const [sl, style] = select("شكل الكتاب", Object.entries(TPL_BY_NAME).map(([n, k]) => [k, n]), b.style || tplOf(ev));
+  const [tl, title] = input("اسم الكتاب", b.title || ev.names), [al, wa_] = input("الكلمة الأولى (مثلًا: كلمة العريس)", b.word_a, "area"), [bl, wb] = input("الكلمة التانية (مثلًا: كلمة العروسة)", b.word_b, "area");
+  const [cl, cap] = input("رسالة للمستقبل (اختياري): محدش يقراها في الكتاب قبل اليوم اللي تختاروه", b.capsule, "area"), [dl, day] = input("تتفتح يوم", b.capsule_date, "date");
+  title.maxLength = 40; wa_.maxLength = wb.maxLength = 220; cap.maxLength = 300;
+  const voice = (slot, label) => {
+    const box = el("div"); box.append(el("b", "", label));
+    if (media[slot]) { const p = el("audio"); p.controls = true; p.src = media[slot]; p.style.cssText = "display:block;width:100%"; box.append(p, button("مسح الصوت", drop(slot), "btn alt")); return box; }
+    let rec; const go = el("button", "btn", "سجّلوا بصوتكم"); go.type = "button";
+    go.onclick = async () => {
+      if (rec) return rec.stop();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), parts = []; rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+        rec.ondataavailable = e => parts.push(e.data);
+        rec.onstop = guard(async () => { stream.getTracks().forEach(x => x.stop()); const type = rec.mimeType; rec = null; await put(slot, await readUrl(new Blob(parts, { type }))); });
+        rec.start(); go.textContent = "وقّفوا التسجيل واحفظوا"; const mine = rec; setTimeout(() => { if (rec === mine) mine.stop(); }, 60000);
+      } catch (x) { rec = null; say("التسجيل مش متاح هنا. سجلوا من مسجل الموبايل وارفعوا الملف"); }
+    };
+    const [fl, file] = input("أو ارفعوا تسجيل (أقل من دقيقة)", "", "file"); file.accept = "audio/*"; file.onchange = guard(async () => { if (file.files[0]) await put(slot, await readUrl(file.files[0])); });
+    box.append(el("p"), go, fl); return box;
+  };
+  const used = [1, 2, 3, 4, 5, 6].filter(n => media["p" + n]);
+  const [pl, pics] = input(`صور الكتاب (${used.length} من 6). أول صورة بتبقى على الغلاف`, "", "file"); pics.multiple = true; pics.accept = "image/*";
+  pics.onchange = guard(async () => {
+    const free = [1, 2, 3, 4, 5, 6].filter(n => !media["p" + n]); if (!free.length) throw new Error("وصلتوا لـ 6 صور. امسحوا واحدة الأول");
+    for (const [i, f] of [...pics.files].slice(0, free.length).entries()) q(await db.from("book_media").upsert({ event_id: ev.id, slot: "p" + free[i], data: await shrink(f) }));
+    await again(); });
+  const thumbs = el("div"); thumbs.style.cssText = "display:flex;flex-wrap:wrap;gap:10px";
+  used.forEach(n => { const d = el("div"), im = el("img"); im.src = media["p" + n]; im.alt = ""; im.style.cssText = "width:90px;display:block"; d.append(im, button("مسح", drop("p" + n), "btn alt")); thumbs.append(d); });
+  const see = link("شوفوا الكتاب", bookUrl(ev), "btn alt"); see.target = "_blank";
+  return card(el("h3", "", "كتاب حكايتنا"), sl, tl, al, voice("va", "صوت الكلمة الأولى"), bl, voice("vb", "صوت الكلمة التانية"), cl, dl,
+    button("حفظ الكتاب", async () => {
+      if (cap.value.trim() && !day.value) throw new Error("اختاروا يوم فتح الرسالة");
+      q(await db.from("books").upsert({ event_id: ev.id, style: style.value, title: title.value.trim(), word_a: wa_.value.trim(), word_b: wb.value.trim(), capsule: cap.value.trim(), capsule_date: day.value || null })); await again(); }),
+    el("p", "", "دوسوا «حفظ الكتاب» قبل ما ترفعوا صور أو صوت، علشان الكلام اللي كتبتوه ما يضيعش."), pl, thumbs, ...(ev.is_active ? [el("p"), see] : []));
 }

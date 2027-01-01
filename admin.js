@@ -138,7 +138,7 @@ auth(async function render() {
         const e = el("div"); e.append(el("b", "", "المميزات"), ...feats.map(f => f.l));
         return card(el("h3", "", p.id ? p.name : "باقة جديدة"), a, b, c, d, e, f, button("حفظ", async () => {
           const row = { service: sv.value, name: name.value.trim(), price: price.value === "" ? null : +price.value, photo_limit: +limit.value, published: pub.value === "true",
-            features: feats.filter(f => f.x.checked).map(f => ({ key: f.k, label: f.t })) };
+            features: [...p.features.filter(f => !feats.some(x => x.k === f.key)), ...feats.filter(f => f.x.checked).map(f => ({ key: f.k, label: f.t }))] };
           if (!row.name || (row.published && row.price == null)) throw new Error("الاسم والسعر مطلوبين للنشر");
           q(p.id ? await db.from("packages").update(row).eq("id", p.id) : await db.from("packages").insert(row)); await redraw();
         }));

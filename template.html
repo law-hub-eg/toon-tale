@@ -134,7 +134,7 @@ loadTemplates().then(({list,db})=>{
   T=list.find(t=>String(t.id)===new URLSearchParams(location.search).get("id"));
   if(!T){$("title").textContent="القالب غير متاح";$("stage").hidden=$("try").hidden=true;return}
   $("title").textContent=`${T.name} · ${T.code}`;
-  const packs=T.template_packages.map(x=>x.packages).filter(p=>p&&p.price!=null).sort((a,b)=>a.price-b.price);
+  const packs=T.template_packages.map(x=>x.packages).filter(p=>p&&p.price!=null&&!(p.features||[]).some(f=>f.key==="book"&&!p.features.some(g=>g.key==="template"))).sort((a,b)=>a.price-b.price);
   if(!packs.length)$("packs").append(el("p","",db?"مفيش باقة متاحة للقالب ده حالياً.":"الباقات والأسعار هتظهر بعد ربط قاعدة البيانات."));
   packs.forEach((p,i)=>{const l=el("label"),r=el("input");r.type="radio";r.name="pack";r.style.width="auto";r.checked=!i;
     const pick=()=>{pack=p;$("payBox").hidden=!has("instapay")};r.onchange=pick;if(!i)pick();

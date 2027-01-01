@@ -51,11 +51,21 @@ window.ttWords = (() => {
     const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const t = await r.text(), j = t ? JSON.parse(t) : null;
     if (!r.ok) throw new Error(j?.message || "error");
-    if (fn === "get_invitation") info = j;
+    if (fn === "get_invitation") { info = j; bookToo(j); }
     if (fn === "submit_rsvp" && body.p_attending) setTimeout(() => { try { pass(info, body.p_name); } catch (e) {} }, 1100);
     return j;
   };
   let info = null;
+  // الباقة فيها كتاب: لو كتاب بس نفتح الكتاب، ولو مع الدعوة نحط زرار له
+  function bookToo(d) {
+    const k = d?.features; if (!Array.isArray(k) || !k.includes("book")) return;
+    const url = "book.html?t=" + encodeURIComponent(token);
+    if (!k.includes("template")) return location.replace(url);
+    const add = () => { if (document.getElementById("ttbook")) return; const a = Object.assign(document.createElement("a"), { id: "ttbook", href: url, textContent: "كتاب حكايتنا" });
+      a.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:#F5C842;color:#20264B;border:2px solid #20264B;border-radius:99px;padding:8px 16px;font:800 14px Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 14px #0006";
+      document.body.append(a); };
+    document.readyState === "loading" ? addEventListener("DOMContentLoaded", add) : add();
+  }
   // كارت الحضور: بعد «هحضر» يطلع للمعزوم تذكرة باسمه ينزّلها ستوري
   function pass(d, who) {
     if (!d || document.getElementById("ttpass")) return;
@@ -246,7 +256,7 @@ window.ttWords = (() => {
     else {
       const name = id("gn"), btn = f.querySelector("[type=submit]"), comp = id("comp");
       if (d.guest_name) name.value = d.guest_name;
-      const phone = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل", maxLength: 20 });
+      const phone = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 });
       phone.setAttribute("aria-label", "رقم الموبايل"); name.after(phone);
       f.querySelector("textarea")?.remove();
       const max = +d.max_companions || 0;
@@ -302,7 +312,7 @@ window.ttWords = (() => {
   // دعوة البوابة (wedding-preview) وقوالب الخاتم والشمع والكتاب (templates-preview)
   const ready = () => document.readyState === "loading" ? new Promise(r => document.addEventListener("DOMContentLoaded", r)) : Promise.resolve();
   const feature = (d, k) => !Array.isArray(d.features) || d.features.includes(k);
-  const phoneInput = () => { const i = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل", maxLength: 20 }); i.setAttribute("aria-label", "رقم الموبايل"); return i; };
+  const phoneInput = () => { const i = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 }); i.setAttribute("aria-label", "رقم الموبايل"); return i; };
   async function send(d, name, yes, phone, comp, note) {
     if (!name.trim()) return void (note.textContent = "اكتبوا اسمكم الأول");
     if (yes === null) return void (note.textContent = "اختاروا ردكم");
@@ -452,7 +462,7 @@ window.ttWords = (() => {
     else {
       const name = f.querySelector("[name=name]"), btn = f.querySelector("button");
       if (d.guest_name) name.value = d.guest_name;
-      const phone = Object.assign(document.createElement("input"), { name: "phone", type: "tel", placeholder: "رقم الموبايل", maxLength: 20 });
+      const phone = Object.assign(document.createElement("input"), { name: "phone", type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 });
       phone.setAttribute("aria-label", "رقم الموبايل"); name.after(phone);
       let comp = null;
       if (d.max_companions > 0) {

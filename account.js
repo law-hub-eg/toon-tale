@@ -7,7 +7,7 @@ auth(async function render(user) {
   const updates = q(await db.from("order_updates").select("*").order("created_at"));
   const [orders, links, settings, profile] = await Promise.all([
     db.from("orders").select("*,payments(status,created_at)").eq("customer_id", user.id).order("created_at", { ascending: false }).then(q),
-    db.from("template_packages").select("invitation_templates(id,name,code),packages(id,name,price,photo_limit,published)").then(q),
+    db.from("template_packages").select("invitation_templates(id,name,code),packages(id,name,price,photo_limit,published,features)").then(q),
     db.from("settings").select("key,value").then(q),
     db.from("profiles").select("*").eq("id", user.id).maybeSingle().then(q)]);
   const animPacks = q(await db.from("packages").select("id,name,price").eq("service", "animation").eq("published", true));
@@ -22,8 +22,9 @@ auth(async function render(user) {
         row = { service: "animation", package_id: animPacks.find(p => +p.price === price)?.id || null,
           details: { names: auto.names, date: "", story: auto.story, kind: auto.kind, moments: auto.moments, minutes: auto.minutes } };
       } else {
-        const sorted = links.filter(x => x.invitation_templates && x.packages && x.packages.published !== false).sort((a, b) => a.packages.price - b.packages.price);
-        const x = sorted[auto.plan === "700" ? sorted.length - 1 : 0]; if (!x) throw new Error("مفيش قالب متاح");
+        const plan = String(auto.plan || "400"), type = plan === "book" ? "book" : plan.endsWith("+book") ? "both" : "inv";
+        const sorted = links.filter(x => x.invitation_templates && x.packages && x.packages.published !== false && kindOf(x.packages) === type).sort((a, b) => a.packages.price - b.packages.price);
+        const x = sorted[plan.startsWith("700") ? sorted.length - 1 : 0]; if (!x) throw new Error(type === "inv" ? "مفيش قالب متاح" : "الكتاب لسه مش متاح، اختاري دعوة بس أو كلمينا");
         row = { service: "invitation_template", template_id: x.invitation_templates.id, package_id: x.packages.id,
           details: { names: auto.names, date: String(auto.date || "").slice(0, 10), time: auto.time || "", venue: auto.venue, story: auto.story, occasion: auto.occasion } };
       }
@@ -45,20 +46,28 @@ auth(async function render(user) {
   const opts = links.filter(x => x.invitation_templates && x.packages);
   const want = new URLSearchParams(location.search), pick = opts.findIndex(x => x.invitation_templates.id === want.get("tpl") && x.packages.id === want.get("pack"));
   const custom = q(await db.from("packages").select("id,name,price").eq("service", "invitation_custom").eq("published", true));
-  const [sv, service] = select("الخدمة", [["animation", SERVICE.animation], ["invitation_template", "دعوة بقالب"], ...(custom.length ? [["invitation_custom", "دعوة مخصوصة"]] : [])], pick < 0 ? null : "invitation_template");
+  const [sv, service] = select("الخدمة", [["animation", SERVICE.animation], ["invitation_template", "دعوة بقالب"], ...(custom.length ? [["invitation_custom", "دعوة مخصوصة"]] : [])], pick < 0 && !want.get("product") ? null : "invitation_template");
   // التصميم بأساميه الحقيقية، والباقة لوحدها
-  const packs = opts.map((x, i) => [i, `${x.packages.name} - ${x.packages.price} ج.م`, x.packages.id]).filter((x, i, a) => a.findIndex(y => y[2] === x[2]) === i);
+  const packs = opts.map((x, i) => [i, `${x.packages.name} - ${x.packages.price} ج.م`, x.packages.id, kindOf(x.packages)]).filter((x, i, a) => a.findIndex(y => y[2] === x[2]) === i);
   const [co, combo] = select("الباقة", packs, pick < 0 ? null : packs.find(p => p[2] === opts[pick].packages.id)?.[0]);
+  // تحبوا إيه؟ دعوة، كتاب، ولا الاتنين. بيظهر بس لما باقات الكتاب تبقى موجودة
+  const hasBook = packs.some(p => p[3] !== "inv");
+  const asked = pick >= 0 ? kindOf(opts[pick].packages) : ["book", "both"].includes(want.get("product")) ? want.get("product") : "inv";
+  const [pd, product] = select("تحبوا إيه؟", [["inv", "دعوة"], ["book", "كتاب حكايتنا"], ["both", "دعوة + كتاب"]], asked);
+  const fill = () => { const old = combo.value, list = packs.filter(p => p[3] === (hasBook ? product.value : "inv"));
+    combo.replaceChildren(...list.map(p => { const o = el("option", "", p[1]); o.value = p[0]; return o; })); if (list.some(p => String(p[0]) === old)) combo.value = old; };
+  fill();
   const [dl, look] = select("تصميم الدعوة", Object.keys(TPL_BY_NAME).map(n => [n, n]));
-  const see = link("شوفوا التصميم ده", "#", "btn alt"); see.target = "_blank"; const seeUrl = () => { const k = TPL_BY_NAME[look.value]; see.href = /^(eng-ring|bd-candles|baby-book)$/.test(k) ? "templates-preview.html#" + k : k + ".html"; }; look.onchange = seeUrl; seeUrl();
+  const see = link("شوفوا التصميم ده", "#", "btn alt"); see.target = "_blank"; const seeUrl = () => { const k = TPL_BY_NAME[look.value]; const b = hasBook && product.value === "book"; see.href = b ? "book.html" : /^(eng-ring|bd-candles|baby-book)$/.test(k) ? "templates-preview.html#" + k : k + ".html"; dl.firstChild.textContent = b ? "شكل الكتاب" : "تصميم الدعوة"; see.textContent = b ? "جربوا الكتاب" : "شوفوا التصميم ده"; }; look.onchange = seeUrl; seeUrl();
   const [cu, level] = select("مستوى التصميم المخصوص", custom.map(p => [p.id, `${p.name} - ${p.price} ج.م`]));
   const [ap, anim] = select("باقة الفيديو", [["", "محتاج عرض سعر"], ...animPacks.map(p => [p.id, `${p.name} - ${p.price ?? "عرض سعر"}`])]);
   const [du, dur] = select("مدة الفيديو (دقائق)", [1, 2, 3, 4, 5].map(x => [x, x]));
   const [nm, names] = input("الأسماء"), [dt, date] = input("تاريخ المناسبة", "", "date"), [vn, venue] = input("المكان"), [tm, time] = input("الساعة", "", "time"), [st, story] = input("القصة أو الملاحظات", "", "area");
   const extra = detailInputs({}, ["kind", "moments", "order", "music"]);
-  const toggle = () => { const a = service.value === "animation"; extra.forEach(x => x.l.hidden = !a); co.hidden = dl.hidden = see.hidden = service.value !== "invitation_template"; see.style.display = see.hidden ? "none" : ""; cu.hidden = service.value !== "invitation_custom"; vn.hidden = a; ap.hidden = du.hidden = !a; };
-  service.onchange = toggle; toggle();
-  const form = card(el("h2", "", "طلب جديد"), sv, dl, see, co, cu, ap, du, nm, dt, tm, vn, st, ...extra.map(x => x.l), button("إرسال الطلب", async () => {
+  const toggle = () => { const a = service.value === "animation"; extra.forEach(x => x.l.hidden = !a); co.hidden = dl.hidden = see.hidden = service.value !== "invitation_template"; pd.hidden = co.hidden || !hasBook; see.style.display = see.hidden ? "none" : ""; cu.hidden = service.value !== "invitation_custom"; vn.hidden = a; ap.hidden = du.hidden = !a; };
+  service.onchange = () => { toggle(); seeUrl(); }; toggle();
+  product.onchange = () => { fill(); seeUrl(); }; seeUrl();
+  const form = card(el("h2", "", "طلب جديد"), sv, pd, dl, see, co, cu, ap, du, nm, dt, tm, vn, st, ...extra.map(x => x.l), button("إرسال الطلب", async () => {
     if (!names.value.trim()) throw new Error("اكتبي الأسماء");
     const row = { service: service.value, details: { names: names.value, date: date.value, time: time.value, story: story.value } };
     if (row.service === "animation") { row.package_id = anim.value || null; row.details = readDetails(row.details, extra); row.details.minutes = +dur.value; }
@@ -79,7 +88,7 @@ auth(async function render(user) {
   // الإيقاف المؤقت على العملاء بس، حساب الإدارة يقدر يعمل طلب تجريبي
   const paused = ORDERS_PAUSED && !(await db.rpc("am_i_admin")).data;
   const list = orders.map(o => {
-    const c = card(el("h3", "", `${SERVICE[o.service]} — ${STATUS[o.status]}`),
+    const c = card(el("h3", "", `${o.package_snapshot && kindOf(o.package_snapshot) !== "inv" ? (kindOf(o.package_snapshot) === "book" ? "كتاب حكايتنا" : "دعوة + كتاب حكايتنا") : SERVICE[o.service]} — ${STATUS[o.status]}`),
       el("p", "", `${o.details.names || ""} | ${o.package_snapshot?.name || ""} | السعر: ${o.price ?? "لسه متحددش"}`));
     if (o.payments?.some(p => p.status === "rejected") && o.status === "awaiting_payment") c.append(el("p", "", "الإثبات السابق اترفض. ارفعي إثبات جديد."));
     // واتساب للدفع والمتابعة، ورقم الطلب مكتوب في الرسالة
@@ -102,7 +111,12 @@ auth(async function render(user) {
     const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => { const p = el("p", "", noFilm(t)); p.style.whiteSpace = "pre-line"; return p; })); c.append(more);
     if (filmLink(o)) c.append(filmLink(o));
     const ev = events.find(e => e.order_id === o.id);
-    if (ev?.is_active) {
+    const kind = kindOf(o.package_snapshot);
+    if (ev?.is_active && kind !== "inv") {
+      const read = link("افتحي كتابكم", bookUrl(ev)); read.target = "_blank";
+      c.append(el("p", "", "صوركم وكلامكم وصوتكم بتضيفوهم من «مناسبتي» ← الكتاب"), read, " ", button("نسخ لينك الكتاب", () => navigator.clipboard.writeText(bookUrl(ev)), "btn alt"), " ", link("تجهيز الكتاب", "couple.html", "btn alt"));
+    }
+    if (ev?.is_active && kind !== "book") {
       const url = inviteUrl(ev); c.append(el("p", "", `التصميم: ${Object.keys(TPL_BY_NAME).find(n => TPL_BY_NAME[n] === tplOf(ev)) || ""}`));
       const open = link("افتحي دعوتك", url); open.target = "_blank";
       c.append(open, " ", button("نسخ لينك الدعوة", () => navigator.clipboard.writeText(url), "btn alt"), " ", link("مناسبتي (الردود والمحتوى)", "couple.html", "btn alt"));
@@ -137,5 +151,5 @@ auth(async function render(user) {
   const show = k => { render.tab = k; body.replaceChildren(...panes[k]); [...tabs.children].forEach(b => b.className = b.dataset.k === k ? "btn" : "btn alt"); };
   [["orders", `طلباتي (${list.length})`], ["new", "طلب جديد"], ["me", "بياناتي"]].forEach(([k, t]) => { const b = el("button", "btn alt", t); b.type = "button"; b.dataset.k = k; b.onclick = () => show(k); tabs.append(b); });
   $("app").replaceChildren(tabs, body);
-  show(draft ? "new" : render.tab || (list.length ? "orders" : "new"));
+  show(draft ? "new" : render.tab || (want.get("product") && "new") || (list.length ? "orders" : "new"));
 });

@@ -9,7 +9,8 @@ const say = t => { const m = $("msg"); m.textContent = t; // الرسالة ثا
   m.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99;margin:0;padding:12px;border-radius:14px;text-align:center;background:#19182D;color:#FFD65A"; m.style.pointerEvents = "none"; m.hidden = !t; clearTimeout(say.t); if (t !== "...") say.t = setTimeout(() => m.hidden = true, 6000); };
 const ERRORS = { "no confirmed payment": "لسه مفيش دفع متأكد. استخدمي زرار تأكيد الدفع.",
   "row-level security": "مش مسموح بالعملية دي للحساب ده.", "event needs a paid": "لازم الطلب يكون مدفوع الأول.",
-  "Invalid login credentials": "الإيميل أو الباسورد غلط.", "order is locked": "الطلب اتقفل ومينفعش يتعدل.", "not allowed": "العملية دي مش مسموحة." };
+  "Invalid login credentials": "الإيميل أو الباسورد غلط.", "order is locked": "الطلب اتقفل ومينفعش يتعدل.", "not allowed": "العملية دي مش مسموحة.",
+  "already has partner": "فيه شريك داخل بالفعل. الدعوة لشخصين بس.", "two members": "فيه شريك داخل بالفعل. الدعوة لشخصين بس.", "invalid invite": "الكود غلط أو خلص وقته أو مش على نفس الإيميل/الرقم." };
 const arabic = m => Object.entries(ERRORS).find(([k]) => m.includes(k))?.[1] || m;
 const guard = f => async e => { e?.preventDefault(); say("..."); try { await f(e); say("تم ✓"); } catch (x) { say("حصل خطأ: " + arabic(x.message)); } };
 const button = (t, f, c = "btn") => { const b = el("button", c, t); b.type = "button"; b.onclick = guard(f); return b; };
@@ -62,7 +63,10 @@ async function auth(render) {
 }
 const FEATURES = {link:"رابط خاص",template:"القالب وحركة الفتح",details:"بيانات المناسبة والخريطة",countdown:"عداد تنازلي",
   wa_rsvp:"تأكيد الحضور على واتساب",instapay:"رابط إنستاباي الخاص بكم",rsvp_log:"سجل الحضور",wishes:"كلام من القلب",
-  guest_links:"رابط لكل معزوم",export:"تصدير الردود والتهاني"};
+  guest_links:"رابط لكل معزوم",export:"تصدير الردود والتهاني",story:"حكايتنا",program:"برنامج الليلة",quiz:"لعبة تعرفوا العروسين",book:"كتاب حكايتنا"};
+// نوع الباقة: دعوة، أو كتاب، أو الاتنين
+const kindOf = p => { const k = (p?.features || []).map(f => f.key || f); return !k.includes("book") ? "inv" : k.includes("template") ? "both" : "book"; };
+const bookUrl = ev => new URL("book.html?t=" + ev.public_token, location.href).href;
 const localISO = v => v ? new Date(v).toISOString() : null;
 const FIELDS = {world:"العالم",product:"المنتج",occasion:"المناسبة",names:"أسماء الشخصيات",date:"تاريخ المناسبة",venue:"المكان",time:"الساعة",kind:"نوع الفيديو",minutes:"المدة بالدقائق",
   story:"القصة أو الملاحظات",moments:"أهم المواقف",order:"ترتيب الأحداث",music:"الموسيقى (اختيارية)"};
