@@ -97,3 +97,27 @@ const tabsOf = (list, now, save) => { const bar = el("div", "actions"), body = e
   list.forEach(([k, t]) => { const b = el("button", "btn alt", t); b.type = "button"; b.dataset.k = k; b.onclick = () => show(k); bar.append(b); });
   show(list.some(x => x[0] === now) ? now : list[0][0]); return [bar, body]; };
 const fold = (title, ...kids) => { const d = el("details"); d.append(el("summary", "", title), ...kids); return d; };
+// الصور الكبيرة بتتصغر لوحدها قبل الرفع
+(() => {
+  if (!db) return;
+  const MAX = { "couple-photos": 1000000, "order-files": 2000000, "payment-proofs": 2000000 };
+  const fit = async (file, max) => {
+    if (!file?.type?.startsWith("image/") || file.size <= max) return file;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.src = url; await img.decode(); URL.revokeObjectURL(url);
+    for (let side = 1600; side >= 600; side -= 250) {
+      const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const small = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.82));
+      if (small && small.size <= max) return small;
+    }
+    return file;
+  };
+  const from = db.storage.from.bind(db.storage);
+  db.storage.from = bucket => {
+    const s = from(bucket), max = MAX[bucket];
+    if (max) { const up = s.upload.bind(s); s.upload = async (path, file, o) => { const f = await fit(file, max); return up(path, f, { ...o, contentType: f.type }); }; }
+    return s;
+  };
+})();ُ
