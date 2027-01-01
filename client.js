@@ -120,7 +120,7 @@ window.ttWords = (() => {
     return { names: n, event_at: mine.at || null, venue: String(mine.venue || "").slice(0, 80), max_companions: 3, wishes: [], photos: pic ? [1] : [],
       extra: { story: [{ t: "أول مقابلة", d: "حكايتكم هنا", x: "" }, { t: "الخطوبة", d: "تاريخكم هنا", x: "" }, { t: "كتب الكتاب", d: "تاريخكم هنا", x: "" }], program: "8:00 استقبال المعازيم\n9:00 الزفة\n10:30 العشا",
         quiz: b ? [{ q: "مين فيهم بيتأخر دايمًا؟", o: ["الاتنين", a, b] }, { q: "مين قال «بحبك» الأول؟", o: [a, b, "لسه محدش قالها"] }] : [] } }; };
-  const guestPhotos = async () => mine ? { ok: true, json: async () => [localStorage.getItem("ttInvPhoto")].filter(Boolean) } : fetch(`${URL_}/functions/v1/guest-photos`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+  const guestPhotos = async () => mine ? { ok: true, json: async () => [localStorage.getItem("ttInvPhoto")].filter(Boolean) } : fetch(`${URL_}/functions/v1/bright-service`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
   const fail = text => { document.body.replaceChildren(Object.assign(document.createElement("p"), { textContent: text })); document.body.style.cssText = "display:grid;place-items:center;min-height:100vh;font-size:22px"; root.style.visibility = ""; };
 
   // حكايتنا والبرنامج واللعبة ورقم الهدية: من بيانات العميل، والقسم اللي ملوش بيانات بيختفي
