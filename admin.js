@@ -42,7 +42,19 @@ auth(async function render() {
       const tplName = k => TPLS.find(t => t[0] === k)?.[1] || k;
       const chat = (who, text) => { const n = (who?.phone || "").replace(/\D/g, "").replace(/^0(?=1)/, "20"); if (!n) throw new Error("العميل ملوش رقم"); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank"); };
       const setTo = (o, x) => async () => { q(await db.from("orders").update(x).eq("id", o.id)); await redraw(); };
+      // إلغاء الطلب بيقفل الدعوة، وبعده بس يظهر المسح النهائي (database-delete-orders.sql)
+      const cancel = async o => { const ev = events.find(x => x.order_id === o.id); if (!confirm(ev?.is_active ? "نلغي الطلب؟ لينك الدعوة هيتقفل عند المعازيم." : "نلغي الطلب؟")) return;
+        q(await db.from("orders").update({ status: "cancelled" }).eq("id", o.id)); if (ev?.is_active) q(await db.from("events").update({ is_active: false }).eq("id", ev.id)); await redraw(); };
+      const wipe = async o => { const ev = events.find(x => x.order_id === o.id);
+        const r = await db.rpc("admin_delete_order", { p_order: o.id }); if (r.error) throw new Error(/find the function|schema cache/i.test(r.error.message) ? "لازم تشغّلي ملف database-delete-orders.sql في Supabase الأول" : r.error.message);
+        const dirs = [["order-files", `${o.customer_id}/${o.id}`], ["payment-proofs", `${o.customer_id}/${o.id}`], ...(ev ? [["couple-photos", String(ev.id)], ["guest-album", String(ev.id)]] : [])]; let left = false;
+        for (const [b, d] of dirs) { const st = db.storage.from(b), l = await st.list(d, { limit: 1000 }), n = (l.data || []).map(x => `${d}/${x.name}`); if (n.length && (await st.remove(n)).error) left = true; }
+        return left; };
+      const wiped = left => left ? alert("الطلب اتمسح، بس فيه صور ما اتمسحتش من التخزين.") : 0;
+      const dead = orders.filter(o => o.status === "cancelled"), paidOne = o => o.payments.some(p => p.status === "confirmed");
       const nextStep = (o, who, ev) => {
+        if (o.status === "cancelled") return { dead: 1, title: "الطلب ملغي", k: [button("امسحيه نهائي", async () => { if (!confirm(`نمسح طلب ${who?.full_name || "العميل"}${o.details.names ? " (" + o.details.names + ")" : ""} نهائي؟\nهيتمسح معاه الدعوة والردود والصور، ومش هيرجع تاني.${paidOne(o) ? "\n\nخدي بالك: الطلب ده مدفوع، وهيختفي من الحسابات." : ""}`)) return; const l = await wipe(o); await redraw(); wiped(l); }),
+          button("رجّعيه", async () => { q(await db.from("orders").update({ status: paidOne(o) ? "paid" : "new" }).eq("id", o.id)); await redraw(); }, "btn alt")] };
         const inv = o.service.startsWith("invitation"), proof = o.payments.find(p => p.status === "pending"), hi = `أهلًا ${who?.full_name || ""} ❤️ `, B = (mine, title, ...k) => ({ mine, title, k });
         if (["completed", "cancelled"].includes(o.status)) return null;
         if (proof) return B(1, "العميل بعت إثبات الدفع. راجعيه", button("شوفي الإثبات", async () => { const u = q(await db.storage.from("payment-proofs").createSignedUrl(proof.proof_path, 120)); window.open(u.signedUrl, "_blank"); }, "btn alt"),
@@ -118,15 +130,18 @@ auth(async function render() {
         const kids = [...c.children], step = nextStep(o, who, events.find(x => x.order_id === o.id)), rest = fold("كل التفاصيل والأدوات", ...kids.slice(2));
         kids[0].append(el("small", "", STATUS[o.status])); kids[0].querySelector("small").className = "chip";
         if (step) { const b = el("div", "step" + (step.mine ? " mine" : "")), row = el("div", "row"); b.append(el("b", "", step.title), ...step.k.filter(x => x.tagName === "LABEL"), row); row.append(...step.k.filter(x => x.tagName !== "LABEL")); c.append(b); }
-        c.append(rest); c.dataset.act = step ? (step.mine ? "me" : "wait") : "done";
+        c.append(rest); c.dataset.act = step ? (step.dead ? "dead" : step.mine ? "me" : "wait") : "done";
+        if (o.status !== "cancelled") rest.append(el("p"), button("إلغاء الطلب", () => cancel(o), "btn alt"));
         return c;
       });
-      const rank = { me: 0, wait: 1, done: 2 }, count = k => cards.filter(c => c.dataset.act === k).length, chips = el("div", "actions");
+      const rank = { me: 0, wait: 1, done: 2, dead: 3 }, count = k => cards.filter(c => c.dataset.act === k).length, chips = el("div", "actions");
       cards.sort((a, b) => rank[a.dataset.act] - rank[b.dataset.act]);
-      let only = ""; [["", `الكل (${cards.length})`], ["me", `محتاج منك (${count("me")})`], ["wait", `مستنيين العميل (${count("wait")})`], ["done", `خلص (${count("done")})`]].forEach(([k, t]) => { const b = el("button", k ? "btn alt" : "btn", t); b.type = "button";
-        b.onclick = () => { only = k; [...chips.children].forEach(x => x.className = x === b ? "btn" : "btn alt"); apply(); }; chips.append(b); });
+      const all = card(el("h3", "", `${dead.length} طلبات ملغية`), button("امسحيهم كلهم نهائي", async () => { const n = dead.filter(paidOne).length;
+        if (prompt(`هيتمسح ${dead.length} طلب ملغي بدعواتهم وصورهم، ومش هيرجعوا تاني.${n ? ` منهم ${n} مدفوع.` : ""}\nاكتبي: امسح`)?.trim() !== "امسح") return; let l = false; for (const o of dead) l = await wipe(o) || l; await redraw(); wiped(l); })); all.hidden = true;
+      let only = ""; [["", `الكل (${cards.length})`], ["me", `محتاج منك (${count("me")})`], ["wait", `مستنيين العميل (${count("wait")})`], ["done", `خلص (${count("done")})`], ["dead", `ملغي (${count("dead")})`]].forEach(([k, t]) => { const b = el("button", k ? "btn alt" : "btn", t); b.type = "button";
+        b.onclick = () => { only = k; [...chips.children].forEach(x => x.className = x === b ? "btn" : "btn alt"); all.hidden = k !== "dead" || dead.length < 2; apply(); }; chips.append(b); });
       pick = c => !only || c.dataset.act === only;
-      return [chips, fold("بحث وأرقام", head, card(fs, ft)), ...(cards.length ? cards : [el("p", "", "مفيش طلبات لسه.")])];
+      return [chips, all, fold("بحث وأرقام", head, card(fs, ft)), ...(cards.length ? cards : [el("p", "", "مفيش طلبات لسه.")])];
     },
     async packages() {
       const rows = q(await db.from("packages").select("*").order("sort"));
