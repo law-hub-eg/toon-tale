@@ -30,6 +30,11 @@ async function auth(render) {
   if (!db) { $("app").textContent = "الصفحة دي لسه متربطتش بقاعدة البيانات."; return; }
   const draw = async () => {
     const user = (await db.auth.getSession()).data.session?.user;
+    // صفحة الإدارة مبتظهرش لأي حد غير الإدارة: لا فورم دخول ولا عنوان، بترجعه للرئيسية
+    if (/\/admin(\.html)?$/.test(location.pathname)) {
+      if (!user || (await db.rpc("am_i_admin")).data !== true) return location.replace("index.html");
+      $("gate")?.remove();
+    }
     $("out").hidden = !user;
     if (user) {
       if (!$("links")) {
