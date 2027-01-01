@@ -303,10 +303,33 @@ window.ttWords = (() => {
       try {
         const r = await guestPhotos();
         const ph = r.ok ? await r.json() : [];
-        if (ph[0]) document.querySelectorAll('img[alt="العروسين"]').forEach(i => { i.src = ph[0]; i.style.objectFit = "cover"; });
+        if (ph.length) document.querySelectorAll('img[alt="العروسين"]').forEach(i => photoRow(i, ph));
       } catch (e) { /* تفضل الرسمة */ }
     }
     root.style.visibility = "";
+  }
+
+  // كل صور العروسين كاملة من غير قص، والضغطة بتكبر الصورة
+  function photoRow(old, list) {
+    if (!document.getElementById("ttpicscss")) {
+      const s = document.createElement("style"); s.id = "ttpicscss";
+      s.textContent = ".ttpics{display:flex;gap:12px;align-items:center;justify-content:safe center;align-self:stretch;max-width:100%;overflow-x:auto;padding:10px 6px;flex:none}.ttpics button{flex:none;width:auto;min-width:0;min-height:0;margin:0;padding:5px 5px 14px;background:#fff;border:0;border-radius:6px;box-shadow:0 8px 20px #0008;transform:rotate(var(--r));cursor:zoom-in}.ttpics button img{display:block;height:auto;width:auto;max-height:var(--h);max-width:var(--w);margin:0;border:0;border-radius:2px;object-fit:contain;animation:none;opacity:1}#ttzoom{position:fixed;inset:0;z-index:2147483600;background:#0d0820f2;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}#ttzoom img{max-width:100%;max-height:100%;border-radius:10px}";
+      document.head.append(s);
+    }
+    const row = document.createElement("div"); row.className = "ttpics";
+    const across = Math.min(list.length, 3);
+    row.style.setProperty("--h", across === 1 ? "230px" : across === 2 ? "200px" : "180px");
+    row.style.setProperty("--w", `calc((min(100vw, 440px) - ${40 + across * 22}px) / ${across})`);
+    list.forEach((u, n) => {
+      const b = document.createElement("button"), im = document.createElement("img");
+      b.type = "button"; b.setAttribute("aria-label", "كبّروا الصورة " + (n + 1)); b.style.setProperty("--r", [-4, 2, -2, 4][n % 4] + "deg");
+      im.src = u; im.alt = "العروسين"; b.append(im); row.append(b);
+      b.onclick = () => {
+        const z = document.createElement("div"), big = document.createElement("img"), shut = () => { z.remove(); removeEventListener("keydown", esc); }, esc = e => { if (e.key === "Escape") shut(); };
+        z.id = "ttzoom"; big.src = u; big.alt = "العروسين"; z.append(big); z.onclick = shut; addEventListener("keydown", esc); document.body.append(z);
+      };
+    });
+    old.replaceWith(row);
   }
 
   // دعوة البوابة (wedding-preview) وقوالب الخاتم والشمع والكتاب (templates-preview)
