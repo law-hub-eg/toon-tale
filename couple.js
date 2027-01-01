@@ -5,8 +5,10 @@ auth(async function render(user) {
   const nodes = [card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt"))];
   for (const ev of events) {
     const has = q(await db.rpc("event_features", { p_event: ev.id }));
-    const base = location.href.replace(/couple(\.html)?([?#].*)?$/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "wedding-preview"));
-    const copy = t => button("نسخ الرابط", async () => navigator.clipboard.writeText(base + t), "btn alt");
+    const base = location.href.replace(/couple(\.html)?([?#].*)?$/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite"));
+    const copy = t => { const s = el("span"), w = el("select"); w.setAttribute("aria-label", "رايحة لمين؟"); w.style.cssText = "width:auto;display:inline-block;margin:0 8px";
+      [["", "لأي حد"], ["friend", "لصحابنا"], ["aunt", "لطنط"], ["boss", "للمدير"], ["kid", "للأطفال"], ["far", "للمسافرين"]].forEach(([v, x]) => { const o = el("option", "", x); o.value = v; w.append(o); });
+      s.append(button("نسخ الرابط", async () => navigator.clipboard.writeText(base + t + (w.value ? "&w=" + w.value : "")), "btn alt"), w); return s; };
     const [a, welcome] = input("رسالة الترحيب", ev.welcome, "area"), [b, venue] = input("المكان", ev.venue), [c, map] = input("رابط الخريطة (https)", ev.map_url),
       [d, phone] = input("واتساب العروسين", ev.design?.phone, "tel"), [e, gift] = input("رابط إنستاباي (اختياري)", ev.gift?.url),
       [f, max] = input("أقصى مرافقين للرابط العام", ev.max_companions, "number"), [g, mod] = input("اسمح للإدارة بمراجعة التهاني", "", "checkbox");
@@ -49,6 +51,10 @@ auth(async function render(user) {
       await render(user);
     })));
     if (parts.length) nodes.push(card(...parts));
+    // مناسبة الدعوة وجملها الخاصة
+    const ex = ev.design?.extra || {}, wd = ex.words || {}, [o1, oc] = select("الدعوة دي لإيه؟", OCCS, ex.occ || ""), [w1, m1] = input("جملة الدعوة (سيبوها فاضية لجملتنا الجاهزة)", wd.msg, "area"), [w2, m2] = input("جملة تانية (اختياري)", wd.wish), [w3, m3] = input("جملة الختام (اختياري)", wd.bye);
+    [m1, m2, m3].forEach(f => f.maxLength = 160);
+    nodes.push(card(el("h3", "", "المناسبة وكلام الدعوة"), o1, w1, w2, w3, button("حفظ الكلام", async () => { q(await db.from("events").update({ design: { ...ev.design, extra: { ...ex, occ: oc.value, words: { msg: m1.value.trim(), wish: m2.value.trim(), bye: m3.value.trim() } } } }).eq("id", ev.id)); await render(user); })));
     nodes.push(await funCard(ev, () => render(user), has.includes("quiz")));
     const st = db.storage.from("couple-photos"), files = q(await st.list(ev.id));
     const [fl, file] = input(`صور العروسين (${files.length})`, "", "file"); file.accept = "image/jpeg,image/png,image/webp";
@@ -82,9 +88,8 @@ auth(async function render(user) {
       const rows = [["النوع", "الاسم", "الرد/الرسالة", "المرافقين", "الموبايل"], ...rsvps.map(r => ["حضور", r.name, r.attending ? "حاضر" : "معتذر", r.companions, r.phone]), ...wishes.map(w => ["تهنئة", w.name, w.body, "", ""])];
       const l = link("", URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }))); l.download = "toon-tale.csv"; l.click();
     })));
-    const [pl, mail] = input("خطيبك أو مراتك (شخص واحد بس): إيميله أو رقم موبايله"), out = el("p");
-    nodes.push(card(pl, button("إنشاء كود دعوة", async () => { const to = asEmail(mail.value); if (!to.includes("@")) throw new Error("اكتبي إيميل أو رقم موبايل صحيح");
-      out.textContent = "الكود (لشخص واحد، صالح 3 أيام): " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: to })); }, "btn alt"), out));
+    const [pl, mail] = input("إيميل الشريك (لصاحب الطلب)", "", "email"), out = el("p");
+    nodes.push(card(pl, button("إنشاء كود دعوة", async () => { out.textContent = "الكود: " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: mail.value })); }, "btn alt"), out));
   }
   if (!events.length) nodes.push(el("p", "", "مفيش مناسبة على حسابك لسه."));
   $("app").replaceChildren(...nodes);

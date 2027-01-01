@@ -1,20 +1,60 @@
+// ---------- كلام كل مناسبة: العنوان والجمل الخاصة. العميل يقدر يكتب كلامه هو من «مناسبتي»
+window.ttWords = (() => {
+  const B = {
+    wed: { ev: "الفرح", tag: "دعوة فرح", big: "فرحنا", invite: "يسعدنا ندعوكم لفرحنا", msg: "بقلوب مليانة فرحة، بندعوكم تشاركونا أول ليلة في عمرنا الجديد.", wish: "ومن غيركم الفرحة ما تكملش.", btn: "هنتجوز", bye: "مستنيينكم في ليلة العمر", dua: "بارك الله لهما وبارك عليهما وجمع بينهما في خير" },
+    kk: { ev: "كتب الكتاب", tag: "دعوة كتب كتاب", big: "كتب كتابنا", invite: "يسعدنا ندعوكم لكتب كتابنا", msg: "على سنة الله ورسوله، وبحضور أحبابنا، هنقول أحلى «قبلت» في حياتنا.", wish: "دعواتكم لينا بالبركة أغلى هدية.", btn: "هنكتب الكتاب", bye: "مستنيينكم تشهدوا على فرحتنا", dua: "بارك الله لهما وبارك عليهما وجمع بينهما في خير" },
+    eng: { ev: "الخطوبة", tag: "دعوة خطوبة", big: "خطوبتنا", invite: "يسعدنا ندعوكم لخطوبتنا", msg: "قلنا «أيوه»، وعايزين أول ناس تفرح معانا تبقوا إنتو.", wish: "أول خطوة في الحكاية، ومكانكم فيها محفوظ.", btn: "هنتخطب", bye: "مستنيينكم وقت لبس الدبل", dua: "اللهم أتمّ لهما على خير" },
+    hen: { ev: "الحنة", tag: "دعوة حنة", big: "ليلة الحنة", invite: "يسعدنا ندعوكم لليلة الحنة", msg: "زغاريد وطبلة وحنة على الإيدين، وآخر ليلة قبل الفستان الأبيض.", wish: "البسوا ألوان، وهاتوا معاكم الزغروطة.", btn: "يلا نتحنّى", bye: "مستنيينكم والحنة جاهزة", dua: "ربنا يتمّم لهم على خير" },
+    ann: { ev: "عيد الجواز", tag: "دعوة عيد جواز", big: "عيد جوازنا", invite: "يسعدنا ندعوكم لعيد جوازنا", msg: "عدّت السنين، ولسه بنضحك على نفس الحاجات. تعالوا نحتفل سوا.", wish: "كنتم معانا في الأول، وعايزينكم معانا دلوقتي.", btn: "لسه مع بعض", bye: "مستنيينكم نحتفل بالعمر الحلو", dua: "ربنا يديم بينهم المودة والرحمة" },
+    grad: { ev: "التخرج", tag: "دعوة تخرج", big: "تخرجي", invite: "يسعدني ويشرفني دعوتكم", msg: "سهر الليالي خلص، وجه وقت الفرحة. وإنتو السبب في كتير منها.", wish: "دعوة حلوة منكم هي أغلى شهادة.", btn: "اتخرجنا", bye: "نتقابل يوم رمي الكاب", dua: "ربنا يجعلها بداية كل خير" },
+    bd: { ev: "عيد الميلاد", tag: "دعوة عيد ميلاد", big: "عيد ميلادي", invite: "تعالوا نطفّي الشمع سوا", msg: "تورتة وبلالين وضحك من القلب، وناقصنا إنتو بس.", wish: "كل سنة وإحنا متجمعين.", btn: "يلا نحتفل", bye: "مستنيينكم بالتورتة 🎂", dua: "عقبال ميت سنة في صحة وفرحة" },
+    baby: { ev: "السبوع", tag: "دعوة سبوع", big: "السبوع", invite: "بفضل الله نوّر بيتنا", msg: "ضيف صغير وصل، وعايز يتعرف على أحبابه واحد واحد.", wish: "دعواتكم يكبر في عزّ وصحة.", btn: "شوفوا البيبي", bye: "ربنا يبارك فيه ويجعله من الصالحين 🤍", dua: "ربنا يبارك فيه ويحفظه" }
+  };
+  const page = location.pathname.split("/").pop().replace(".html", ""), qs = new URLSearchParams(location.search);
+  const own = () => { const k = page === "templates-preview" ? qs.get("k") || location.hash.slice(1).split("&")[0] : page; return k === "roses" ? "kk" : /^eng/.test(k) ? "eng" : /^grad/.test(k) ? "grad" : /^bd/.test(k) ? "bd" : /^baby/.test(k) ? "baby" : "wed"; };
+  let W = null, map = null;
+  const swap = n => { const t = n.nodeValue.replace(/\s+/g, " ").trim(); if (t in map && map[t] !== t) n.nodeValue = map[t]; };
+  const walk = r => { const w = document.createTreeWalker(r, 4); let n; while (n = w.nextNode()) if (!/SCRIPT|STYLE|TEXTAREA/.test(n.parentNode.nodeName)) swap(n); };
+  const line = (t, c = "") => { const p = document.createElement("p"); p.className = "tw " + c; p.textContent = t; return p; };
+  function run(occ, mine) {
+    if (W) return; W = { ...(B[occ] || B[own()]) }; if (mine) for (const k of ["msg", "wish", "bye"]) if (String(mine[k] || "").trim()) W[k] = String(mine[k]).trim().slice(0, 160);
+    window.ttOcc = B[occ] ? occ : own(); const from = t => t.replace("دعوة", W.tag);
+    map = { "دعوة فرح": W.tag, "دعوة زفاف": W.tag, "دعوة خطوبة": W.tag, "دعوة عيد ميلاد": W.tag, "استقبال مولود جديد": W.tag, "حكاية قبل نص الليل": W.tag + " · قبل نص الليل", "دعوة من تحت البحر": from("دعوة من تحت البحر"), "دعوة من البرج المسحور": from("دعوة من البرج المسحور"), "دعوة على النيل": from("دعوة على النيل"), "دعوة من قصر منتصف الليل": from("دعوة من قصر منتصف الليل"),
+      "يسعدنا ندعوكم لفرحنا": W.invite, "يسعدنا ويشرفنا حضوركم": W.invite, "أهلًا بيكم في حكايتنا": W.invite, "قلنا «أيوه» وعاوزينكم معانا": W.msg, "تعالوا نطفّي الشمع سوا": W.msg, "بفضل الله نوّر بيتنا": W.msg,
+      "بقلوب مليانة فرحة، بندعوكم تشاركونا بداية حياتنا.": W.msg, "ومن غيركم الفرحة ما تكملش.": W.wish, "فرحتنا ما تكملش غير بيكم، مستنيينكم تشاركونا ليلة العمر.": W.msg + " " + W.wish, "باقي على الفرحة": "باقي على " + W.ev, "باقي على اليوم الكبير": "باقي على " + W.ev, "مكان الفرح": "مكان " + W.ev, "هنتجوز": W.btn,
+      "مستنيينكم": W.bye, "مستنيينكم 🤍": W.bye, "مستنياكم 🤍": W.bye, "مستنيينكم بالتورتة 🎂": W.bye, "ربنا يبارك فيه ويجعله من الصالحين 🤍": W.bye, "بارك الله لهما وبارك عليهما وجمع بينهما في خير": W.dua, "والدعوة جاية قريب": W.ev + " قرّب.. والدعوة جاية", ...(page === "save-date" ? { "احفظوا التاريخ": "احفظوا تاريخ " + W.ev } : {}), "كتب كتابنا": W.big, "خطوبتنا": W.big, "معذرين": "معتذرين" };
+    const st = document.createElement("style"); st.textContent = ".tw{max-width:19em;margin:10px auto!important;font-size:17px;line-height:1.8;text-wrap:balance}#cover h1::before{content:\"" + W.tag + "\"!important}html[lang=en] #cover h1::before{content:\"\"!important}"; if (page !== "wedding-preview") st.textContent = st.textContent.split("#cover")[0]; document.head.append(st);
+    // القوالب اللي مفيهاش مكان للجمل: بنضيف لها
+    const more = document.getElementById("more"), first = [...document.querySelectorAll("section p, .st p")].find(p => /^(يسعدنا ندعوكم لفرحنا|أهلًا بيكم في حكايتنا)$/.test(p.textContent.trim()));
+    if (more && page !== "lace" && more.querySelector(".box")) { const s = document.createElement("section"), b = document.createElement("div"), h = document.createElement("h2"); b.className = "box"; h.textContent = W.big === "فرحنا" ? "كلمة من القلب" : W.big; b.append(h, line(W.msg), line(W.wish)); s.append(b); more.before(s); }
+    else if (first) { const n = first.parentNode.querySelector(".name"); (n || first).after(line(W.msg)); }
+    const again = document.getElementById("again"); if (again && page !== "wedding-preview") again.before(line(W.dua));
+    walk(document.body); new MutationObserver(l => l.forEach(m => m.type === "characterData" ? swap(m.target) : m.addedNodes.forEach(x => x.nodeType === 3 ? swap(x) : x.nodeType === 1 && walk(x)))).observe(document.body, { subtree: true, childList: true, characterData: true });
+  }
+  const ready = f => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", f) : f();
+  if (!qs.get("t")) ready(() => run(qs.get("o"))); // المعاينة. المعزوم الحقيقي: بعد ما بياناته توصل
+  return { run: (o, m) => ready(() => run(o, m)), B };
+})();
 // دعوة العميل الحقيقية: اسم-القالب.html?t=الرابط_السري  (من غير t الصفحة بتفضل معاينة)
 (() => {
-  const token = new URLSearchParams(location.search).get("t");
-  if (!token) return;
+  const query = new URLSearchParams(location.search), token = query.get("t");
+  // ?me=1: معاينة بأسامي الزائر (من ستوديو الدعوات). البيانات على جهازه بس ومفيش حاجة بتتحفظ
+  let mine = null; if (!token && query.has("me")) try { mine = JSON.parse(localStorage.getItem("ttInv")); } catch (e) {}
+  if (!token && !mine?.names) return;
   const page = location.pathname.split("/").pop().replace(".html", "");
   const root = document.documentElement;
   root.style.visibility = "hidden"; // علشان الأسامي التجريبية ما تظهرش
   const story = !!document.getElementById("gn"); // قوالب الحكاية (قصر، نيل، بحر، برج)
   const URL_ = "https://dfifzgvgnshefhwjorob.supabase.co", KEY = "sb_publishable_aZXH2-hJscUyY7MxpWVqMg_QsoZjz55";
   const rpc = async (fn, body) => {
+    if (mine) { if (fn === "get_invitation") return demo(); throw new Error("demo"); }
     const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const t = await r.text(), j = t ? JSON.parse(t) : null;
     if (!r.ok) throw new Error(j?.message || "error");
     return j;
   };
   const ERR = { "phone required": "اكتبوا رقم الموبايل", "invalid phone": "رقم الموبايل مش صحيح", "too many companions": "عدد المرافقين أكبر من المسموح",
-    "try later": "جربوا تاني بعد شوية", "invalid text": "اكتبوا من غير روابط أو رموز", duplicate: "التهنئة دي اتبعتت قبل كده", "invalid link": "الرابط متوقف" };
+    "try later": "جربوا تاني بعد شوية", "invalid text": "اكتبوا من غير روابط أو رموز", duplicate: "التهنئة دي اتبعتت قبل كده", "invalid link": "الرابط متوقف", demo: "دي معاينة بأساميكم، مفيش حاجة بتتحفظ." };
   const why = e => ERR[e.message] || "محصلش إرسال، جربوا تاني";
   const SAMPLE = {
     "eng-velvet": { names: "أحمد و منى", when: "الخميس ٢٢ أبريل · ٨ مساءً", place: "قاعة الياسمين" },
@@ -26,6 +66,11 @@
     "grad-mirror": { names: "سارة أحمد", line: "١٥ يوليو · ٧ مساءً · قاعة النيل" },
   }[page];
   const id = x => document.getElementById(x);
+  const demo = () => { const n = String(mine.names).slice(0, 60), [a, b] = n.split(/\s+و\s+/); let pic = ""; try { pic = localStorage.getItem("ttInvPhoto") || ""; } catch (e) {}
+    return { names: n, event_at: mine.at || null, venue: String(mine.venue || "").slice(0, 80), max_companions: 3, wishes: [], photos: pic ? [1] : [],
+      extra: { story: [{ t: "أول مقابلة", d: "حكايتكم هنا", x: "" }, { t: "الخطوبة", d: "تاريخكم هنا", x: "" }, { t: "كتب الكتاب", d: "تاريخكم هنا", x: "" }], program: "8:00 استقبال المعازيم\n9:00 الزفة\n10:30 العشا",
+        quiz: b ? [{ q: "مين فيهم بيتأخر دايمًا؟", o: ["الاتنين", a, b] }, { q: "مين قال «بحبك» الأول؟", o: [a, b, "لسه محدش قالها"] }] : [] } }; };
+  const guestPhotos = async () => mine ? { ok: true, json: async () => [localStorage.getItem("ttInvPhoto")].filter(Boolean) } : fetch(`${URL_}/functions/v1/guest-photos`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
   const fail = text => { document.body.replaceChildren(Object.assign(document.createElement("p"), { textContent: text })); document.body.style.cssText = "display:grid;place-items:center;min-height:100vh;font-size:22px"; root.style.visibility = ""; };
 
   // حكايتنا والبرنامج واللعبة ورقم الهدية: من بيانات العميل، والقسم اللي ملوش بيانات بيختفي
@@ -146,7 +191,7 @@
       map.href = /^https:\/\//.test(d.map_url || "") ? d.map_url : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue);
     }
     id("say")?.remove && (id("say").style.display = "none");
-    document.querySelector('a[href^="invitations.html"]')?.remove();
+    if (!mine) document.querySelector('a[href^="invitations.html"]')?.remove();
     const has = k => !Array.isArray(d.features) || d.features.includes(k);
 
     fillStory(story3(d));
@@ -161,7 +206,7 @@
     else {
       const name = id("gn"), btn = f.querySelector("[type=submit]"), comp = id("comp");
       if (d.guest_name) name.value = d.guest_name;
-      const phone = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 });
+      const phone = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل", maxLength: 20 });
       phone.setAttribute("aria-label", "رقم الموبايل"); name.after(phone);
       f.querySelector("textarea")?.remove();
       const max = +d.max_companions || 0;
@@ -206,7 +251,7 @@
     // صورة العميل مكان الرسمة
     if (d.photos?.length) {
       try {
-        const r = await fetch(`${URL_}/functions/v1/guest-photos`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+        const r = await guestPhotos();
         const ph = r.ok ? await r.json() : [];
         if (ph[0]) document.querySelectorAll('img[alt="العروسين"]').forEach(i => { i.src = ph[0]; i.style.objectFit = "cover"; });
       } catch (e) { /* تفضل الرسمة */ }
@@ -217,7 +262,7 @@
   // دعوة البوابة (wedding-preview) وقوالب الخاتم والشمع والكتاب (templates-preview)
   const ready = () => document.readyState === "loading" ? new Promise(r => document.addEventListener("DOMContentLoaded", r)) : Promise.resolve();
   const feature = (d, k) => !Array.isArray(d.features) || d.features.includes(k);
-  const phoneInput = () => { const i = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 }); i.setAttribute("aria-label", "رقم الموبايل"); return i; };
+  const phoneInput = () => { const i = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل", maxLength: 20 }); i.setAttribute("aria-label", "رقم الموبايل"); return i; };
   async function send(d, name, yes, phone, comp, note) {
     if (!name.trim()) return void (note.textContent = "اكتبوا اسمكم الأول");
     if (yes === null) return void (note.textContent = "اختاروا ردكم");
@@ -238,7 +283,7 @@
     if (!bride) { document.querySelectorAll('[data-t="names"]').forEach(e => e.textContent = d.names); const a = document.querySelector("#hero .a"); a.hidden = a.nextElementSibling.hidden = true; }
     document.title = d.names + " | TOON TALE";
     id("story").closest("section").hidden = !cfg.story;
-    document.querySelector('#bar a')?.remove();
+    if (!mine) document.querySelector('#bar a')?.remove();
     if (!d.event_at) { id("datesec").hidden = id("counts").hidden = true; }
 
     const f = id("rsvp"), name = id("g-name"), phone = phoneInput();
@@ -269,7 +314,7 @@
     let photo = "";
     if (d.photos?.length) {
       try {
-        const r = await fetch(`${URL_}/functions/v1/guest-photos`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+        const r = await guestPhotos();
         if (r.ok) photo = (await r.json())[0] || "";
       } catch (e) { /* من غير صورة */ }
     }
@@ -280,7 +325,7 @@
     Object.assign(D, { venue: d.venue || "", date: d.event_at || "", photo });
     D.features = { photos: !!photo, countdown: !!d.event_at && t.features.countdown, map: true, rsvp: feature(d, "rsvp_log"), companions: d.max_companions > 0, gift: false, music: true };
     render(true);
-    id("back").hidden = id("custom").hidden = true;
+    id("back").hidden = !mine; id("custom").hidden = true;
     id("music").hidden = false;
     document.title = d.names + " | TOON TALE";
     root.style.visibility = "";
@@ -305,10 +350,19 @@
     if (bar.children.length) document.body.append(bar);
   }
 
+  // علامة المعاينة، وجوه موبايل الستوديو بنخفي الزراير الزيادة
+  function demoMark() {
+    const s = document.createElement("style"), m = mk("div", { textContent: "معاينة · TOON TALE" });
+    s.textContent = self !== top ? '#ttlang,.cta-tpl,a[href^="invitations.html"],#back{display:none!important}' : "";
+    m.style.cssText = "position:fixed;z-index:70;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font:700 12px Alexandria,Tahoma,sans-serif;padding:4px 14px;border-radius:99px;background:#1E1F3Fcc;color:#fff;pointer-events:none;white-space:nowrap";
+    document.head.append(s); document.body.append(m);
+  }
+
   async function start() {
     const d = await rpc("get_invitation", { p_token: token });
     if (!d) return fail("الدعوة غير متاحة.");
-    ready().then(() => guestTools(d));
+    if (!mine) window.ttWords.run(d.extra?.occ, d.extra?.words);
+    ready().then(() => mine ? demoMark() : guestTools(d));
     if (story) return startStory(d);
     if (page === "wedding-preview") return startGate(d);
     if (page === "templates-preview") return startCards(d);
@@ -349,7 +403,7 @@
 
     // حاجات المعاينة تختفي
     id("pic")?.closest("section")?.setAttribute("hidden", "");
-    document.querySelector('a[href^="invitations.html"]')?.remove();
+    if (!mine) document.querySelector('a[href^="invitations.html"]')?.remove();
     const has = k => !Array.isArray(d.features) || d.features.includes(k);
 
     // تأكيد الحضور (بيتحفظ)
@@ -358,7 +412,7 @@
     else {
       const name = f.querySelector("[name=name]"), btn = f.querySelector("button");
       if (d.guest_name) name.value = d.guest_name;
-      const phone = Object.assign(document.createElement("input"), { name: "phone", type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 });
+      const phone = Object.assign(document.createElement("input"), { name: "phone", type: "tel", placeholder: "رقم الموبايل", maxLength: 20 });
       phone.setAttribute("aria-label", "رقم الموبايل"); name.after(phone);
       let comp = null;
       if (d.max_companions > 0) {
@@ -403,7 +457,7 @@
     const slot = id(page === "grad-arch" ? "girl" : "mine");
     if (slot && d.photos?.length) {
       try {
-        const r = await fetch(`${URL_}/functions/v1/guest-photos`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+        const r = await guestPhotos();
         const list = r.ok ? await r.json() : [];
         if (list[0]) { if (page === "grad-arch") { slot.className = "photo"; } slot.src = list[0]; slot.hidden = false; }
       } catch (e) { /* تفضل الرسمة */ }
