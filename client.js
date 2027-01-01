@@ -161,7 +161,7 @@
     else {
       const name = id("gn"), btn = f.querySelector("[type=submit]"), comp = id("comp");
       if (d.guest_name) name.value = d.guest_name;
-      const phone = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل", maxLength: 20 });
+      const phone = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 });
       phone.setAttribute("aria-label", "رقم الموبايل"); name.after(phone);
       f.querySelector("textarea")?.remove();
       const max = +d.max_companions || 0;
@@ -217,7 +217,7 @@
   // دعوة البوابة (wedding-preview) وقوالب الخاتم والشمع والكتاب (templates-preview)
   const ready = () => document.readyState === "loading" ? new Promise(r => document.addEventListener("DOMContentLoaded", r)) : Promise.resolve();
   const feature = (d, k) => !Array.isArray(d.features) || d.features.includes(k);
-  const phoneInput = () => { const i = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل", maxLength: 20 }); i.setAttribute("aria-label", "رقم الموبايل"); return i; };
+  const phoneInput = () => { const i = Object.assign(document.createElement("input"), { type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 }); i.setAttribute("aria-label", "رقم الموبايل"); return i; };
   async function send(d, name, yes, phone, comp, note) {
     if (!name.trim()) return void (note.textContent = "اكتبوا اسمكم الأول");
     if (yes === null) return void (note.textContent = "اختاروا ردكم");
@@ -358,7 +358,7 @@
     else {
       const name = f.querySelector("[name=name]"), btn = f.querySelector("button");
       if (d.guest_name) name.value = d.guest_name;
-      const phone = Object.assign(document.createElement("input"), { name: "phone", type: "tel", placeholder: "رقم الموبايل", maxLength: 20 });
+      const phone = Object.assign(document.createElement("input"), { name: "phone", type: "tel", placeholder: "رقم الموبايل (اختياري)", maxLength: 20 });
       phone.setAttribute("aria-label", "رقم الموبايل"); name.after(phone);
       let comp = null;
       if (d.max_companions > 0) {

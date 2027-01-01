@@ -7,7 +7,7 @@ const SERVICE = {animation:"فيديو أنيميشن",invitation_template:"دع
 const q = r => { if (r.error) throw r.error; return r.data; };
 const say = t => { const m = $("msg"); m.textContent = t; // الرسالة ثابتة تحت الشاشة عشان تبان جنب أي زرار
   m.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;z-index:99;margin:0;padding:12px;border-radius:14px;text-align:center;background:#19182D;color:#FFD65A"; m.style.pointerEvents = "none"; m.hidden = !t; clearTimeout(say.t); if (t !== "...") say.t = setTimeout(() => m.hidden = true, 6000); };
-const ERRORS = { "no confirmed payment": "لسه مفيش دفع متأكد. استخدمي زرار تأكيد الدفع.",
+const ERRORS = { "already has partner": "فيه شريك متضاف بالفعل، والدعوة لشخصين بس.", "two members": "فيه شريك متضاف بالفعل، والدعوة لشخصين بس.", "invalid invite": "الكود غلط أو انتهى، أو مش بتاع الحساب ده.", "no confirmed payment": "لسه مفيش دفع متأكد. استخدمي زرار تأكيد الدفع.",
   "row-level security": "مش مسموح بالعملية دي للحساب ده.", "event needs a paid": "لازم الطلب يكون مدفوع الأول.",
   "Invalid login credentials": "الإيميل أو الباسورد غلط.", "order is locked": "الطلب اتقفل ومينفعش يتعدل.", "not allowed": "العملية دي مش مسموحة." };
 const arabic = m => Object.entries(ERRORS).find(([k]) => m.includes(k))?.[1] || m;
@@ -70,6 +70,3 @@ const AREA = ["story","moments","order"];
 const detailInputs = (details, keys) => keys.map(k => { const [l, i] = input(FIELDS[k] || k, details[k], AREA.includes(k) ? "area" : "text"); return { k, l, i }; });
 const readDetails = (details, fields) => ({ ...details, ...Object.fromEntries(fields.map(f => [f.k, f.i.value])) });
 const keysFor = o => o.service === "animation" ? ["names","kind","minutes","story","moments","order","music","date"] : ["names","date","time","venue","story"];
-// لينك الفيلم اللي العميل صممه في صفحة MOTION
-const filmLink = o => { const m = String(o.details?.story || "").match(/#f=([\w-]+)/); if (!m) return ""; const a = link("افتح تصميم الفيلم", "video.html#f=" + m[1], "btn alt"); a.target = "_blank"; return a; };
-const noFilm = v => String(v).replace(/\n?لينك الفيلم: \S+/, "");

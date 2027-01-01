@@ -26,7 +26,7 @@ const box = $("app");
     const send = (title, fn, note) => { const b = el("button", "btn", title); b.type = "button"; b.onclick = async () => { b.disabled = true; note.textContent = "...";
       const { error } = await fn(); note.textContent = error ? "محصلش إرسال، راجع البيانات وحاول تاني" : "وصل ✓"; b.disabled = false; }; return b; };
     const [nl, name] = field("اسمك"); name.value = d.guest_name || "";
-    if (has("rsvp_log")) { const [pl, phone] = field("موبايلك", "tel"), [cl, comp] = field(`مرافقين (أقصى ${d.max_companions})`, "number"), note = el("p"); comp.value = 0;
+    if (has("rsvp_log")) { const [pl, phone] = field("موبايلك (اختياري)", "tel"), [cl, comp] = field(`مرافقين (أقصى ${d.max_companions})`, "number"), note = el("p"); comp.value = 0;
       const rs = yes => () => db.rpc("submit_rsvp", { p_token: token, p_name: name.value, p_phone: phone.value, p_attending: yes, p_companions: +comp.value });
       w.push(el("h2", "", "هتحضر؟"), nl, pl, cl, send("هحضر", rs(true), note), send("معتذر", rs(false), note), note); }
     else if (has("wa_rsvp") && d.phone) w.push(out("تأكيد الحضور على واتساب", `https://wa.me/${d.phone}?text=${encodeURIComponent("أكيد جاي فرح " + d.names)}`));

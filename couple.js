@@ -5,7 +5,7 @@ auth(async function render(user) {
   const nodes = [card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt"))];
   for (const ev of events) {
     const has = q(await db.rpc("event_features", { p_event: ev.id }));
-    const base = location.href.replace(/couple(\.html)?([?#].*)?$/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite"));
+    const base = location.href.replace(/couple(\.html)?([?#].*)?$/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "wedding-preview"));
     const copy = t => button("نسخ الرابط", async () => navigator.clipboard.writeText(base + t), "btn alt");
     const [a, welcome] = input("رسالة الترحيب", ev.welcome, "area"), [b, venue] = input("المكان", ev.venue), [c, map] = input("رابط الخريطة (https)", ev.map_url),
       [d, phone] = input("واتساب العروسين", ev.design?.phone, "tel"), [e, gift] = input("رابط إنستاباي (اختياري)", ev.gift?.url),
@@ -82,8 +82,9 @@ auth(async function render(user) {
       const rows = [["النوع", "الاسم", "الرد/الرسالة", "المرافقين", "الموبايل"], ...rsvps.map(r => ["حضور", r.name, r.attending ? "حاضر" : "معتذر", r.companions, r.phone]), ...wishes.map(w => ["تهنئة", w.name, w.body, "", ""])];
       const l = link("", URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }))); l.download = "toon-tale.csv"; l.click();
     })));
-    const [pl, mail] = input("إيميل الشريك (لصاحب الطلب)", "", "email"), out = el("p");
-    nodes.push(card(pl, button("إنشاء كود دعوة", async () => { out.textContent = "الكود: " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: mail.value })); }, "btn alt"), out));
+    const [pl, mail] = input("خطيبك أو مراتك (شخص واحد بس): إيميله أو رقم موبايله"), out = el("p");
+    nodes.push(card(pl, button("إنشاء كود دعوة", async () => { const to = asEmail(mail.value); if (!to.includes("@")) throw new Error("اكتبي إيميل أو رقم موبايل صحيح");
+      out.textContent = "الكود (لشخص واحد، صالح 3 أيام): " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: to })); }, "btn alt"), out));
   }
   if (!events.length) nodes.push(el("p", "", "مفيش مناسبة على حسابك لسه."));
   $("app").replaceChildren(...nodes);

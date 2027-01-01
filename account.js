@@ -92,11 +92,10 @@ auth(async function render(user) {
     }
     updates.filter(u => u.order_id === o.id).forEach(u => c.append(el("p", "", `${new Date(u.created_at).toLocaleDateString("ar-EG")}: ${u.message}`)));
     const info = Object.entries(o.details).filter(([k, v]) => v && !["world_slug"].includes(k)).map(([k, v]) => `${FIELDS[k] || k}: ${v}`);
-    const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => { const p = el("p", "", noFilm(t)); p.style.whiteSpace = "pre-line"; return p; })); c.append(more);
-    if (filmLink(o)) c.append(filmLink(o));
+    const more = el("details"); more.append(el("summary", "", "تفاصيل الطلب"), ...info.map(t => el("p", "", t))); c.append(more);
     const ev = events.find(e => e.order_id === o.id);
     if (ev?.is_active) {
-      const t = ev.design?.tpl || "invite";
+      const t = ev.design?.tpl || "wedding-preview";
       const url = new URL((/^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`) + ev.public_token, location.href).href;
       const open = link("افتحي دعوتك", url); open.target = "_blank";
       c.append(open, " ", button("نسخ لينك الدعوة", () => navigator.clipboard.writeText(url), "btn alt"), " ", link("مناسبتي (الردود والمحتوى)", "couple.html", "btn alt"));
