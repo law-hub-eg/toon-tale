@@ -1,4 +1,4 @@
-const TPLS = [["save-date", "احفظوا التاريخ"], ["lace", "ظرف الدانتيل"], ["roses", "ورد وشموع"], ["eng-velvet", "علبة الخاتم"], ["eng-sea", "غروب على البحر"], ["grad-arch", "قوس الورد"], ["grad-mirror", "البنت والمراية"], ["wedding-preview", "بوابة الزفاف"], ["eng-ring", "خاتم وكروت (خطوبة)"], ["bd-candles", "طفّي الشمع (عيد ميلاد)"], ["baby-book", "كتاب الحكاية (مولود)"], ["cinderella", "سحر سندريلا"], ["midnight", "قصر منتصف الليل"], ["nile", "مراكبي على النيل"], ["nile-hero", "النيل مع العريس"], ["sea", "تحت البحر"], ["tower", "البرج المسحور"], ["tower-hero", "البرج مع العريس"]];
+const TPLS = [["save-date", "احفظوا التاريخ"], ["lace", "ظرف الدانتيل"], ["roses", "ورد وشموع"], ["eng-velvet", "علبة الخاتم"], ["eng-sea", "غروب على البحر"], ["grad-arch", "قوس الورد"], ["grad-mirror", "البنت والمراية"], ["wedding-preview", "البوابة"], ["eng-ring", "خاتم وكروت (خطوبة)"], ["bd-candles", "طفّي الشمع (عيد ميلاد)"], ["baby-book", "كتاب الحكاية (مولود)"], ["cinderella", "سحر سندريلا"], ["midnight", "قصر منتصف الليل"], ["nile", "رحلة على النيل"], ["nile-hero", "مركبنا (نيل بشخصياتكم)"], ["sea", "غوصة في حكايتكم (تحت البحر)"], ["tower", "البرج المسحور"], ["tower-hero", "طالعين سوا (برج بشخصياتكم)"]];
 let tab = "orders";
 auth(async function render() {
   if (!q(await db.rpc("am_i_admin"))) { $("app").textContent = "الحساب ده مش إدارة."; return; }
@@ -34,10 +34,12 @@ auth(async function render() {
       let pick = () => true; const apply = () => cards.forEach(c => c.hidden = !(pick(c) && c.textContent.includes(find.value.trim()) && (!filter.value || c.dataset.status === filter.value)));
       find.oninput = apply; filter.onchange = apply;
       // الخطوة الجاية لكل طلب: حاجة واحدة واضحة، والباقي جوه «كل التفاصيل»
-      const activate = async o => { q(await db.rpc("admin_activate", { p_order: o.id }));
-        const ev = q(await db.from("events").select("*").eq("order_id", o.id).maybeSingle()); if (!ev) return;
-        const t = orderTpl(o.details), c = orderOcc(o.details), x = ev.design?.extra || {}, old = !ev.design?.tpl || ev.design.tpl === "invite";
-        if ((t && old) || (c && !x.occ)) q(await db.from("events").update({ design: { ...ev.design, tpl: old && t ? t : tplOf(ev), extra: { ...x, occ: x.occ || c } } }).eq("id", ev.id)); };
+      const eventOf = async o => q(await db.from("events").select("*").eq("order_id", o.id).maybeSingle());
+      const activate = async o => { let ev = await eventOf(o); if (!ev?.is_active) { q(await db.rpc("admin_activate", { p_order: o.id })); ev = await eventOf(o); } if (!ev) return;
+        await matchOrder(o, ev); };
+      // الدعوة تبقى على القالب والمناسبة اللي العميل اختارهم
+      const matchOrder = async (o, ev) => { const x = ev.design?.extra || {}; q(await db.from("events").update({ design: { ...ev.design, tpl: orderTpl(o.details) || tplOf(ev), extra: { ...x, occ: x.occ || orderOcc(o.details) } } }).eq("id", ev.id)); };
+      const tplName = k => TPLS.find(t => t[0] === k)?.[1] || k;
       const chat = (who, text) => { const n = (who?.phone || "").replace(/\D/g, "").replace(/^0(?=1)/, "20"); if (!n) throw new Error("العميل ملوش رقم"); window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, "_blank"); };
       const setTo = (o, x) => async () => { q(await db.from("orders").update(x).eq("id", o.id)); await redraw(); };
       const nextStep = (o, who, ev) => {
@@ -46,6 +48,8 @@ auth(async function render() {
         if (proof) return B(1, "العميل بعت إثبات الدفع. راجعيه", button("شوفي الإثبات", async () => { const u = q(await db.storage.from("payment-proofs").createSignedUrl(proof.proof_path, 120)); window.open(u.signedUrl, "_blank"); }, "btn alt"),
           button("الفلوس وصلت ✓", async () => { if (!confirm("متأكدة إن الفلوس وصلت؟")) return; q(await db.from("payments").update({ status: "confirmed" }).eq("id", proof.id)); if (inv && !ev?.is_active) await activate(o); await redraw(); }),
           button("مش مظبوط", async () => { if (!confirm("ترفضي الإثبات؟")) return; q(await db.from("payments").update({ status: "rejected" }).eq("id", proof.id)); await redraw(); }, "btn alt"));
+        if (inv && ev?.is_active && orderTpl(o.details) && orderTpl(o.details) !== tplOf(ev) && !ev.design?.extra?.tplok) return B(1, `العميل طالب «${tplName(orderTpl(o.details))}» والدعوة مفتوحة على «${tplName(tplOf(ev))}»`,
+          button("خليها زي ما طلب", async () => { await matchOrder(o, ev); await redraw(); }), button("سيبيها كده", async () => { q(await db.from("events").update({ design: { ...ev.design, extra: { ...ev.design?.extra, tplok: true } } }).eq("id", ev.id)); await redraw(); }, "btn alt"));
         if (inv && ev?.is_active) return B(1, "الدعوة جاهزة. ابعتيها وقفّلي الطلب", button("ابعتي اللينك واتساب", async () => chat(who, `${hi}دعوتكم جاهزة 🎉\n${inviteUrl(ev)}\n\nوالردود والمعازيم والألعاب من هنا:\n${new URL("couple.html", location.href).href}`)),
           link("شوفيها الأول", inviteUrl(ev), "btn alt"), button("خلصت ✓", setTo(o, { status: "completed" }), "btn alt"));
         if (o.price == null) { const [l, i] = input("السعر بالجنيه", "", "number"); i.min = 1;

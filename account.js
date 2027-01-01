@@ -46,28 +46,33 @@ auth(async function render(user) {
   const want = new URLSearchParams(location.search), pick = opts.findIndex(x => x.invitation_templates.id === want.get("tpl") && x.packages.id === want.get("pack"));
   const custom = q(await db.from("packages").select("id,name,price").eq("service", "invitation_custom").eq("published", true));
   const [sv, service] = select("الخدمة", [["animation", SERVICE.animation], ["invitation_template", "دعوة بقالب"], ...(custom.length ? [["invitation_custom", "دعوة مخصوصة"]] : [])], pick < 0 ? null : "invitation_template");
-  const [co, combo] = select("القالب والباقة", opts.map((x, i) => [i, `${x.invitation_templates.name} | ${x.packages.name} ${x.packages.price} ج.م`]), pick < 0 ? null : pick);
+  // التصميم بأساميه الحقيقية، والباقة لوحدها
+  const packs = opts.map((x, i) => [i, `${x.packages.name} - ${x.packages.price} ج.م`, x.packages.id]).filter((x, i, a) => a.findIndex(y => y[2] === x[2]) === i);
+  const [co, combo] = select("الباقة", packs, pick < 0 ? null : packs.find(p => p[2] === opts[pick].packages.id)?.[0]);
+  const [dl, look] = select("تصميم الدعوة", Object.keys(TPL_BY_NAME).map(n => [n, n]));
+  const see = link("شوفوا التصميم ده", "#", "btn alt"); see.target = "_blank"; const seeUrl = () => { const k = TPL_BY_NAME[look.value]; see.href = /^(eng-ring|bd-candles|baby-book)$/.test(k) ? "templates-preview.html#" + k : k + ".html"; }; look.onchange = seeUrl; seeUrl();
   const [cu, level] = select("مستوى التصميم المخصوص", custom.map(p => [p.id, `${p.name} - ${p.price} ج.م`]));
   const [ap, anim] = select("باقة الفيديو", [["", "محتاج عرض سعر"], ...animPacks.map(p => [p.id, `${p.name} - ${p.price ?? "عرض سعر"}`])]);
   const [du, dur] = select("مدة الفيديو (دقائق)", [1, 2, 3, 4, 5].map(x => [x, x]));
   const [nm, names] = input("الأسماء"), [dt, date] = input("تاريخ المناسبة", "", "date"), [vn, venue] = input("المكان"), [tm, time] = input("الساعة", "", "time"), [st, story] = input("القصة أو الملاحظات", "", "area");
   const extra = detailInputs({}, ["kind", "moments", "order", "music"]);
-  const toggle = () => { const a = service.value === "animation"; extra.forEach(x => x.l.hidden = !a); co.hidden = service.value !== "invitation_template"; cu.hidden = service.value !== "invitation_custom"; vn.hidden = a; ap.hidden = du.hidden = !a; };
+  const toggle = () => { const a = service.value === "animation"; extra.forEach(x => x.l.hidden = !a); co.hidden = dl.hidden = see.hidden = service.value !== "invitation_template"; see.style.display = see.hidden ? "none" : ""; cu.hidden = service.value !== "invitation_custom"; vn.hidden = a; ap.hidden = du.hidden = !a; };
   service.onchange = toggle; toggle();
-  const form = card(el("h2", "", "طلب جديد"), sv, co, cu, ap, du, nm, dt, tm, vn, st, ...extra.map(x => x.l), button("إرسال الطلب", async () => {
+  const form = card(el("h2", "", "طلب جديد"), sv, dl, see, co, cu, ap, du, nm, dt, tm, vn, st, ...extra.map(x => x.l), button("إرسال الطلب", async () => {
     if (!names.value.trim()) throw new Error("اكتبي الأسماء");
     const row = { service: service.value, details: { names: names.value, date: date.value, time: time.value, story: story.value } };
     if (row.service === "animation") { row.package_id = anim.value || null; row.details = readDetails(row.details, extra); row.details.minutes = +dur.value; }
     else if (row.service === "invitation_custom") { row.package_id = level.value; row.details.venue = venue.value; }
     else { const x = opts[combo.value]; if (!x) throw new Error("مفيش قالب متاح");
-      row.template_id = x.invitation_templates.id; row.package_id = x.packages.id; row.details.venue = venue.value; }
+      row.template_id = x.invitation_templates.id; row.package_id = x.packages.id; row.details.venue = venue.value;
+      const note = story.value.replace(/القالب: [^|\n]*(\s*\|\s*)?/, "").trim(); row.details.story = `القالب: ${look.value}${note ? " | " + note : ""}`; }
     if (draft?.world) Object.assign(row.details, { world: draft.world, world_slug: draft.world_slug, occasion: draft.occasion, product: draft.product });
     q(await db.from("orders").insert(row)); track(row); try { localStorage.removeItem("toonDraft"); localStorage.removeItem("toonNew"); } catch (x) {} await render(user);
     $("app").prepend(el("p", "", "طلبك وصل ✨"));
   }));
 
   let draft; try { draft = JSON.parse(localStorage.getItem("toonDraft")); } catch (x) {}
-  if (draft) { service.value = draft.service; if (!service.value) service.value = "invitation_template"; toggle(); names.value = draft.names; story.value = draft.story || ""; date.value = draft.date || ""; venue.value = draft.venue || "";
+  if (draft) { service.value = draft.service; if (!service.value) service.value = "invitation_template"; toggle(); names.value = draft.names; story.value = draft.story || ""; { const n = Object.keys(TPL_BY_NAME).find(n => TPL_BY_NAME[n] === orderTpl({ story: draft.story })); if (n) { look.value = n; seeUrl(); } } date.value = draft.date || ""; venue.value = draft.venue || "";
     form.prepend(el("p", "", "بياناتك اتنقلت. راجعيها ودوسي «إرسال الطلب» تحت.")); }
   if (draft?.world) form.prepend(card(el("p", "", `العالم: ${draft.world} | المناسبة: ${draft.occasion} | المنتج: ${draft.product}`),
     button("إلغاء اختيار العالم", async () => { localStorage.removeItem("toonDraft"); await render(user); }, "btn alt")));
@@ -98,7 +103,7 @@ auth(async function render(user) {
     if (filmLink(o)) c.append(filmLink(o));
     const ev = events.find(e => e.order_id === o.id);
     if (ev?.is_active) {
-      const url = inviteUrl(ev);
+      const url = inviteUrl(ev); c.append(el("p", "", `التصميم: ${Object.keys(TPL_BY_NAME).find(n => TPL_BY_NAME[n] === tplOf(ev)) || ""}`));
       const open = link("افتحي دعوتك", url); open.target = "_blank";
       c.append(open, " ", button("نسخ لينك الدعوة", () => navigator.clipboard.writeText(url), "btn alt"), " ", link("مناسبتي (الردود والمحتوى)", "couple.html", "btn alt"));
     }
