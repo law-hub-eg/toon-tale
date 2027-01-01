@@ -5,7 +5,7 @@ auth(async function render(user) {
   const nodes = [card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt"))];
   for (const ev of events) {
     const has = q(await db.rpc("event_features", { p_event: ev.id }));
-    const base = location.href.replace(/couple\.html.*/, `${ev.design?.tpl || "invite"}.html?t=`);
+    const base = location.href.replace(/couple\.html.*/, (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite"));
     const copy = t => button("نسخ الرابط", async () => navigator.clipboard.writeText(base + t), "btn alt");
     const [a, welcome] = input("رسالة الترحيب", ev.welcome, "area"), [b, venue] = input("المكان", ev.venue), [c, map] = input("رابط الخريطة (https)", ev.map_url),
       [d, phone] = input("واتساب العروسين", ev.design?.phone, "tel"), [e, gift] = input("رابط إنستاباي (اختياري)", ev.gift?.url),

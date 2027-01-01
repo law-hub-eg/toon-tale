@@ -97,6 +97,7 @@ section{padding-bottom:170px}#top,#base{padding-bottom:110px}
  <div id="cover"><p>دعوة من البرج المسحور</p><h1 class="name">كريم و سلمى</h1><button type="button" id="door" aria-label="افتح باب البرج"><i></i><i></i></button><p>خبّطوا على الباب</p></div>
 </div>
 
+<script src="client.js"></script>
 <script>
 const $=id=>document.getElementById(id),el=(t,p,...c)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...c);return e},rnd=(a,b)=>a+Math.random()*(b-a),S=$('scroll');
 for(let i=0;i<60;i++){const s=el('i',{className:'star'});s.style.cssText=`left:${rnd(0,100)}%;top:${rnd(0,100)}%;animation-delay:-${rnd(0,2)}s`;$('sky').append(s)}
@@ -106,7 +107,7 @@ function burst(node){if(matchMedia('(prefers-reduced-motion:reduce)').matches)re
 [['أول مقابلة','مارس ٢٠٢٤','يوم عادي بقى بداية حكايتنا'],['الخطوبة','يناير ٢٠٢٦','قلنا أيوه وسط أهلنا'],['كتب الكتاب','أبريل ٢٠٢٧','وبقينا واحد']].forEach(([t,d,x],i)=>{const w=el('button',{type:'button',className:'win'},el('div',{className:'in2'},el('img',{src:'tower'+(i+1)+'.jpg',alt:t}),el('div',null,el('b',{textContent:t}),el('div',{textContent:d}),el('div',{textContent:x}))),el('i'),el('i'),el('em',{textContent:['١','٢','٣'][i]}));w.onclick=()=>{if(!w.classList.contains('open')){w.classList.add('open');burst(w)}};$('wins').append(w)});
 /* فوانيس الميعاد */
 document.querySelectorAll('.lan').forEach(l=>l.onclick=()=>{if(l.classList.contains('lit'))return;const [v,k]=l.dataset.v.split('|');l.classList.add('lit');l.replaceChildren(el('b',{textContent:v}),el('small',{textContent:k}));burst(l);if(document.querySelectorAll('.lan.lit').length===3){$('when').hidden=false;$('dhint').textContent='مستنيينكم في اليوم ده'}});
-function tick(){const ms=Math.max(0,new Date('2027-06-17T20:00')-Date.now());$('count').replaceChildren(...[[864e5,1e9,'يوم'],[36e5,24,'ساعة'],[6e4,60,'دقيقة'],[1e3,60,'ثانية']].map(([u,m,l])=>el('div',null,el('b',{textContent:(Math.floor(ms/u)%m).toLocaleString('ar-EG')}),el('span',{textContent:l}))))}
+function tick(){const ms=Math.max(0,new Date(window.EVENT_AT||'2027-06-17T20:00')-Date.now());$('count').replaceChildren(...[[864e5,1e9,'يوم'],[36e5,24,'ساعة'],[6e4,60,'دقيقة'],[1e3,60,'ثانية']].map(([u,m,l])=>el('div',null,el('b',{textContent:(Math.floor(ms/u)%m).toLocaleString('ar-EG')}),el('span',{textContent:l}))))}
 tick();setInterval(tick,1000);
 /* اللعبة */
 const Q=[['اتقابلوا أول مرة إمتى؟',['مارس ٢٠٢٤','يناير ٢٠٢٥','الصيف اللي فات'],0],['مين فيهم بيتأخر دايمًا؟',['كريم','سلمى','الاتنين'],1],['أكلتهم المفضلة؟',['بيتزا','كشري','سوشي'],1]];

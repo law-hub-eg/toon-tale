@@ -1,4 +1,4 @@
-const TPLS = [["invite", "التصميم القديم"], ["save-date", "احفظوا التاريخ"], ["lace", "ظرف الدانتيل"], ["roses", "ورد وشموع"], ["eng-velvet", "علبة الخاتم"], ["eng-sea", "غروب على البحر"], ["grad-arch", "قوس الورد"], ["grad-mirror", "البنت والمراية"]];
+const TPLS = [["invite", "التصميم القديم"], ["save-date", "احفظوا التاريخ"], ["lace", "ظرف الدانتيل"], ["roses", "ورد وشموع"], ["eng-velvet", "علبة الخاتم"], ["eng-sea", "غروب على البحر"], ["grad-arch", "قوس الورد"], ["grad-mirror", "البنت والمراية"], ["wedding-preview", "بوابة الزفاف"], ["eng-ring", "خاتم وكروت (خطوبة)"], ["bd-candles", "طفّي الشمع (عيد ميلاد)"], ["baby-book", "كتاب الحكاية (مولود)"], ["midnight", "قصر منتصف الليل"], ["nile", "مراكبي على النيل"], ["nile-hero", "النيل مع العريس"], ["sea", "تحت البحر"], ["tower", "البرج المسحور"], ["tower-hero", "البرج مع العريس"]];
 let tab = "orders";
 auth(async function render() {
   if (!q(await db.rpc("am_i_admin"))) { $("app").textContent = "الحساب ده مش إدارة."; return; }
@@ -34,7 +34,7 @@ auth(async function render() {
         if (o.service.startsWith("invitation")) {
           const ev = events.find(x => x.order_id === o.id);
           if (ev?.is_active) {
-            const url = () => new URL(`${ev.design?.tpl || "invite"}.html?t=${ev.public_token}`, location.href).href;
+            const url = () => new URL((t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite") + ev.public_token, location.href).href;
             const [tl, tpl] = select("قالب الدعوة", TPLS, ev.design?.tpl || "invite");
             const [l, i] = input("لينك الدعوة (ابعتيه للعميلة)", url()); i.readOnly = true; i.dir = "ltr";
             tpl.onchange = async () => { q(await db.from("events").update({ design: { ...ev.design, tpl: tpl.value } }).eq("id", ev.id)); await redraw(); };
@@ -43,7 +43,7 @@ auth(async function render() {
           } else if (!ev && o.status !== "cancelled") c.append(button("تأكيد الدفع وعمل لينك الدعوة", async () => {
             if (!confirm("متأكدة إن الفلوس وصلت؟ هيتعمل لينك الدعوة ويتفعّل.")) return;
             q(await db.rpc("admin_activate", { p_order: o.id })); await redraw(); }));
-          if (ev?.is_active) c.append(link("فتح صفحة المعزوم", `${ev.design?.tpl || "invite"}.html?t=${ev.public_token}`, "btn alt"));
+          if (ev?.is_active) c.append(link("فتح صفحة المعزوم", (t => /^(eng-ring|bd-candles|baby-book)$/.test(t) ? `templates-preview.html?k=${t}&t=` : `${t}.html?t=`)(ev.design?.tpl || "invite") + ev.public_token, "btn alt"));
           if (ev) c.append(el("p", "", `المناسبة: ${ev.names} | ${ev.is_active ? "مفعلة" : "متوقفة"}`),
             button(ev.is_active ? "إيقاف الرابط" : "تفعيل الرابط", async () => { q(await db.from("events").update({ is_active: !ev.is_active }).eq("id", ev.id)); await redraw(); }, "btn alt"));
           else if (["paid", "in_progress", "awaiting_review", "needs_changes", "completed"].includes(o.status)) {

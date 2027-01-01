@@ -111,11 +111,11 @@ function countdown(){const ms=Math.max(0,new Date(D.date)-Date.now());return el(
 function pages(){const F=D.features,d=new Date(D.date),P=[];
   P.push([el('p',null,T.lead),el('div',{className:'who'},T.who(D)),...(F.photos?[photo()]:[])]);
   P.push([el('h2',null,'الميعاد'),el('h3',null,isNaN(d)?'':d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})),el('p',null,isNaN(d)?'':'الساعة '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})),...(F.countdown?[countdown()]:[])]);
-  P.push([el('h2',null,'المكان'),el('h3',null,D.venue),...(F.map?[el('a',{className:'b go',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.venue)},'افتح الخريطة')]:[])]);
-  if(F.rsvp){const note=el('p',{role:'status'}),name=el('input',{maxLength:60}),comp=el('select',null,...[0,1,2,3].map(n=>el('option',{value:n},n?n.toLocaleString('ar-EG'):'لوحدي')));let ans=null;
+  P.push([el('h2',null,'المكان'),el('h3',null,D.venue),...(F.map?[el('a',{className:'b go',target:'_blank',rel:'noopener',href:window.INV?.map||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(D.venue)},'افتح الخريطة')]:[])]);
+  if(F.rsvp){const note=el('p',{role:'status'}),name=el('input',{maxLength:60}),comp=el('select',null,...Array.from({length:(window.INV?window.INV.max:3)+1},(_,n)=>n).map(n=>el('option',{value:n},n?n.toLocaleString('ar-EG'):'لوحدي')));let ans=null;const tel=window.INV?.phone();
     const bs=T.rsvp.slice(1).map((t,i)=>el('button',{type:'button',ariaPressed:'false',onclick:()=>{ans=!i;bs.forEach((b,j)=>b.ariaPressed=String(i===j))}},t));
-    P.push([el('h2',null,T.rsvp[0]),el('label',null,'اسمك',name),el('div',{className:'row'},...bs),...(F.companions?[el('label',null,'عدد المرافقين',comp)]:[]),
-      el('button',{type:'button',className:'go',onclick:()=>note.textContent=!name.value.trim()?'اكتب اسمك الأول':ans===null?'اختار ردك':'تمام. دي معاينة، الرد مش بيتحفظ'},'إرسال الرد'),note])}
+    P.push([el('h2',null,T.rsvp[0]),el('label',null,'اسمك',name),...(tel?[tel]:[]),el('div',{className:'row'},...bs),...(F.companions?[el('label',null,'عدد المرافقين',comp)]:[]),
+      el('button',{type:'button',className:'go',onclick:()=>window.INV?window.INV.send(name.value,ans,tel.value,+comp.value,note):note.textContent=!name.value.trim()?'اكتب اسمك الأول':ans===null?'اختار ردك':'تمام. دي معاينة، الرد مش بيتحفظ'},'إرسال الرد'),note])}
   if(F.gift){const num='010XXXXXXXX',n=el('p',{role:'status'});P.push([el('h2',null,T.giftTitle),el('h3',{dir:'ltr'},num),el('p',null,'إنستا باي أو فودافون كاش، أو كاش يوم المناسبة'),el('button',{type:'button',onclick:()=>navigator.clipboard.writeText(num).then(()=>n.textContent='اتنسخ ✓',()=>n.textContent='انسخ الرقم بإيدك')},'نسخ الرقم'),n])}
   P.push([el('h2',null,T.bye),el('div',{className:'who'},T.who(D)),el('button',{type:'button',onclick:()=>render(true)},'من الأول')]);
   return P}
@@ -155,6 +155,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)musi
 for(const t of TEMPLATES){const b=el('button',{type:'button',className:'pick',onclick:()=>{open(t);$('music').hidden=!t.features.music}},el('b',null,t.occasion+' · '+t.name),el('span',null,t.about));b.style.background=t.vars['--cv'];b.style.color=t.vars['--cvfg'];$('home').append(b)}
 const want=TEMPLATES.find(t=>'#'+t.id===location.hash);if(want){open(want);$('music').hidden=!want.features.music}
 </script>
+<script src="client.js"></script>
 
 <style>#ttlang{top:52px!important}#home{padding-top:100px!important}</style>
 <script src="i18n.js"></script>

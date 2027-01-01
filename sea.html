@@ -82,6 +82,7 @@ section>*{opacity:0;translate:0 50px;transition:opacity .8s,translate .8s cubic-
  <div id="cover"><p>دعوة من تحت البحر</p><h1 class="name">كريم و سلمى</h1><button type="button" class="shell" id="cshell" aria-label="افتح الصدفة"></button><p>دوسوا على الصدفة</p></div>
 </div>
 
+<script src="client.js"></script>
 <script>
 const $=id=>document.getElementById(id),el=(t,p)=>Object.assign(document.createElement(t),p||{});
 /* صدفة مرسومة، بتتستخدم للفتح وللميعاد */
@@ -103,7 +104,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.targe
 $('cshell').onclick=()=>{const c=$('cshell');if(c.classList.contains('open'))return;c.classList.add('open');music(true);setTimeout(()=>burst(c),700);setTimeout(()=>{$('cover').classList.add('gone');$('music').hidden=false;document.querySelectorAll('section').forEach(s=>io.observe(s))},1900)};
 document.querySelectorAll('.pop').forEach(p=>p.onclick=()=>{if(p.dataset.done)return;p.dataset.done=1;burst(p);const [t,d,x]=p.dataset.t.split('|');p.replaceChildren(el('img',{src:'deep'+p.dataset.i+'.jpg',alt:t}),el('b',{textContent:t}),el('small',{textContent:d}),el('small',{textContent:x}))});
 $('dshell').onclick=()=>{$('dshell').classList.add('open');burst($('dshell'));setTimeout(()=>{$('when').hidden=false;$('dhint').textContent='مستنيينكم في الميعاد ده'},700)};
-function tick(){const ms=Math.max(0,new Date('2027-06-17T20:00')-Date.now());$('count').replaceChildren(...[[864e5,1e9,'يوم'],[36e5,24,'ساعة'],[6e4,60,'دقيقة'],[1e3,60,'ثانية']].map(([u,m,l])=>{const d=el('div');d.append(el('b',{textContent:(Math.floor(ms/u)%m).toLocaleString('ar-EG')}),el('span',{textContent:l}));return d}))}
+function tick(){const ms=Math.max(0,new Date(window.EVENT_AT||'2027-06-17T20:00')-Date.now());$('count').replaceChildren(...[[864e5,1e9,'يوم'],[36e5,24,'ساعة'],[6e4,60,'دقيقة'],[1e3,60,'ثانية']].map(([u,m,l])=>{const d=el('div');d.append(el('b',{textContent:(Math.floor(ms/u)%m).toLocaleString('ar-EG')}),el('span',{textContent:l}));return d}))}
 tick();setInterval(tick,1000);
 let ans=null;const pick=v=>{ans=v;$('yes').ariaPressed=String(v);$('no').ariaPressed=String(!v);$('comp').hidden=!v};$('yes').onclick=()=>pick(true);$('no').onclick=()=>pick(false);
 $('rsvp').onsubmit=e=>{e.preventDefault();if(!$('gn').value.trim())return $('rn').textContent='اكتبوا اسمكم الأول';if(ans===null)return $('rn').textContent='اختاروا: هنحضر ولا معتذرين';$('rn').textContent='الزجاجة عامت 🌊 (معاينة، الرد مش بيتحفظ)';$('bottle').classList.add('away');setTimeout(()=>$('bottle').classList.remove('away'),3200)};
