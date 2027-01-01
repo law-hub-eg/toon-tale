@@ -4,7 +4,7 @@ auth(async function render(user) {
   const [cl, code] = input("عندك كود دعوة من شريكك؟");
   const join = card(cl, button("قبول", async () => { q(await db.rpc("accept_partner", { p_code: code.value.trim() })); await render(user); }, "btn alt")), all = [];
   for (const ev of events) {
-    const G = { inv: [], book: [], txt: [], ppl: [], fun: [], say: [] }; let guests = [];
+    const G = { inv: [], book: [], txt: [], ppl: [], pic: [], fun: [], say: [] }; let guests = [];
     const has = q(await db.rpc("event_features", { p_event: ev.id }));
     const bookOnly = has.includes("book") && !has.includes("template");
     if (has.includes("book")) G.book.push(await bookCard(ev, () => render(user)));
@@ -97,16 +97,25 @@ auth(async function render(user) {
       const to = asEmail(mail.value); if (!to.includes("@")) throw new Error("اكتبي إيميل أو رقم موبايل صحيح");
       out.textContent = "الكود (لشخص واحد، صالح 3 أيام): " + q(await db.rpc("invite_partner", { p_event: ev.id, p_email: to }));
     }, "btn alt"), out));
+    // ألبوم صور المعازيم
+    const ga = db.storage.from("guest-album"), got = await ga.list(String(ev.id), { limit: 200, sortBy: { column: "created_at", order: "desc" } }), shots = (got.data || []).filter(x => x.name.endsWith(".jpg")), on = ev.design?.album !== "off", wall = el("div", "wall");
+    if (shots.length) { const us = (await ga.createSignedUrls(shots.map(x => `${ev.id}/${x.name}`), 3600)).data || [];
+      const save = async (u, i) => { const b = await (await fetch(u)).blob(), l = link("", URL.createObjectURL(b)); l.download = `toon-tale-${i + 1}.jpg`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); };
+      us.forEach((u, i) => { const f = el("figure"), im = el("img"); im.src = u.signedUrl; im.alt = `صورة ${i + 1} من المعازيم`; im.loading = "lazy"; f.append(im, button("تنزيل", () => save(u.signedUrl, i), "btn alt"), button("مسح", async () => { if (!confirm("نمسح الصورة دي خالص؟")) return; q(await ga.remove([`${ev.id}/${shots[i].name}`])); await render(user); }, "btn alt")); wall.append(f); });
+      G.pic.push(card(el("h3", "", `${shots.length} صورة من المعازيم`), button("نزّلوا الكل", async () => { for (const [i, u] of us.entries()) { await save(u.signedUrl, i); await new Promise(r => setTimeout(r, 350)); } }), wall)); }
+    else G.pic.push(card(el("h3", "", "ألبوم المعازيم"), el("p", "", on ? "يوم المناسبة هيظهر للمعازيم زرار «ابعتوا صوركم» جوه الدعوة، والصور هتتجمع هنا. محدش بيشوفها غيركم." : "الألبوم مقفول. المعازيم مش هيشوفوا زرار الصور.")));
+    G.pic.push(button(on ? "اقفلوا الألبوم" : "افتحوا الألبوم", async () => { q(await db.from("events").update({ design: { ...ev.design, album: on ? "off" : "on" } }).eq("id", ev.id)); await render(user); }, "btn alt"));
+    if (bookOnly) G.pic = [];
     // فوق: الدعوة والأرقام. تحت: تبويبات
     const yes = rsvps.filter(r => r.attending), left = guests.filter(x => !rsvps.some(y => y.guest_id === x.id)).length, days = ev.event_at ? Math.ceil((new Date(ev.event_at) - Date.now()) / 864e5) : null;
     const big = (n, t) => { const d = el("div", "big"); d.append(el("b", "", String(n)), el("span", "", t)); return d; }, nums = el("div", "bigs");
     if (has.includes("rsvp_log")) nums.append(big(yes.reduce((s, r) => s + 1 + r.companions, 0), "جايين"), big(rsvps.length - yes.length, "اعتذروا")); if (guests.length) nums.append(big(left, "لسه مردوش")); if (days > 0) nums.append(big(days, "يوم فاضل"));
     const see = link(bookOnly ? "شوفوا كتابكم" : "شوفوا دعوتكم", bookOnly ? bookUrl(ev) : inviteUrl(ev)); see.target = "_blank"; const top = card(el("h2", "", ev.names), ...(ev.is_active ? [nums, see, " ", bookOnly ? button("نسخ لينك الكتاب", () => navigator.clipboard.writeText(bookUrl(ev)), "btn alt") : copy(ev.public_token)] : [el("p", "", "الرابط بيتفعّل أول ما الدفع يتأكد. تقدروا تجهزوا المحتوى من دلوقتي.")])); top.classList.add("top");
     render.tabs = render.tabs || {};
-    const list = [["book", "الكتاب"], ["inv", bookOnly ? "الشريك" : "الدعوة"], ["ppl", `المعازيم (${rsvps.length})`], ["txt", "الكلام والحكاية"], ["fun", "الألعاب"], ["say", `التهاني (${wishes.length})`]].map(([k, t]) => [k, t, G[k]]).filter(x => x[2].length);
+    const list = [["book", "الكتاب"], ["inv", bookOnly ? "الشريك" : "الدعوة"], ["ppl", `المعازيم (${rsvps.length})`], ["txt", "الكلام والحكاية"], ["pic", `صور المعازيم (${shots.length})`], ["fun", "الألعاب"], ["say", `التهاني (${wishes.length})`]].map(([k, t]) => [k, t, G[k]]).filter(x => x[2].length);
     all.push(top, ...tabsOf(list, render.tabs[ev.id], k => render.tabs[ev.id] = k));
   }
-  if (!$("cpcss")) { const st = el("style", "", `.bigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px;margin:14px 0}.big{background:#fff;border:2.5px solid var(--navy);border-radius:18px;padding:10px 4px;text-align:center}.big b,.big span{margin:0!important;padding:0!important;min-height:0!important;display:block!important}.big b{font-size:30px;line-height:1.2}.big span{font-size:13px}.card.top{background:var(--yellow);text-align:center}.card details{border-top:2px solid rgba(30,31,63,.15)}summary{cursor:pointer;padding:12px 0;font-weight:700}#app>.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 18px}`); st.id = "cpcss"; document.head.append(st); }
+  if (!$("cpcss")) { const st = el("style", "", `.bigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px;margin:14px 0}.big{background:#fff;border:2.5px solid var(--navy);border-radius:18px;padding:10px 4px;text-align:center}.big b,.big span{margin:0!important;padding:0!important;min-height:0!important;display:block!important}.big b{font-size:30px;line-height:1.2}.big span{font-size:13px}.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}.wall figure{margin:0;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px;text-align:center}.wall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.card.top{background:var(--yellow);text-align:center}.card details{border-top:2px solid rgba(30,31,63,.15)}summary{cursor:pointer;padding:12px 0;font-weight:700}#app>.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 18px}`); st.id = "cpcss"; document.head.append(st); }
   if (!events.length) all.push(card(el("h2", "", "لسه مفيش مناسبة"), el("p", "", "أول ما طلبكم يتأكد، دعوتكم وردود المعازيم هتظهر هنا."), link("اختاروا دعوة", "invitations.html")), join); else all.push(fold("معاك كود دعوة من شريكك؟", join));
   $("app").replaceChildren(...all);
 });

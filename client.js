@@ -62,7 +62,7 @@ window.ttWords = (() => {
     const url = "book.html?t=" + encodeURIComponent(token);
     if (!k.includes("template")) return location.replace(url);
     const add = () => { if (document.getElementById("ttbook")) return; const a = Object.assign(document.createElement("a"), { id: "ttbook", href: url, textContent: "كتاب حكايتنا" });
-      a.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:#F5C842;color:#20264B;border:2px solid #20264B;border-radius:99px;padding:8px 16px;font:800 14px Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 14px #0006";
+      a.style.cssText = "position:fixed;left:12px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:60;background:#F5C842;color:#20264B;border:2px solid #20264B;border-radius:99px;padding:8px 16px;font:800 14px Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 14px #0006";
       document.body.append(a); };
     document.readyState === "loading" ? addEventListener("DOMContentLoaded", add) : add();
   }
@@ -398,6 +398,28 @@ window.ttWords = (() => {
       try { if (navigator.share) await navigator.share({ title: d.names, url: location.href }); else { await navigator.clipboard.writeText(location.href); b.textContent = "اللينك اتنسخ ✓"; } } catch (x) {}
     }));
     if (bar.children.length) document.body.append(bar);
+    // ألبوم الصور: من يوم المناسبة ولحد أسبوعين بعدها (database-album-alerts.sql)
+    const ev = d.event_at ? +new Date(d.event_at) : 0;
+    if (!ev || (Date.now() > ev - 864e5 && Date.now() < ev + 14 * 864e5)) rpc("album_open", { p_token: token }).then(k => {
+      if (!k) return; const b = pill("📸 ابعتوا صوركم", () => album(k, d)); b.style.background = "#FFCB4F"; b.style.color = "#1E1F3F"; if (Date.now() > ev - 36e5 * 6) bar.replaceChildren(...[...bar.children].filter(x => !/للتقويم/.test(x.textContent))); bar.prepend(b); if (!bar.isConnected) document.body.append(bar);
+    }).catch(() => {});
+  }
+  const shrink = f => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(f); i.onload = () => { const s = Math.min(1, 1600 / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = i.width * s; c.height = i.height * s; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(new Error("photo")), "image/jpeg", .82); }; i.onerror = () => { URL.revokeObjectURL(u); no(new Error("photo")); }; i.src = u; });
+  function album(key, d) {
+    const host = mk("div", { id: "ttalbum" }), r = host.attachShadow({ mode: "open" });
+    r.innerHTML = `<style>.b{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 20%,#4b2fa3f5,#120b2bfa);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 16px;direction:rtl;text-align:center;font-family:Alexandria,Cairo,Tahoma,sans-serif;color:#fff}h2{margin:0;font-size:27px;color:#FFCB4F}p{margin:0;font-size:16px;line-height:1.7;max-width:340px}
+      .w{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:8px;min-height:170px}.p{background:#fff;padding:8px 8px 30px;width:124px;box-shadow:0 10px 26px #0008;animation:d .7s cubic-bezier(.2,1.4,.4,1) both;transform:rotate(var(--r))}.p img{width:100%;height:124px;object-fit:cover;display:block}.p.w8 img{opacity:.35}@keyframes d{from{transform:translateY(-60px) rotate(20deg) scale(.5);opacity:0}}
+      label,button{font:800 17px Alexandria,Cairo,Tahoma,sans-serif;border:2px solid #1E1F3F;border-radius:99px;padding:14px 26px;background:#FFCB4F;color:#1E1F3F;cursor:pointer}label:focus-within{outline:3px solid #fff}button{background:#F9F5EE;font-size:15px;padding:10px 22px}input{position:absolute;opacity:0;width:1px;height:1px}@media(prefers-reduced-motion:reduce){.p{animation:none}}</style>
+      <div class="b" role="dialog" aria-modal="true" aria-label="ابعتوا صوركم"><h2>الفرحة من عينيكم 📸</h2><p class="t"></p><div class="w"></div><label>اختاروا الصور<input type="file" accept="image/*" multiple></label><p class="m" role="status">الصور بتوصل لأصحاب المناسبة بس.</p><button class="x">رجوع للدعوة</button></div>`;
+    document.body.append(host); const q = x => r.querySelector(x), f = q("input"), m = q(".m");
+    q(".t").textContent = `صوّرتوا حاجة حلوة؟ ابعتوها لـ ${d.names} تفضل معاهم.`; const close = () => { host.remove(); removeEventListener("keydown", esc); }, esc = e => { if (e.key === "Escape") close(); }; q(".x").onclick = close; addEventListener("keydown", esc); f.focus({ preventScroll: true });
+    f.onchange = async () => {
+      const fs = [...f.files].slice(0, 20); let ok = 0, bad = 0; f.disabled = true;
+      for (const x of fs) { m.textContent = `بنبعت ${ok + bad + 1} من ${fs.length}...`; let c;
+        try { const b = await shrink(x), i = mk("img", { src: URL.createObjectURL(b), alt: "" }); c = mk("div", { className: "p w8" }); c.style.setProperty("--r", (Math.random() * 12 - 6).toFixed(1) + "deg"); c.append(i); q(".w").append(c);
+          const id4 = crypto.randomUUID(), a = await fetch(`${URL_}/storage/v1/object/guest-album/${key}/${id4}.jpg`, { method: "POST", headers: { apikey: KEY, "Content-Type": "image/jpeg" }, body: b }); if (!a.ok) throw new Error("up"); c.className = "p"; ok++; } catch (e) { c?.remove(); bad++; } }
+      f.disabled = false; f.value = ""; m.textContent = ok ? `وصلت ${ok === 1 ? "صورة" : ok + " صور"} ✓ شكرًا ليكم${bad ? `. و${bad} ما اتبعتش، جربوهم تاني` : ""}` : "الصور ما اتبعتتش. جربوا تاني بعد شوية.";
+    };
   }
 
   // علامة المعاينة، وجوه موبايل الستوديو بنخفي الزراير الزيادة
