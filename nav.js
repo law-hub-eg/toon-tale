@@ -9,7 +9,7 @@ if (!location.pathname.endsWith("invite.html")) {
   if (n && !document.body.classList.contains("pkg")) {
     const on = sec || "";
     const items = [["index.html", "الرئيسية", ""], ["invitations.html", "INVITES", "invites"], ["video.html", "MOTION", "motion"], ["book.html", "كتاب حكايتنا", null], ["gallery.html", "أعمالنا", null], ["about.html", "من نحن", null], ["#contact", "تواصلوا معنا", null]];
-    if (!document.getElementById("contact")) items[5][0] = "index.html#contact";
+    if (!document.getElementById("contact")) items[6][0] = "index.html#contact";
     if (typeof SB_URL === "string" && SB_URL) items.push(["account.html", "حسابي", null, "acc"]);
     n.replaceChildren(...items.map(([h, t, k, c]) => { const a = document.createElement("a"); a.href = h; a.textContent = t; a.className = c || (k && k === on ? "active" : ""); return a; }));
   }
@@ -67,3 +67,4 @@ if (/(invitations|templates|video|worlds|gallery)(\.html)?$/.test(location.pathn
 
 // العربي والإنجليزي
 if (!location.pathname.endsWith("admin.html")) { const s = document.createElement("script"); s.src = "i18n.js"; document.head.append(s); }
+
