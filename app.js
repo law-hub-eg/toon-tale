@@ -114,10 +114,11 @@ const fold = (title, ...kids) => { const d = el("details"); d.append(el("summary
     }
     return file;
   };
+  Object.defineProperty(db, "storage", { value: db.storage });
   const from = db.storage.from.bind(db.storage);
   db.storage.from = bucket => {
     const s = from(bucket), max = MAX[bucket];
     if (max) { const up = s.upload.bind(s); s.upload = async (path, file, o) => { const f = await fit(file, max); return up(path, f, { ...o, contentType: f.type }); }; }
     return s;
   };
-})()
+})();
