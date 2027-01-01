@@ -113,7 +113,19 @@ auth(async function render(user) {
     const see = link(bookOnly ? "شوفوا كتابكم" : "شوفوا دعوتكم", bookOnly ? bookUrl(ev) : inviteUrl(ev)); see.target = "_blank"; const top = card(el("h2", "", ev.names), ...(ev.is_active ? [nums, see, " ", bookOnly ? button("نسخ لينك الكتاب", () => navigator.clipboard.writeText(bookUrl(ev)), "btn alt") : copy(ev.public_token)] : [el("p", "", "الرابط بيتفعّل أول ما الدفع يتأكد. تقدروا تجهزوا المحتوى من دلوقتي.")])); top.classList.add("top");
     render.tabs = render.tabs || {};
     const list = [["book", "الكتاب"], ["inv", bookOnly ? "الشريك" : "الدعوة"], ["ppl", `المعازيم (${rsvps.length})`], ["txt", "الكلام والحكاية"], ["pic", `صور المعازيم (${shots.length})`], ["fun", "الألعاب"], ["say", `التهاني (${wishes.length})`]].map(([k, t]) => [k, t, G[k]]).filter(x => x[2].length);
-    all.push(top, ...tabsOf(list, render.tabs[ev.id], k => render.tabs[ev.id] = k));
+    const tabs = tabsOf(list, render.tabs[ev.id], k => render.tabs[ev.id] = k), ready = [];
+    // «دعوتكم جاهزة قد إيه»: كل حاجة بكارت، والضغطة بتودي لمكانها
+    if (ev.is_active && !bookOnly) {
+      const items = [];
+      if (has.includes("story")) items.push(["حكايتنا", "أول مقابلة لحد الفرح", ttArt.story, "txt", (x.story || []).some(s => s && s.t)]);
+      if (has.includes("program")) items.push(["برنامج الليلة", "الزفة والعشا بمواعيدهم", ttArt.program, "txt", !!x.program]);
+      if (has.includes("quiz")) items.push(["لعبة العروسين", "المعازيم يعرفوكم قد إيه؟", ttArt.quiz, "txt", (x.quiz || []).some(s => s && s.q && s.o?.[0] && s.o.filter(Boolean).length > 1)]);
+      if (has.includes("instapay")) items.push(["رقم الهدية", "للي حابب يبعت هديته", ttArt.gift, "txt", !!(x.gift || ev.gift?.url)]);
+      const o = ev.order_id ? await db.from("orders").select("package_snapshot").eq("id", ev.order_id).maybeSingle() : {};
+      if (files.length || o.data?.package_snapshot?.photo_limit > 0) items.push(["صوركم", "تظهر جوه الدعوة", ttArt.photos, "inv", files.length > 0]);
+      if (items.length) ready.push(readyCard(items, tab => { tabs[0].querySelector(`[data-k="${tab}"]`)?.click(); tabs[0].scrollIntoView({ behavior: "smooth" }); }));
+    }
+    all.push(top, ...ready, ...tabs);
   }
   if (!$("cpcss")) { const st = el("style", "", `.bigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px;margin:14px 0}.big{background:#fff;border:2.5px solid var(--navy);border-radius:18px;padding:10px 4px;text-align:center}.big b,.big span{margin:0!important;padding:0!important;min-height:0!important;display:block!important}.big b{font-size:30px;line-height:1.2}.big span{font-size:13px}.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}.wall figure{margin:0;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px;text-align:center}.wall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.card.top{background:var(--yellow);text-align:center}.card details{border-top:2px solid rgba(30,31,63,.15)}summary{cursor:pointer;padding:12px 0;font-weight:700}#app>.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 18px}`); st.id = "cpcss"; document.head.append(st); }
   if (!events.length) all.push(card(el("h2", "", "لسه مفيش مناسبة"), el("p", "", "أول ما طلبكم يتأكد، دعوتكم وردود المعازيم هتظهر هنا."), link("اختاروا دعوة", "invitations.html")), join); else all.push(fold("معاك كود دعوة من شريكك؟", join));
@@ -121,6 +133,50 @@ auth(async function render(user) {
 });
 
 // الألعاب والمفاجآت: تشغيل، جايزة، أسئلة العميل، والنتايج
+// رسومات الكروت (مرسومة SVG، من غير أي ملفات صور)
+const ttArt = (() => {
+  const spark = (x, y, r, c = "#fff3c4") => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
+  const grad = (id, ...c) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${c.map((v, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${v}"/>`).join("")}</linearGradient>`;
+  const heart = (x, y, s, f) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 9C-14 0-16-9-9-13C-4-15-1-12 0-8C1-12 4-15 9-13C16-9 14 0 0 9Z" fill="${f}"/>`;
+  const rose = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 6Q-22 8-24 20Q-10 22-3 9ZM7 5Q24 2 28 13Q15 20 5 9Z" fill="#4f9a78"/><circle r="12" fill="#d9557e"/><path d="M-11-2Q-6-13 5-11Q14-8 11 3Q6 13-5 10Q-12 6-11-2Z" fill="#ee7fa0"/><path d="M-6 0Q-4-8 4-6Q9-3 6 3Q2 8-3 5Q-6 3-6 0Z" fill="#f8a7bd"/><path d="M-2 0Q0-4 3-2Q4 2 0 2" fill="none" stroke="#b83a62" stroke-width="1.4" stroke-linecap="round"/></g>`;
+  const frame = (body, top, bottom) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 128"><defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></radialGradient>${grad("g", "#fff6cf", "#e9b44c", "#ffe7a3", "#b47a1f")}${grad("p", "#ffd9e5", "#e4668f")}${grad("v", "#a98bff", "#4b2a9e")}${grad("w", "#fffdf6", "#efdcc0")}</defs><rect width="200" height="128" fill="url(#bg)"/><circle cx="100" cy="66" r="54" fill="#ffe6a0" opacity=".1"/><circle cx="100" cy="66" r="38" fill="#ffe6a0" opacity=".1"/>${body}${spark(24, 24, 8)}${spark(176, 34, 10)}${spark(160, 104, 6)}${spark(38, 96, 5)}${spark(150, 16, 4)}${spark(58, 14, 3)}</svg>`);
+  return {
+    // كتاب حكاية مفتوح طالع منه قلوب
+    story: frame(`<ellipse cx="100" cy="112" rx="72" ry="7" fill="#000" opacity=".3"/><path d="M28 56Q64 44 100 60Q136 44 172 56L172 108Q136 98 100 114Q64 98 28 108Z" fill="url(#g)"/><path d="M34 52Q68 38 99 56L99 106Q68 90 34 101Z" fill="url(#w)"/><path d="M166 52Q132 38 101 56L101 106Q132 90 166 101Z" fill="url(#w)"/><path d="M100 56V108" stroke="#b47a1f" stroke-width="2"/><g stroke="#c9a46a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M43 62Q64 54 90 66M43 72Q64 64 90 76M43 82Q64 74 90 86M110 66Q136 54 157 62"/></g>${heart(134, 80, 1, "url(#p)")}<path d="M100 108L100 124L105 119L110 124L108 106Z" fill="#d9557e"/>${heart(100, 34, 1.15, "url(#p)")}${heart(76, 24, .6, "#ff9dbb")}${heart(126, 20, .75, "#ffc1d4")}`, "#5a3a8c", "#1b0f36"),
+    // ساعة مذهبة وحواليها ورد
+    program: frame(`<circle cx="100" cy="66" r="46" fill="url(#g)"/><circle cx="100" cy="66" r="39" fill="#22134a"/><circle cx="100" cy="66" r="35" fill="none" stroke="url(#g)" stroke-width="1"/>${Array.from({ length: 12 }, (_, i) => `<path d="M100 33V${i % 3 ? 37 : 41}" stroke="#ffe6a0" stroke-width="${i % 3 ? 1.6 : 3}" transform="rotate(${i * 30} 100 66)"/>`).join("")}<path d="M100 66L84 53" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/><path d="M100 66L100 40" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="66" r="5" fill="url(#g)"/><path d="M92 20Q100 6 108 20" fill="none" stroke="url(#g)" stroke-width="5"/>${rose(54, 98, 1.15)}${rose(146, 96, .95)}${rose(68, 112, .65)}`, "#3b4f9c", "#131436"),
+    // كاس البطل وعليه قلب
+    quiz: frame(`<ellipse cx="100" cy="116" rx="46" ry="6" fill="#000" opacity=".3"/><path d="M68 36Q40 34 44 52Q49 70 76 72M132 36Q160 34 156 52Q151 70 124 72" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/><path d="M66 28H134Q134 78 100 86Q66 78 66 28Z" fill="url(#g)"/><ellipse cx="100" cy="28" rx="34" ry="6" fill="#fff3c4"/><ellipse cx="100" cy="28" rx="27" ry="3.5" fill="#b47a1f"/><path d="M93 84H107L111 100H89Z" fill="url(#g)"/><rect x="74" y="99" width="52" height="15" rx="4" fill="url(#v)" stroke="url(#g)" stroke-width="2.5"/>${heart(100, 55, 1.35, "url(#p)")}<path d="M76 38Q77 60 88 72" fill="none" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/><g font-family="Georgia,serif" font-weight="700" fill="#fff3c4"><text x="28" y="66" font-size="30" transform="rotate(-14 34 58)">?</text><text x="162" y="80" font-size="36" transform="rotate(14 168 70)">?</text></g>`, "#7a3f8f", "#241040"),
+    // علبة هدية بفيونكة
+    gift: frame(`<ellipse cx="100" cy="116" rx="58" ry="7" fill="#000" opacity=".3"/><rect x="60" y="62" width="80" height="52" rx="5" fill="url(#p)"/><rect x="52" y="46" width="96" height="20" rx="5" fill="url(#p)"/><rect x="60" y="66" width="80" height="6" fill="#000" opacity=".18"/><rect x="91" y="46" width="18" height="68" fill="url(#g)"/><path d="M100 46C78 8 46 24 66 40Q78 48 100 46ZM100 46C122 8 154 24 134 40Q122 48 100 46Z" fill="url(#g)"/><path d="M96 40C84 24 66 26 73 36Q82 42 96 40ZM104 40C116 24 134 26 127 36Q118 42 104 40Z" fill="#a9741f"/><circle cx="100" cy="44" r="8" fill="url(#g)" stroke="#a9741f"/><g fill="#fff" opacity=".65"><circle cx="72" cy="80" r="2.5"/><circle cx="80" cy="98" r="2.5"/><circle cx="124" cy="82" r="2.5"/><circle cx="130" cy="102" r="2.5"/></g>${heart(34, 58, .7, "#ff9dbb")}${heart(170, 68, .9, "#ffc1d4")}`, "#2f6f7a", "#0f2433"),
+    // برواز دهبي فيه العريس والعروسة
+    photos: frame(`<ellipse cx="100" cy="64" rx="47" ry="58" fill="url(#g)"/><ellipse cx="100" cy="64" rx="39" ry="50" fill="#fbe3d6"/><ellipse cx="100" cy="64" rx="43" ry="54" fill="none" stroke="#fff6cf" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/><path d="M99 112Q100 82 116 78Q134 84 132 103Q118 114 99 112Z" fill="#22134a"/><path d="M112 78L117 92L122 78Z" fill="#fff"/><circle cx="117" cy="62" r="13" fill="#c98d6a"/><path d="M104 60Q102 45 118 46Q133 47 130 63Q126 52 104 60Z" fill="#2b1a14"/><path d="M68 103Q66 72 84 44Q102 52 99 84L103 113Q82 115 68 103Z" fill="#fff" opacity=".85"/><path d="M68 103Q72 80 85 78Q99 82 101 113Q82 114 68 103Z" fill="url(#w)"/><circle cx="85" cy="66" r="12" fill="#e3ad8b"/><path d="M73 66Q70 50 86 52Q99 53 98 68Q91 57 73 66Z" fill="#3a2218"/><path d="M76 52L80 44L85 50L90 43L94 53Z" fill="url(#g)"/><g fill="none" stroke="#3a2218" stroke-width="1.6" stroke-linecap="round"><path d="M78 65q3 3 6 0M88 65q3 3 6 0M109 61q3 3 6 0M120 61q3 3 6 0M82 72q5 4 10 0M113 68q5 4 10 0"/></g><g fill="#e4668f" opacity=".45"><circle cx="77" cy="71" r="2.6"/><circle cx="96" cy="70" r="2.6"/></g>${rose(62, 106, 1)}${rose(140, 106, .85)}${heart(101, 30, .65, "url(#p)")}`, "#8c3556", "#2a0f24")
+  };
+})();
+// كارت «دعوتكم جاهزة قد إيه»
+function readyCard(items, go) {
+  if (!$("ttreadycss")) { const s = el("style", "", `.ttready{position:relative;overflow:hidden;margin-bottom:16px;padding:22px 14px;border-radius:30px;border:2px solid #d9a441;color:#fff;text-align:center;background:linear-gradient(#140d24d9,#241445f2),url(cinderella-carriage.jpg) center 30%/cover;box-shadow:0 14px 34px #140d2466,inset 0 0 0 5px #ffd27a22}
+.ttready h3,.ttready p{margin:0;color:#fff}.ttready h3{color:#ffe6a0;font-size:23px;margin:12px 0 4px}.ttready p{font-size:15px;opacity:.9}
+.ttready .ring{width:112px;height:112px;margin:auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd27a calc(var(--p)*1%),#ffffff26 0);box-shadow:0 0 30px #ffd27a77;animation:ttglow 2.2s ease-in-out infinite}
+.ttready .ring b{width:90px;height:90px;border-radius:50%;background:#1c1138;display:grid;place-items:center;font-size:27px;color:#ffe6a0}
+.ttready .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+.ttready button.tile{position:relative;flex:0 1 calc(50% - 6px);min-width:0;margin:0;padding:0 0 12px;display:flex;flex-direction:column;align-items:center;gap:4px;overflow:hidden;border-radius:20px;border:2px solid #ffd27a;background:#ffffff14;color:#fff;box-shadow:0 8px 20px #0007;cursor:pointer;font:inherit;transition:transform .2s}
+.ttready button.tile:last-child:nth-child(odd){flex-basis:100%}.ttready button.tile:last-child:nth-child(odd) img{aspect-ratio:200/100;object-fit:contain;background:#3d1430}
+.ttready button.tile:hover{transform:translateY(-4px)}.ttready .tile img{width:100%;height:auto;aspect-ratio:200/128;margin:0 0 6px;display:block;border:0;border-radius:0}
+.ttready .tile b{font-size:17px;color:#ffe6a0}.ttready .tile span{font-size:12px;line-height:1.5;padding:0 6px;opacity:.9}
+.ttready .tile em{font-style:normal;font-weight:700;font-size:13px;margin-top:6px;padding:4px 16px;border-radius:99px;background:linear-gradient(135deg,#fff3c4,#e2ad4a);color:#241445}
+.ttready .tile.done{border-color:#7fe0a0}.ttready .tile.done em{background:#7fe0a0}.ttready .tile.done img{filter:none}
+.ttready i.sp{position:absolute;width:10px;height:10px;background:#ffe6a0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:tttw 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes ttglow{50%{box-shadow:0 0 52px #ffd27acc}}@keyframes tttw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.ttready .ring,.ttready i.sp{animation:none}}`); s.id = "ttreadycss"; document.head.append(s); }
+  const done = items.filter(i => i[4]).length, left = items.length - done, ar = n => n.toLocaleString("ar-EG"), box = el("div", "ttready");
+  const ring = el("div", "ring"); ring.style.setProperty("--p", Math.round(done / items.length * 100)); ring.append(el("b", "", `${ar(done)}/${ar(items.length)}`));
+  const tiles = el("div", "tiles");
+  items.forEach(([title, line, art, tab, ok]) => { const b = el("button", ok ? "tile done" : "tile"); b.type = "button"; const im = el("img"); im.src = art; im.alt = ""; b.append(im, el("b", "", title), el("span", "", line), el("em", "", ok ? "✓ جاهزة" : "ضيفوها")); b.onclick = () => go(tab); tiles.append(b); });
+  box.append(ring, el("h3", "", left ? (done ? "دعوتكم قربت تبقى تحفة" : "يلا نخلي دعوتكم مبهرة") : "دعوتكم كاملة ومبهرة"), el("p", "", left ? (left === 1 ? "فاضل حاجة واحدة بس" : `فاضل ${ar(left)} حاجات`) + " عشان المعازيم يشوفوها كاملة" : "ابعتوها للمعازيم وانتوا مطمنين"), tiles);
+  [[8, 6], [86, 10], [16, 24], [80, 27], [92, 3]].forEach(([l, tp], n) => { const s = el("i", "sp"); s.style.cssText = `left:${l}%;top:${tp}%;animation-delay:${n * .45}s`; box.append(s); });
+  return box;
+}
 async function funCard(ev, again, quiz) {
   const g = ev.design?.game || {}, [ol, on] = input("الألعاب والمفاجآت شغالة للمعازيم", "", "checkbox"), [pl, prize] = input("جايزة الأول (اختياري)", g.prize);
   on.checked = g.on !== false; on.style.width = "auto"; prize.maxLength = 60; prize.placeholder = "مثلًا: أول حتة من التورتة";
