@@ -7,9 +7,6 @@
   const set = Object.fromEntries((s.ok ? await s.json() : []).map(x => [x.key, x.value]));
   document.querySelectorAll("[data-c]").forEach(e => { if (set["c:" + e.dataset.c]) e.textContent = set["c:" + e.dataset.c]; });
   const page = location.pathname.split("/").pop() || "index.html";
-  const spots = { "index.html": ["hero", "mascot.welcome"], "video.html": ["mascot.play"], "invitations.html": ["mascot.envelope"] }[page] || [];
-  spots.forEach(k => { const url = set["img:" + k], at = document.querySelector("main section"); if (!url?.startsWith("https://") || !at) return;
-    const i = new Image(); i.src = url; i.alt = k.startsWith("mascot") ? "تالي" : ""; i.style.cssText = "display:block;margin:12px auto;width:min(260px,70%)"; at.append(i); });
   if (page !== "index.html") return;
   const rows = await r.json(), main = document.querySelector("main"), end = document.getElementById("contact");
   [["portfolio", "من أعمالنا"], ["review", "آراء عملائنا"], ["faq", "أسئلة تانية"]].forEach(([kind, title]) => {

@@ -1,5 +1,5 @@
 // المرحلة 1: الطلبات المدفوعة متوقفة مؤقتًا. للتشغيل تاني: false
-const ORDERS_PAUSED = true;
+const ORDERS_PAUSED = false;
 auth(async function render(user) {
   if (q(await db.from("blocked_users").select("user_id").eq("user_id", user.id)).length) { $("app").textContent = "الحساب متوقف. كلمينا على واتساب 01114572182."; return; }
   const updates = q(await db.from("order_updates").select("*").order("created_at"));
@@ -35,8 +35,7 @@ auth(async function render(user) {
       row.template_id = x.invitation_templates.id; row.package_id = x.packages.id; row.details.venue = venue.value; }
     if (draft?.world) Object.assign(row.details, { world: draft.world, world_slug: draft.world_slug, occasion: draft.occasion, product: draft.product });
     q(await db.from("orders").insert(row)); try { localStorage.removeItem("toonDraft"); } catch (x) {} await render(user);
-    const tali = q(await db.from("settings").select("value").eq("key", "img:mascot.success"))[0]?.value;
-    if (tali?.startsWith("https://")) { const i = el("img"); i.src = tali; i.alt = "تالي"; i.style.width = "140px"; $("app").prepend(i, el("p", "", "طلبك وصل ✨")); }
+    $("app").prepend(el("p", "", "طلبك وصل ✨"));
   }));
 
   let draft; try { draft = JSON.parse(localStorage.getItem("toonDraft")); } catch (x) {}

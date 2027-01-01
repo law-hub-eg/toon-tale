@@ -6,20 +6,6 @@
   const root = document.documentElement;
   root.style.visibility = "hidden"; // علشان الأسامي التجريبية ما تظهرش
   const story = !!document.getElementById("gn"); // قوالب الحكاية (قصر، نيل، بحر، برج)
-  if (story) {
-    // الأقسام اللي فيها بيانات تجريبية بس ما تظهرش للمعازيم
-    const off = e => { if (e) { e.dataset.off = "1"; e.hidden = true; } };
-    const sec = q => document.querySelector(q)?.closest("section, .st");
-    ["#game", "#wins", ".pop"].forEach(q => off(sec(q)));
-    document.querySelectorAll("#app h2").forEach(h => { if (h.textContent.trim() === "حكايتنا") off(h.closest("section, .st")); });
-    const prog = document.getElementById("prog"), ps = prog?.closest("section, .st");
-    if (ps?.querySelector('a[href*="google.com/maps"]')) { const box = prog.closest(".box") || prog; box.previousElementSibling.style.display = "none"; box.style.display = "none"; }
-    else off(ps);
-    const gift = document.getElementById("gift"), gs = gift?.closest("section, .st");
-    if (gs?.querySelector("#wf")) {
-      const btn = gs.querySelector("#chest"); btn.previousElementSibling.style.display = "none"; btn.style.display = "none"; gift.style.display = "none";
-    } else off(gs);
-  }
   const URL_ = "https://dfifzgvgnshefhwjorob.supabase.co", KEY = "sb_publishable_aZXH2-hJscUyY7MxpWVqMg_QsoZjz55";
   const rpc = async (fn, body) => {
     const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -42,6 +28,99 @@
   const id = x => document.getElementById(x);
   const fail = text => { document.body.replaceChildren(Object.assign(document.createElement("p"), { textContent: text })); document.body.style.cssText = "display:grid;place-items:center;min-height:100vh;font-size:22px"; root.style.visibility = ""; };
 
+  // حكايتنا والبرنامج واللعبة ورقم الهدية: من بيانات العميل، والقسم اللي ملوش بيانات بيختفي
+  const off = e => {
+    if (!e || e.dataset.off) return;
+    e.dataset.off = "1"; e.hidden = true;
+    if (typeof secs !== "undefined" && secs.includes(e)) secs.splice(secs.indexOf(e), 1);
+  };
+  const mk = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
+  const sec = q => document.querySelector(q)?.closest("section, .st");
+  const giftNum = d => feature(d, "instapay") ? (d.extra?.gift || "").trim() : "";
+  const story3 = d => feature(d, "story") ? (d.extra?.story || []).filter(x => x && x.t && x.t.trim()).slice(0, 3) : [];
+  const program = d => feature(d, "program") ? (d.extra?.program || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 8) : [];
+  const questions = d => feature(d, "quiz") ? (d.extra?.quiz || []).filter(x => x && x.q && x.o?.[0] && x.o.filter(Boolean).length > 1).slice(0, 3) : [];
+
+  function fillStory(list) {
+    const pops = [...document.querySelectorAll(".pop")], wins = [...(id("wins")?.children || [])];
+    const h = [...document.querySelectorAll("#app h2")].find(x => x.textContent.trim() === "حكايتنا");
+    const box = pops[0]?.closest("section") || id("wins")?.closest("section") || h?.closest("section, .st");
+    if (!box) return;
+    if (!list.length) return off(box);
+    const items = pops.length ? pops : wins.length ? wins : [...box.querySelectorAll("p")];
+    items.forEach((it, i) => {
+      const x = list[i];
+      if (!x) return void it.remove();
+      const t = x.t.trim(), date = (x.d || "").trim(), line = (x.x || "").trim();
+      if (pops.length) it.dataset.t = [t, date, line].map(v => v.replaceAll("|", " ")).join("|");
+      else if (wins.length) {
+        const c = it.querySelector(".in2"), [b, a, z] = c.lastElementChild.children;
+        b.textContent = t; a.textContent = date; z.textContent = line; c.querySelector("img").alt = t;
+      } else {
+        const img = it.querySelector("img"); img.alt = t;
+        it.replaceChildren(img, mk("br"), mk("b", { textContent: t }), date ? " — " + date : "", ...(line ? [mk("br"), line] : []));
+      }
+    });
+  }
+
+  function fillProgram(lines) {
+    const ol = id("prog");
+    if (!ol) return;
+    const box = ol.closest(".box") || ol, whole = ol.closest("section, .st");
+    if (!lines.length) {
+      if (whole.querySelector('a[href*="google.com/maps"]')) { box.previousElementSibling.hidden = true; box.style.display = "none"; }
+      else off(whole);
+      return;
+    }
+    const sea = !!ol.querySelector("li span");
+    ol.replaceChildren(...lines.map(l => {
+      const [, time = "", what = l] = l.match(/^([0-9٠-٩]{1,2}(?:[:.][0-9٠-٩]{2})?)\s*[-–:]?\s*(.+)$/) || [];
+      return sea ? mk("li", null, mk("i", { textContent: "✶" }), mk("span", null, mk("b", { textContent: time }), " " + what))
+        : mk("li", null, mk("b", { textContent: time }), what);
+    }));
+  }
+
+  function fillGift(d) {
+    const g = id("gift");
+    if (!g) return;
+    const num = giftNum(d), url = /^https:\/\//.test(d.gift || "") ? d.gift : "";
+    const whole = g.closest("section, .st");
+    if (!num && !url) {
+      if (!whole.querySelector("#wf")) return off(whole);
+      const btn = whole.querySelector("#chest"); btn.previousElementSibling.hidden = true; btn.style.display = "none"; g.style.display = "none";
+      return;
+    }
+    const span = g.querySelector('span[dir="ltr"]');
+    span.textContent = num; span.hidden = !num;
+    if (url) g.append(mk("a", { className: "b", href: url, target: "_blank", rel: "noopener", textContent: "هدية عبر إنستاباي" }));
+  }
+
+  function fillQuiz(list) {
+    const G = id("game");
+    if (!G) return;
+    if (!list.length) return off(G.closest("section, .st"));
+    let n = 0, score = 0;
+    const fx = x => { if (typeof burst === "function") burst(x); };
+    (function ask() {
+      if (n >= list.length) {
+        G.replaceChildren(mk("h2", { textContent: `${score.toLocaleString("ar-EG")} من ${list.length.toLocaleString("ar-EG")}` }),
+          mk("p", { textContent: score === list.length ? "إنتوا من العيلة أكيد! 🏆" : score ? "مش بطّال.. قرّبوا منهم أكتر" : "تعالوا الفرح واتعرفوا عليهم 😄" }),
+          mk("button", { type: "button", textContent: "العبوا تاني", onclick: () => { n = score = 0; ask(); } }));
+        return;
+      }
+      const x = list[n], answers = x.o.filter(Boolean), right = answers[0]; // الإجابة الصح هي الأولى في لوحة العروسين
+      let done = false;
+      const buttons = [...answers].sort(() => Math.random() - .5).map(text => mk("button", { type: "button", textContent: text }));
+      buttons.forEach(b => b.onclick = () => {
+        if (done) return; done = true;
+        buttons.find(y => y.textContent === right).className = "ok";
+        if (b.textContent === right) { score++; fx(b); } else b.className = "no";
+        setTimeout(() => { n++; ask(); }, 1100);
+      });
+      G.replaceChildren(mk("b", { textContent: x.q }), ...buttons);
+    })();
+  }
+
   async function startStory(d) {
     if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r));
     const at = d.event_at ? new Date(d.event_at) : null, z = { timeZone: "Africa/Cairo" };
@@ -58,7 +137,7 @@
       else when.textContent = fmt({ weekday: "long" }) + "، الساعة " + time;
       const vals = [fmt({ day: "numeric" }), fmt({ month: "long" }), fmt({ year: "numeric" })];
       document.querySelectorAll(".lan").forEach((l, i) => l.dataset.v = vals[i] + "|" + l.dataset.v.split("|")[1]);
-    } else { const x = when.closest("section, .st"); x.dataset.off = "1"; x.hidden = true; }
+    } else { off(when.closest("section, .st")); }
 
     const map = document.querySelector('a[href*="google.com/maps"]');
     if (map) {
@@ -69,6 +148,12 @@
     id("say")?.remove && (id("say").style.display = "none");
     document.querySelector('a[href^="invitations.html"]')?.remove();
     const has = k => !Array.isArray(d.features) || d.features.includes(k);
+
+    fillStory(story3(d));
+    fillProgram(program(d));
+    fillGift(d);
+    fillQuiz(questions(d));
+    if (typeof mark === "function") mark();
 
     // تأكيد الحضور
     const f = id("rsvp"), msg = id("rn");
@@ -146,11 +231,13 @@
   async function startGate(d) {
     await ready();
     const [groom, ...rest] = d.names.split(/\s+(?:و|&)\s+/), bride = rest.join(" و ");
-    cfg = { ...cfg, groom, bride, date: d.event_at || cfg.date, venue: d.venue || "", address: "", map: d.map_url || "", story: "", program: "", gift: false, phone: "", maxComp: +d.max_companions || 0 };
+    cfg = { ...cfg, groom, bride, date: d.event_at || cfg.date, venue: d.venue || "", address: "", map: d.map_url || "",
+      story: story3(d).map(x => [(x.d || "").trim() || "♡", x.t, x.x || ""].join(" - ")).join("\n"), program: program(d).join("\n"),
+      gift: !!giftNum(d), payInsta: true, payVf: true, phone: giftNum(d), maxComp: +d.max_companions || 0 };
     render();
     if (!bride) { document.querySelectorAll('[data-t="names"]').forEach(e => e.textContent = d.names); const a = document.querySelector("#hero .a"); a.hidden = a.nextElementSibling.hidden = true; }
     document.title = d.names + " | TOON TALE";
-    id("story").closest("section").hidden = true;
+    id("story").closest("section").hidden = !cfg.story;
     document.querySelector('#bar a')?.remove();
     if (!d.event_at) { id("datesec").hidden = id("counts").hidden = true; }
 

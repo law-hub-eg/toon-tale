@@ -11,6 +11,36 @@ auth(async function render(user) {
       [d, phone] = input("واتساب العروسين", ev.design?.phone, "tel"), [e, gift] = input("رابط إنستاباي (اختياري)", ev.gift?.url),
       [f, max] = input("أقصى مرافقين للرابط العام", ev.max_companions, "number"), [g, mod] = input("اسمح للإدارة بمراجعة التهاني", "", "checkbox");
     mod.checked = ev.admin_moderation; mod.style.width = "auto"; e.hidden = !has.includes("instapay");
+    // محتوى الدعوة: حكايتنا والبرنامج ورقم الهدية ولعبة العروسين
+    const x = ev.design?.extra || {}, parts = [], read = {};
+    const add = (title, ...fields) => parts.push(el("h3", "", title), ...fields.map(f => f[0]));
+    if (has.includes("story")) {
+      const rows = ["أول مقابلة", "الخطوبة", "كتب الكتاب"].map((t, i) => [
+        input(`محطة ${i + 1}: العنوان`, x.story?.[i]?.t ?? "", "text"), input("التاريخ", x.story?.[i]?.d), input("جملة قصيرة (اختياري)", x.story?.[i]?.x)]);
+      rows.forEach((r, i) => r[0][1].placeholder = ["أول مقابلة", "الخطوبة", "كتب الكتاب"][i]);
+      add("حكايتنا", ...rows.flat());
+      read.story = () => rows.map(([t, d, l]) => ({ t: t[1].value.trim(), d: d[1].value.trim(), x: l[1].value.trim() }));
+    }
+    if (has.includes("program")) {
+      const p = input("كل فقرة في سطر، مثال: 8:00 استقبال المعازيم", x.program, "area");
+      add("برنامج الليلة", p); read.program = () => p[1].value.trim();
+    }
+    if (has.includes("instapay")) {
+      const g = input("رقم إنستاباي أو فودافون كاش (اختياري)", x.gift, "tel");
+      add("رقم الهدية", g); read.gift = () => g[1].value.trim();
+    }
+    if (has.includes("quiz")) {
+      const qs = [0, 1, 2].map(i => [input(`سؤال ${i + 1}`, x.quiz?.[i]?.q), input("الإجابة الصح", x.quiz?.[i]?.o?.[0]),
+        input("إجابة غلط", x.quiz?.[i]?.o?.[1]), input("إجابة غلط", x.quiz?.[i]?.o?.[2])]);
+      add("لعبة: تعرفوا العروسين قد إيه؟", ...qs.flat());
+      read.quiz = () => qs.map(([q_, ...o]) => ({ q: q_[1].value.trim(), o: o.map(a => a[1].value.trim()) }));
+    }
+    if (parts.length) parts.push(el("p", "", "أي جزء تسيبوه فاضي مش هيظهر في الدعوة."), button("حفظ محتوى الدعوة", async () => {
+      const extra = { ...x }; for (const k in read) extra[k] = read[k]();
+      q(await db.from("events").update({ design: { ...ev.design, extra } }).eq("id", ev.id));
+      await render(user); $("msg").textContent = "اتحفظ ✓";
+    }));
+
     nodes.push(el("h2", "", ev.names), card(el("p", "", ev.is_active ? "الدعوة مفعلة" : "لسه متفعلتش من الإدارة"), copy(ev.public_token), a, b, c, d, e, f, g, button("حفظ", async () => {
       if (gift.value && !gift.value.startsWith("https://")) throw new Error("رابط إنستاباي لازم يبدأ بـ https");
       const digits = phone.value.replace(/\D/g, "").replace(/^0(?=1)/, "20");
@@ -18,6 +48,7 @@ auth(async function render(user) {
         gift: { url: gift.value }, gift_enabled: !!gift.value && has.includes("instapay"), max_companions: +max.value, admin_moderation: mod.checked }).eq("id", ev.id));
       await render(user);
     })));
+    if (parts.length) nodes.push(card(...parts));
     const st = db.storage.from("couple-photos"), files = q(await st.list(ev.id));
     const [fl, file] = input(`صور العروسين (${files.length})`, "", "file"); file.accept = "image/jpeg,image/png,image/webp";
     const photos = card(fl, button("رفع", async () => {

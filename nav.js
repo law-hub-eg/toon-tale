@@ -15,12 +15,27 @@ if (!location.pathname.endsWith("invite.html")) {
   }
 }
 if (typeof SB_URL === "string" && SB_URL) document.querySelectorAll("form[data-t] button.btn").forEach(b => b.textContent = "متابعة الطلب من حسابي");
-// المرحلة 1: ملاحظة «قيد التجهيز» في صفحات الطلب. تتشال لما الطلبات ترجع
-if (/(invitations|video|template|templates|worlds)\.html$/.test(location.pathname)) {
-  const p = document.createElement("p"); p.setAttribute("role", "status");
-  p.textContent = "قيد التجهيز: استقبال الطلبات المدفوعة متوقف مؤقتًا.";
-  p.style.cssText = "margin:0;padding:10px 16px;text-align:center;font-weight:700;background:#FFCB4F;color:#1E1F3F";
-  document.body.prepend(p);
+// زرار الطلب الثابت + «اطلب ده» تحت كل قالب (الطلب بيتسجل جوه الموقع)
+if (/(invitations|templates|video|worlds|gallery)(\.html)?$/.test(location.pathname)) {
+  const st = document.createElement("style");
+  st.textContent = ".fab{position:fixed;z-index:50;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:16px;background:#FFCB4F;color:#1E1F3F;font-weight:900;padding:13px 24px;border-radius:99px;box-shadow:0 8px 24px #0005;text-decoration:none}.lr .it{display:flex;flex-direction:column;gap:10px;width:calc(50% - 8px);min-width:0;max-width:240px}.lr .it>a:first-child{width:100%;flex:1}.lr .it>a.ord{width:100%;flex:0;display:block;box-shadow:none;border:0;padding:10px;text-align:center;border-radius:99px;background:#FFCB4F;color:#1E1F3F!important;font-weight:900;text-decoration:none}body{padding-bottom:76px}";
+  document.head.append(st);
+  const f = document.createElement("a"); f.className = "fab"; f.textContent = "اطلب دلوقتي";
+  f.href = document.getElementById("order") ? "#order" : "invitations.html#order";
+  document.body.append(f);
+  document.querySelectorAll(".lib a[data-o]").forEach(a => {
+    let w = a.closest(".it");
+    if (!w) { w = document.createElement("div"); w.className = "it"; a.replaceWith(w); w.append(a); }
+    const o = w.querySelector('a[href*="wa.me"]') || w.appendChild(document.createElement("a"));
+    const name = a.querySelector("b")?.textContent || "";
+    o.className = "ord"; o.textContent = "اطلب ده"; o.href = "account.html"; o.removeAttribute("target");
+    o.onclick = () => { try { localStorage.setItem("toonDraft", JSON.stringify({ service: "invitation_template", names: "", story: "القالب: " + name })); } catch (x) {} };
+  });
+  document.querySelectorAll('a[href*="wa.me/201114572182?text"]').forEach(a => {
+    const t = a.closest(".card")?.querySelector("h3")?.textContent || "";
+    a.href = "account.html"; a.removeAttribute("target");
+    a.onclick = () => { try { localStorage.setItem("toonDraft", JSON.stringify({ service: "animation", names: "", story: "باقة فيديو: " + t })); } catch (x) {} };
+  });
 }
 
 // العربي والإنجليزي
